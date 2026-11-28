@@ -488,6 +488,25 @@ _MARGE_EVIDENCIA_EDAT = 180
 # buit.
 _CREIXEMENT_MINIM_ESTRENA = 0.05
 
+# Quants anys ha de ser més vell l'ISRC que la data de llançament perquè
+# el tinguem per reedició. Catàleg verificat el 28/11/2026 (4.939 cançons
+# amb ISRC llegible), anys entre l'ISRC i el llançament: 0 → 4.225,
+# 1 → 461, 2 → 67, 3 → 16, 4 → 9, i 131 més enllà. Gravar i publicar un
+# o dos anys després és normal; de tres en amunt la corba ja és plana i
+# és terreny de reedicions.
+_MARGE_ANYS_ISRC = 2
+
+
+def _any_isrc(isrc: str | None, today: date) -> int | None:
+    """Year of registration encoded in an ISRC (CC-XXX-YY-NNNNN), or None
+    when it is missing or malformed. Two digits: a YY later than this
+    year belongs to the previous century."""
+    isrc = (isrc or "").replace("-", "")
+    if len(isrc) != 12 or not isrc[5:7].isdigit():
+        return None
+    yy = int(isrc[5:7])
+    return (2000 if yy <= today.year % 100 else 1900) + yy
+
 
 def _compute_weekly_plays(
     canco: Canco,
@@ -566,6 +585,14 @@ def _compute_weekly_plays(
         and canco.youtube_publicat_at < data_ref - timedelta(days=_MARGE_EVIDENCIA_EDAT)
     ):
         data_ref = canco.youtube_publicat_at
+    # …ni si l'ISRC mateix diu de quin any és la gravació. Lax'n'Busto,
+    # 28/11/2026: «Morfina (Versió extesa)» entra el 27 amb els ISRC del
+    # 2003 (ES-530-03-…), el top es calcula l'endemà amb UNA lectura —la
+    # guarda del comptador en necessita dues— i cobra la vida sencera de
+    # l'original: llocs 1, 2, 3 i 5 del Global.
+    any_isrc = _any_isrc(getattr(canco, "isrc", None), today)
+    if data_ref and any_isrc and any_isrc < data_ref.year - _MARGE_ANYS_ISRC:
+        data_ref = date(any_isrc, 12, 31)
     if data_ref and data_ref > today - timedelta(days=7):
         # …i l'última evidència, que és la més barata i la teníem davant:
         # el comptador mateix. Una estrena de veritat acumula dia a dia;

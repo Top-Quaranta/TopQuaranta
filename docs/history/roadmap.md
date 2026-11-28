@@ -20,9 +20,14 @@ provisional, playlists setmanals de Spotify i esborrany del butlletí
 (reescrit a mà damunt del pk 27). El `LocMem` de l'API pública servia el
 top vell fins que es va recarregar gunicorn.
 
+Les publicacions del matí amb el top dolent es van esborrar el mateix
+dia: Mastodon, Bluesky i Telegram per l'API; el post i les 8 stories
+d'Instagram a mà des del web. Les cinc files de `SocialPost` queden
+com a `omes` amb una nota.
+
 **Pendent:**
-- Les publicacions del matí (feed i stories d'Instagram, Mastodon,
-  Bluesky, Telegram 179) van eixir amb el top dolent i no s'han tocat.
+- L'API d'Instagram no deixa esborrar publicacions («Unsupported
+  delete request»): el botó d'eliminar del panell no funciona per a IG.
 - Una reedició amb ISRC nous (remasterització) segueix depenent de la
   segona lectura: el top del dissabte la pot cobrar si entra el
   divendres.

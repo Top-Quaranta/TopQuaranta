@@ -3,9 +3,31 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-11-25.
+> Last updated: 2026-11-28.
 
 ---
+
+## Sprint 2026-11-28 — Una reedició del 2003 als llocs 1, 2, 3 i 5
+
+«Morfina (Versió extesa)» de Lax'n'Busto va entrar el 27-11 i el top de
+l'endemà la va cobrar com a estrena amb una sola lectura de Last.fm
+(vegeu LESSONS). Ara l'any de l'ISRC compta com a evidència d'edat
+(#573).
+
+El top de la setmana del 23-11 **es va recalcular** el mateix dissabte a
+les 18:25 UTC (decisió del 28-11, al contrari que el 14-11): setmanal,
+provisional, playlists setmanals de Spotify i esborrany del butlletí
+(reescrit a mà damunt del pk 27). El `LocMem` de l'API pública servia el
+top vell fins que es va recarregar gunicorn.
+
+**Pendent:**
+- Les publicacions del matí (feed i stories d'Instagram, Mastodon,
+  Bluesky, Telegram 179) van eixir amb el top dolent i no s'han tocat.
+- Una reedició amb ISRC nous (remasterització) segueix depenent de la
+  segona lectura: el top del dissabte la pot cobrar si entra el
+  divendres.
+- Recalcular un top publicat no buida la memòria cau de l'API: cal
+  `systemctl reload topquaranta-web` a mà.
 
 ## Sprint 2026-11-25 — La memòria cau de Deezer seguia l'ID antic
 

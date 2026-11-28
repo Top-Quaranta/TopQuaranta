@@ -34,6 +34,20 @@ com a `omes` amb una nota.
 - Recalcular un top publicat no buida la memòria cau de l'API: cal
   `systemctl reload topquaranta-web` a mà.
 
+### Ronda d'Instagram (28-11)
+
+Dels 156 artistes aprovats amb cançons vives i sense Instagram, 115 no
+tenien ni suggeriment. Cerca a Viasona, Bandcamp i webs pròpies: 36
+handles. Els 11 enllaçats des de la web, el Bandcamp o el Linktree del
+mateix artista s'han aplicat per consola; els altres 25 (una sola font,
+quasi sempre Viasona) queden com a `instagram_suggerit` a la cua. Per a
+79 no ha eixit res: la cerca web general torna soroll per a artistes
+tan menuts.
+
+Municipis que no quadren amb Viasona, sense tocar: El Pianista
+(València / Sant Sadurní d'Anoia), Julivert (Torredembarra / la Seu
+d'Urgell); el «Fauna» de Viasona és de Falset, no de Mollerussa.
+
 ## Sprint 2026-11-25 — La memòria cau de Deezer seguia l'ID antic
 
 Benitozz tenia l'ID de Deezer bo des del 13-06, però `deezer_nom`

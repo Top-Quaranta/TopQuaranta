@@ -489,9 +489,12 @@ _MARGE_EVIDENCIA_EDAT = 180
 _CREIXEMENT_MINIM_ESTRENA = 0.05
 
 # Quants anys ha de ser més vell l'ISRC que la data de llançament perquè
-# el tinguem per reedició. Un ISRC es registra en gravar; gravar a la
-# tardor i publicar a l'any següent és normal, dos anys de calaix no.
-_MARGE_ANYS_ISRC = 1
+# el tinguem per reedició. Catàleg verificat el 28/11/2026 (4.939 cançons
+# amb ISRC llegible), anys entre l'ISRC i el llançament: 0 → 4.225,
+# 1 → 461, 2 → 67, 3 → 16, 4 → 9, i 131 més enllà. Gravar i publicar un
+# o dos anys després és normal; de tres en amunt la corba ja és plana i
+# és terreny de reedicions.
+_MARGE_ANYS_ISRC = 2
 
 
 def _any_isrc(isrc: str | None, today: date) -> int | None:

@@ -44,8 +44,8 @@
   children's songs, flat counters, 5 in BAL's top-40 at #1/#4/#9/#25/#40
   on zero listening). Guarded by:
   `test_compute_weekly_plays.py::test_un_comptador_parat_no_es_una_estrena`.
-- **…and unless the ISRC's own year is more than a year older than the
-  release** (`_any_isrc`, `_MARGE_ANYS_ISRC`). It is the only guard that
+- **…and unless the ISRC's own year is more than two years older than
+  the release** (`_any_isrc`, `_MARGE_ANYS_ISRC`). It is the only guard that
   works on the first reading: the counter guard needs two, and a re-issue
   ingested the day before the top has one. Guarded by:
   `test_compute_weekly_plays.py::test_un_isrc_antic_no_es_una_estrena_ni_amb_una_sola_lectura`.

@@ -145,9 +145,9 @@ def test_un_isrc_antic_no_es_una_estrena_ni_amb_una_sola_lectura():
     dels_noranta = _Canco(date(2026, 11, 27), isrc="ES5309100012")
     assert _compute_weekly_plays(dels_noranta, unica, today) == 0.0
 
-    # Gravada l'any passat i publicada enguany és una estrena normal, i
+    # Gravada fa un any o dos i publicada ara és una estrena normal, i
     # sense ISRC (o amb un de trencat) no hi ha res a deduir.
-    for isrc in ("ES5302500001", "ES5302676190", None, "", "XX"):
+    for isrc in ("ES5302400001", "ES5302676190", None, "", "XX"):
         estrena = _Canco(date(2026, 11, 27), isrc=isrc)
         assert _compute_weekly_plays(estrena, unica, today) == 17444.0, isrc
 

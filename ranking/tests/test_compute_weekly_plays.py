@@ -40,6 +40,7 @@ class _Canco:
     # Data de publicació de l'Art Track: evidència d'edat de la
     # gravació quan la data de llançament és la d'una reedició.
     youtube_publicat_at: date | None = None
+    isrc: str | None = None
 
 
 # ── Branch 1: fresh release (< 7 days old) ─────────────────────────
@@ -127,6 +128,28 @@ def test_un_comptador_parat_no_es_una_estrena():
     # Amb una sola lectura no hi ha evidència de res: l'estrena es manté.
     unica = [_Senyal(date(2026, 9, 26), 420)]
     assert _compute_weekly_plays(canco, unica, today) == 420.0
+
+
+def test_un_isrc_antic_no_es_una_estrena_ni_amb_una_sola_lectura():
+    """Lax'n'Busto, 28/11/2026: «Morfina (Versió extesa)» es publica el
+    27, entra al catàleg eixe dia i el top de l'endemà només en té una
+    lectura. La guarda del comptador en vol dues, així que «Per Una Copa»
+    cobra les 17.444 escoltes de tota la vida i és número 1; «Ara»,
+    «Júlia» i «Si Te'n Vas» fan 2, 3 i 5. L'ISRC deia 2003."""
+    today = date(2026, 11, 28)
+    unica = [_Senyal(date(2026, 11, 28), 17444)]
+    reedicio = _Canco(date(2026, 11, 27), nom="Per Una Copa", isrc="ES5300306346")
+    assert _compute_weekly_plays(reedicio, unica, today) == 0.0
+
+    # El segle es dedueix: un 91 no pot ser el 2091.
+    dels_noranta = _Canco(date(2026, 11, 27), isrc="ES5309100012")
+    assert _compute_weekly_plays(dels_noranta, unica, today) == 0.0
+
+    # Gravada l'any passat i publicada enguany és una estrena normal, i
+    # sense ISRC (o amb un de trencat) no hi ha res a deduir.
+    for isrc in ("ES5302500001", "ES5302676190", None, "", "XX"):
+        estrena = _Canco(date(2026, 11, 27), isrc=isrc)
+        assert _compute_weekly_plays(estrena, unica, today) == 17444.0, isrc
 
 
 # ── Branch 2: rolling 7-day delta with full baseline ───────────────

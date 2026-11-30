@@ -19,7 +19,7 @@ joblib>=1.6.0
 # the certificate a TLS endpoint actually serves.
 cryptography==50.0.2
 argon2-cffi==25.1.0          # S10: stronger password hashing
-django-axes==9.0.0           # S4: brute-force login protection
+django-axes==9.1.0           # S4: brute-force login protection
 django-otp==1.7.5            # S11: TOTP 2FA for staff
 qrcode[pil]==8.2             # S11: render enrollment QR (pulls Pillow)
 # Social renderer — brand logo + territory icons rasterisation. Caught

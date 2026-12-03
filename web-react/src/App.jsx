@@ -68,7 +68,6 @@ const PropostaDetailPage = lazy(() => import('./pages/staff/PropostaDetailPage')
 const SolicitudsPage = lazy(() => import('./pages/staff/SolicitudsPage'))
 const StaffSollicitudsRevisioPage = lazy(() => import('./pages/staff/StaffSollicitudsRevisioPage'))
 const StaffSollicitudRevisioDetailPage = lazy(() => import('./pages/staff/StaffSollicitudRevisioDetailPage'))
-const SenyalPage = lazy(() => import('./pages/staff/SenyalPage'))
 const HistorialPage = lazy(() => import('./pages/staff/HistorialPage'))
 const ConfiguracioPage = lazy(() => import('./pages/staff/ConfiguracioPage'))
 const AuditlogPage = lazy(() => import('./pages/staff/AuditlogPage'))
@@ -248,7 +247,6 @@ function AppContent() {
                   <Route path="/solicituds" element={<SolicitudsPage />} />
                   <Route path="/sollicituds-revisio" element={<StaffSollicitudsRevisioPage />} />
                   <Route path="/sollicituds-revisio/:pk" element={<StaffSollicitudRevisioDetailPage />} />
-                  <Route path="/senyal" element={<SenyalPage />} />
                   <Route path="/historial" element={<HistorialPage />} />
                   <Route path="/configuracio" element={<ConfiguracioPage />} />
                   <Route path="/auditlog" element={<AuditlogPage />} />

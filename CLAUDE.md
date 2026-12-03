@@ -34,9 +34,9 @@ Catalan-language music is alive and growing.
 
 - **Signal:** YouTube views per video (`SenyalYouTube`). **Last.fm is
   retired (2026-12-03, ADR-0018) and is not coming back:** its API went
-  Pro-only, we do not pay and do not ask for an exemption. Its commands,
-  client, tables and staff panels are dead code awaiting removal — do
-  not build on them, do not reschedule them, do not propose it again. **Metadata:** Deezer (public API, ISRC on every track);
+  Pro-only, we do not pay and do not ask for an exemption. Its commands
+  and client are deleted; `SenyalDiari` and the `ArtistaLastfm*` tables
+  remain as frozen history. Do not propose it again. **Metadata:** Deezer (public API, ISRC on every track);
   MusicBrainz as disambiguation oracle. **Playlist output:** Spotify
   (OAuth refresh token, cron sync).
 
@@ -85,7 +85,7 @@ app/
 ├── topquaranta/   # settings (base · production · web_server · local · test)
 ├── music/         # domain: Artista / Album / Canco / Territori / HistorialRevisio / ML
 ├── ranking/       # algorithm + ConfiguracioGlobal + Top* + distribution gates
-├── ingesta/       # Deezer / MusicBrainz / Spotify / YouTube clients + commands (Last.fm: dead code)
+├── ingesta/       # Deezer / MusicBrainz / Spotify / YouTube clients + commands
 ├── comptes/       # Usuari, auth, gestors, community, newsletter
 ├── web/           # DRF API (web/api/), SEO, staff endpoints
 ├── web-react/     # React SPA — public + staff
@@ -144,7 +144,6 @@ DJANGO_SETTINGS_MODULE=topquaranta.settings.production
 ALLOWED_HOSTS=topquaranta.cat,www.topquaranta.cat
 DEBUG=False
 DATABASE_URL=postgres://topquaranta:PASSWORD@localhost:5432/topquaranta
-LASTFM_API_KEY=            # unused (ADR-0018) but production.py still requires it
 SPOTIFY_CLIENT_ID=         SPOTIFY_CLIENT_SECRET=
 SPOTIFY_REDIRECT_URI=https://www.topquaranta.cat/spotify/callback
 ```
@@ -155,7 +154,7 @@ Loaded via `python-decouple`; always `from django.conf import settings`.
 
 `pytest.ini`: `addopts = --ds=topquaranta.settings.test -n 4` (the `--ds`
 pin blocks env-var overrides, ADR-0003; `-n 4` fixed, ADR-0017 — pass
-`-n 0` for a single test). Mock all external HTTP. Suite: **1868 passed,
+`-n 0` for a single test). Mock all external HTTP. Suite: **1798 passed,
 5 skipped**, ~75 s. Run: `.venv/bin/python -m pytest -q`. React: Vitest
 runs in CI (`frontend-tests`).
 

@@ -89,11 +89,6 @@ from web.api.staff.propostes import (  # noqa: F401
     proposta_rebutjar,
     propostes_list,
 )
-from web.api.staff.senyal import (  # noqa: F401
-    canco_refetch_senyal,
-    senyal_acceptar_correccio,
-    senyal_list,
-)
 from web.api.staff.social import (  # noqa: F401
     social_bluesky_clear,
     social_bluesky_save,

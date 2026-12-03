@@ -276,11 +276,6 @@ urlpatterns = [
         name="staff_canco_detail",
     ),
     path(
-        "staff/cancons/<int:pk>/refetch-senyal/",
-        staff_views.canco_refetch_senyal,
-        name="staff_canco_refetch_senyal",
-    ),
-    path(
         "staff/cancons/<int:pk>/top/",
         staff_views.canco_top_breakdown,
         name="staff_canco_top_breakdown",
@@ -377,13 +372,6 @@ urlpatterns = [
         "staff/usuaris/<int:pk>/conversa/",
         staff_conversa.conversa,
         name="staff_usuari_conversa",
-    ),
-    # Senyal diari
-    path("staff/senyal/", staff_views.senyal_list, name="staff_senyal_list"),
-    path(
-        "staff/senyal/<int:canco_pk>/acceptar-correccio/",
-        staff_views.senyal_acceptar_correccio,
-        name="staff_senyal_acceptar_correccio",
     ),
     # Historial
     path("staff/historial/", staff_views.historial_list, name="staff_historial_list"),

@@ -30,7 +30,6 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from comptes.models import UserArtista
-from ingesta.clients.lastfm import to_noredirect_url
 from music.audit import log_staff_action
 from music.models import (
     Album,
@@ -870,13 +869,7 @@ def artista_detail(request: Request, pk: int) -> Response:
                 "auto_match_disabled": artista.mb_auto_match_disabled,
             },
             "lastfm": {
-                # Force +noredirect on the public link so a click
-                # never bounces to a homonym (Fades → The Fades).
-                # Defence in depth — the cron writes already include
-                # this transform, but legacy rows haven't been
-                # re-synced yet and we don't want them to point
-                # wrong in the meantime.
-                "url": to_noredirect_url(artista.lastfm_url or ""),
+                "url": artista.lastfm_url or "",
                 "bio_summary": artista.lastfm_bio_summary or "",
                 "bio_content": artista.lastfm_bio_content or "",
                 "bio_published": (

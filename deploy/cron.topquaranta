@@ -89,13 +89,7 @@ PATH=/usr/local/bin:/usr/bin:/bin
 #     fits well within the MB-free window before 04:30.
 0 4 * * *   topquaranta   /home/topquaranta/bin/tq-run analitzar_whisper --limit 200 >> /var/log/topquaranta/whisper.log 2>&1
 
-# Last.fm — RETIRAT el 2026-12-03, definitivament (ADR-0018). Des de
-# l'1/12/2026 l'API de lectura exigeix Last.fm Pro; no es paga ni es
-# demana exempció. Ací corrien `obtenir_metadata_lastfm` (05:00),
-# `obtenir_senyal` (06:00) i `detectar_anomalies_senyal` (06:45). No s'han
-# de tornar a programar: el senyal del top és YouTube.
-
-# ── YouTube (segona font de senyal, fase d'implementació 2026-08) ──────
+# ── YouTube (el senyal del top) ────────────────────────────────────────
 # El descobriment és el car: search.list val 100 de les 10.000 unitats
 # diàries, o siga ~90 artistes per execució. Va a les 03:00 UTC perquè
 # la quota de Google es reinicia a mitjanit del Pacífic (09:00 CEST a
@@ -243,7 +237,7 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # ho diu (ADR-0015 §5.5, recomprovat el 2026-09-26 a v19/v21/v23) però la
 # capçalera del post sí, i `…/embed/captioned/` la serveix sense sessió.
 # Diari i no horari: acceptar és immediat-o-mai i 14 dies de finestra
-# donen de sobra. Va després d'obtenir_senyal per no competir-hi.
+# donen de sobra.
 # DORMANT igual que el poller mentre el flag mestre estiga apagat.
 20 7 * * *   topquaranta   /home/topquaranta/bin/tq-run conciliar_colaboracions_ig >> /var/log/topquaranta/analytics.log 2>&1
 

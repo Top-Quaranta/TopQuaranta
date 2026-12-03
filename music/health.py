@@ -580,6 +580,74 @@ def check_tls_certs() -> tuple[Severity, str, dict]:
     )
 
 
+# YouTube Art Track matching. `descobrir_youtube` searches one song per
+# 100 quota units and links what it finds; when the way of finding stops
+# working it keeps searching, links nothing and exits OK. That is how a
+# month went by with no new song matched (2026-11-05 → 12-03, LESSONS):
+# the Topic channels stopped listing their videos and the run's pooled
+# WORK_DONE stayed above zero thanks to its other phases. Watch the
+# stage's own output instead. Real hit rate is ~70 %, so a full window of
+# searches with zero matches is not bad luck.
+YT_MATCH_WINDOW_DAYS = 3
+YT_MATCH_MIN_SEARCHES = 20
+
+
+def check_youtube_matching() -> tuple[Severity, str, dict]:
+    """CRIT when `descobrir_youtube` searched ≥ `YT_MATCH_MIN_SEARCHES`
+    songs in the last `YT_MATCH_WINDOW_DAYS` days and matched none. WARN
+    when fresh releases are waiting and it searched nothing at all."""
+    try:
+        import datetime
+
+        from django.utils import timezone
+
+        from music.models import Canco
+    except Exception as exc:  # noqa: BLE001
+        return "CRIT", f"Django import failed: {exc}", {}
+
+    des_de = timezone.now() - datetime.timedelta(days=YT_MATCH_WINDOW_DAYS)
+    cercades = Canco.objects.filter(youtube_cercat_at__gte=des_de).count()
+    aparellades = Canco.objects.filter(youtube_matched_at__gte=des_de).count()
+    payload = {
+        "cercades": cercades,
+        "aparellades": aparellades,
+        "dies": YT_MATCH_WINDOW_DAYS,
+    }
+    if cercades >= YT_MATCH_MIN_SEARCHES and aparellades == 0:
+        return (
+            "CRIT",
+            f"YouTube: {cercades} cançons buscades en {YT_MATCH_WINDOW_DAYS}d i "
+            "cap aparellada — la cerca d'Art Tracks ha deixat de trobar-los.",
+            payload,
+        )
+    if cercades == 0:
+        esperen = (
+            Canco.objects.filter(
+                verificada=True,
+                activa=True,
+                youtube_video_id="",
+                youtube_revisat=False,
+                data_llancament__gte=timezone.localdate() - datetime.timedelta(days=14),
+            )
+            .exclude(artista__youtube_channel_id="")
+            .count()
+        )
+        payload["esperen"] = esperen
+        if esperen:
+            return (
+                "WARN",
+                f"YouTube: cap cerca d'Art Track en {YT_MATCH_WINDOW_DAYS}d i "
+                f"{esperen} estrenes esperant-ne — mira la quota i el cron.",
+                payload,
+            )
+    return (
+        "OK",
+        f"Aparellament OK ({aparellades} de {cercades} cerques en "
+        f"{YT_MATCH_WINDOW_DAYS}d).",
+        payload,
+    )
+
+
 def main(argv: list[str]) -> int:
     """CLI dispatch so the bash wrappers can `python -m music.health <check>`.
 
@@ -592,6 +660,7 @@ def main(argv: list[str]) -> int:
         "instagram_token": check_instagram_token,
         "github_pat": check_github_pat,
         "tls_certs": check_tls_certs,
+        "youtube_matching": check_youtube_matching,
     }
     if len(argv) < 2 or argv[1] not in checks:
         print("usage: python -m music.health {" + "|".join(checks) + "}")

@@ -524,3 +524,27 @@ def test_signature_changes_only_when_tls_fails():
     bad_extras = _all_ok_extras()
     bad_extras["tls"] = {"certs": {"ok": False}}
     assert hr.anomaly_signature([], bad_extras) != base
+
+
+# ── YouTube Art Track matching block (2026-12-03) ─────────────────────
+
+
+def test_render_without_youtube_block_is_unchanged():
+    text, overall = hr.render([_c(name="x")], _all_ok_extras(), NOW)
+    assert overall == 0
+    assert "YOUTUBE" not in text
+
+
+def test_render_youtube_matching_failure_escalates_and_is_listed():
+    """A month of zero matches went by green (2026-11): the stage's own
+    output has to reach the anomalies header and the alert e-mail."""
+    extras = _all_ok_extras()
+    extras["youtube"] = {
+        "matching": {"severity": "CRIT", "message": "cap aparellada", "ok": False}
+    }
+    text, overall = hr.render([_c(name="x")], extras, NOW)
+    assert overall == 1
+    assert "cap aparellada" in text
+    assert hr.anomaly_signature([], extras) != hr.anomaly_signature(
+        [], _all_ok_extras()
+    )

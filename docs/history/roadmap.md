@@ -37,8 +37,6 @@ cançons sense Art Track) es buida de la més nova a la més vella, unes
 60 per nit.
 
 **Pendent:**
-- Res avisa quan els aparellaments per dia cauen a zero: un mes sencer
-  va passar amb l'estat en verd.
 - Decidir què es fa amb les dades i camps congelats, cap dels quals es
   llig ja per a calcular res: `SenyalDiari`, `ArtistaLastfmAlias` (i els
   senyals de `music/signals.py` que el mantenen), `Artista.lastfm_nom`,

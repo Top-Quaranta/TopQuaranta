@@ -154,7 +154,7 @@ Loaded via `python-decouple`; always `from django.conf import settings`.
 
 `pytest.ini`: `addopts = --ds=topquaranta.settings.test -n 4` (the `--ds`
 pin blocks env-var overrides, ADR-0003; `-n 4` fixed, ADR-0017 — pass
-`-n 0` for a single test). Mock all external HTTP. Suite: **1787 passed,
+`-n 0` for a single test). Mock all external HTTP. Suite: **1793 passed,
 5 skipped**, ~75 s. Run: `.venv/bin/python -m pytest -q`. React: Vitest
 runs in CI (`frontend-tests`).
 

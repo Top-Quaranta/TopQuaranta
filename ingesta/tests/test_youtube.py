@@ -124,18 +124,19 @@ class TestDescobrirYoutube:
         return a
 
     def test_matches_art_tracks_by_normalised_title(self, artista):
-        with (
-            patch.object(yt, "find_topic_channel", return_value="UCabc"),
-            patch.object(yt, "uploads_playlist", return_value="UUabc"),
-            patch.object(
-                yt,
-                "playlist_videos",
-                return_value=[
-                    # Last.fm-style casing differences must not block the match.
+        def _cerca(channel_id, q):
+            assert channel_id == "UCabc"
+            # Casing differences must not block the match.
+            return {
+                "Tarrinetes al Sol": [
                     {"video_id": "v1", "title": "Tarrinetes al sol"},
                     {"video_id": "v2", "title": "Un altre tema"},
-                ],
-            ),
+                ]
+            }.get(q, [])
+
+        with (
+            patch.object(yt, "find_topic_channel", return_value="UCabc"),
+            patch.object(yt, "search_channel_videos", side_effect=_cerca),
         ):
             call_command("descobrir_youtube", stdout=StringIO())
 
@@ -659,70 +660,118 @@ class TestCarrilOficialDesacoblat:
 
 
 @pytest.mark.django_db
-class TestTopicRepassat:
+class TestArtTrackPerCerca:
     """A release by an artist we discovered LAST month must still get its
-    Art Track. `_cua` only yields artists without a channel, so a resolved
-    artist never returned and everything they published afterwards stayed
-    unmeasured — the shape that left 98 of 101 recent releases without a
-    YouTube lane while every published top-40 row had one (2026-09-26)."""
+    Art Track. Until 2026-11 that was one cheap listing of the Topic
+    channel's uploads; YouTube stopped serving it and for a month not one
+    new song was matched (0 of 233, 2026-12-03). The Art Track is now
+    searched per song inside the artist's Topic channel."""
 
-    def _artista_ja_descobert(self):
-        return Artista.objects.create(
+    def _canco(self, nom="El Sopar", dies=3, **extra):
+        a, _ = Artista.objects.get_or_create(
             nom="Marga Rotger",
-            lastfm_nom="Marga Rotger",
-            aprovat=True,
-            youtube_channel_id="UCtopic" + "x" * 15,
-            youtube_uploads_playlist="UUtopic" + "x" * 15,
-            youtube_checked_at=timezone.now(),
+            defaults={
+                "lastfm_nom": "Marga Rotger",
+                "aprovat": True,
+                "youtube_channel_id": "UCtopic" + "x" * 15,
+                "youtube_checked_at": timezone.now(),
+            },
         )
-
-    def test_a_release_after_discovery_still_gets_its_art_track(self):
-        a = self._artista_ja_descobert()
         alb = Album.objects.create(
-            artista=a, nom="X", data_llancament=date.today() - timedelta(days=3)
+            artista=a, nom="X", data_llancament=date.today() - timedelta(days=dies)
         )
-        nova = Canco.objects.create(
+        return Canco.objects.create(
             artista=a,
             album=alb,
-            nom="El Sopar",
-            data_llancament=date.today() - timedelta(days=3),
+            nom=nom,
+            data_llancament=date.today() - timedelta(days=dies),
             verificada=True,
             activa=True,
+            **extra,
         )
 
+    def _corre(self, resultats):
         def _mai(*args, **kwargs):  # pragma: no cover - ha de no cridar-se
-            raise AssertionError("no cal gastar 100 unitats de search per a això")
+            raise AssertionError("l'artista ja té canal: no s'ha de tornar a buscar")
 
         with (
             patch.object(yt, "find_topic_channel", side_effect=_mai),
-            patch.object(
-                yt,
-                "playlist_videos",
-                return_value=[{"video_id": "v7", "title": "El sopar"}],
-            ),
+            patch.object(yt, "search_channel_videos", **resultats) as cerca,
         ):
             call_command("descobrir_youtube", stdout=StringIO())
+        return cerca
 
+    def test_a_release_after_discovery_still_gets_its_art_track(self):
+        nova = self._canco()
+        self._corre({"return_value": [{"video_id": "v7", "title": "El sopar"}]})
         nova.refresh_from_db()
         assert nova.youtube_video_id == "v7"
 
-    def test_an_artist_with_nothing_missing_is_not_re_enumerated(self):
-        """Budget guard: the pass exists for the gap, not as a daily sweep
-        of the whole catalogue."""
-        from ingesta.management.commands.descobrir_youtube import _amb_topic_pendent
+    def test_a_song_that_already_has_one_costs_nothing(self):
+        self._canco(youtube_video_id="v7")
+        cerca = self._corre({"return_value": []})
+        cerca.assert_not_called()
 
-        a = self._artista_ja_descobert()
-        alb = Album.objects.create(
-            artista=a, nom="X", data_llancament=date.today() - timedelta(days=3)
-        )
-        Canco.objects.create(
-            artista=a,
-            album=alb,
-            nom="El Sopar",
-            data_llancament=date.today() - timedelta(days=3),
-            verificada=True,
-            activa=True,
-            youtube_video_id="v7",
-        )
+    def test_a_miss_is_not_paid_for_again_the_next_night(self):
+        """100 units a question: an older song with no Art Track must not
+        be asked about every night."""
+        self._canco(dies=40)
+        self._corre({"return_value": []})
+        cerca = self._corre({"return_value": []})
+        cerca.assert_not_called()
 
-        assert _amb_topic_pendent() == []
+    def test_a_fresh_release_that_missed_is_asked_again_after_two_days(self):
+        """The Art Track appears a day or two after release: a miss on
+        day one is "not yet", not "never"."""
+        nova = self._canco(dies=1)
+        Canco.objects.filter(pk=nova.pk).update(
+            youtube_cercat_at=timezone.now() - timedelta(days=3)
+        )
+        self._corre({"return_value": [{"video_id": "v9", "title": "El Sopar"}]})
+        nova.refresh_from_db()
+        assert nova.youtube_video_id == "v9"
+
+    def test_quota_death_is_not_recorded_as_a_miss(self):
+        """Same shape as the 27-artist incident: a stamped song is one the
+        queue leaves alone for a month."""
+        nova = self._canco(dies=40)
+        self._corre({"side_effect": yt.QuotaExhausted("quota")})
+        nova.refresh_from_db()
+        assert nova.youtube_cercat_at is None
+
+    def test_the_budget_stops_the_searches(self):
+        self._canco()
+        with patch.object(yt, "search_channel_videos") as cerca:
+            call_command("descobrir_youtube", "--budget", "50", stdout=StringIO())
+        cerca.assert_not_called()
+
+    def test_a_song_staff_reviewed_is_left_alone(self):
+        self._canco(youtube_revisat=True)
+        cerca = self._corre({"return_value": []})
+        cerca.assert_not_called()
+
+
+class TestCercaDinsDelCanal:
+    def test_titles_are_unescaped(self):
+        """`search` returns HTML-escaped titles; `playlistItems` did not.
+        2 of 12 real songs missed on an apostrophe (2026-12-03)."""
+        resposta = {
+            "items": [
+                {
+                    "id": {"videoId": "v1"},
+                    "snippet": {
+                        "title": "L&#39;Últim Carrer",
+                        "publishedAt": "2026-11-19T08:00:00Z",
+                    },
+                }
+            ]
+        }
+        with patch.object(yt, "_get", return_value=resposta):
+            videos = yt.search_channel_videos("UCx", "L'Últim Carrer")
+        assert videos == [
+            {
+                "video_id": "v1",
+                "title": "L'Últim Carrer",
+                "published_at": date(2026, 11, 19),
+            }
+        ]

@@ -30,7 +30,15 @@ comparació amb Last.fm de l'informe diari. El mapa, l'ordenació per
 popularitat i la sonda social passen a visualitzacions de YouTube. Les
 taules i les dades es conserven.
 
+També el 3-12: des del 5-11 no s'aparellava cap cançó nova amb el seu
+Art Track (YouTube va deixar de llistar els canals Topic; vegeu LESSONS).
+Ara es busca cançó a cançó dins del canal Topic. La cua (unes 1.400
+cançons sense Art Track) es buida de la més nova a la més vella, unes
+60 per nit.
+
 **Pendent:**
+- Res avisa quan els aparellaments per dia cauen a zero: un mes sencer
+  va passar amb l'estat en verd.
 - Decidir què es fa amb les dades i camps congelats, cap dels quals es
   llig ja per a calcular res: `SenyalDiari`, `ArtistaLastfmAlias` (i els
   senyals de `music/signals.py` que el mantenen), `Artista.lastfm_nom`,

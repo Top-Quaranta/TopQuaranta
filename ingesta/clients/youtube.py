@@ -12,6 +12,7 @@ Quota is the whole design constraint. 10.000 units/day, free, with no
 paid tier — an extension needs a manual Google audit. Costs:
 
     search.list        100 units   ← discovery, the expensive half
+                                   (a channel, or one song's Art Track)
     channels.list        1 unit
     playlistItems.list   1 unit    (50 videos)
     videos.list          1 unit    (50 videos, with statistics)
@@ -32,6 +33,7 @@ match rate from 63% to 76%. `find_topic_channel` enforces it.
 from __future__ import annotations
 
 import datetime
+import html
 import logging
 import time
 
@@ -222,6 +224,39 @@ def playlist_videos(playlist_id: str, *, max_pages: int = 6) -> list[dict]:
         token = data.get("nextPageToken")
         if not token:
             break
+    return out
+
+
+def search_channel_videos(channel_id: str, q: str) -> list[dict]:
+    """Videos of ONE channel matching `q`: `{video_id, title, published_at}`.
+
+    Costs `COST_SEARCH`. This is how an Art Track is found since
+    2026-11: YouTube stopped listing a Topic channel's videos (its
+    uploads playlist answers "cannot be found" and `videoCount` reads 0),
+    but the search index still returns them when scoped to the channel.
+    Titles come back HTML-escaped from this endpoint, unlike
+    `playlistItems` — "L&#39;Últim Carrer" must match "L'Últim Carrer".
+    """
+    data = _get(
+        "search",
+        part="snippet",
+        channelId=channel_id,
+        q=q,
+        type="video",
+        maxResults=10,
+    )
+    out: list[dict] = []
+    for item in data.get("items", []):
+        vid = (item.get("id") or {}).get("videoId")
+        snip = item.get("snippet") or {}
+        if vid:
+            out.append(
+                {
+                    "video_id": vid,
+                    "title": html.unescape(snip.get("title") or ""),
+                    "published_at": _data_iso(snip.get("publishedAt") or ""),
+                }
+            )
     return out
 
 

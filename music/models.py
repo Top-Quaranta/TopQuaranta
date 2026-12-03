@@ -1230,6 +1230,10 @@ class Canco(models.Model):
         help_text="Data de publicació de l'Art Track. Evidència d'edat "
         "de la gravació per al rànquing.",
     )
+    # Última vegada que es va buscar l'Art Track d'aquesta cançó dins del
+    # canal Topic de l'artista. Cada cerca val 100 unitats de quota, així
+    # que un intent fallit s'ha de recordar (vegeu `descobrir_youtube`).
+    youtube_cercat_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     # SEO Sprint S (2026-05-06). See Artista.updated_at note. No

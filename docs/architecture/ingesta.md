@@ -83,7 +83,14 @@
   `test_obtenir_metadata.py::test_secondary_contributor_*`,
   `music/tests/test_services.py::TestProcessarCollaboradorsPendents`.
 
-### Last.fm signal (`obtenir_senyal` 06:00)
+### Last.fm signal (`obtenir_senyal` — cron OFF since 2026-12-03)
+- **The three Last.fm crons (`obtenir_metadata_lastfm`, `obtenir_senyal`,
+  `detectar_anomalies_senyal`) are not scheduled.** Since 2026-12-01 every
+  read method answers HTTP 403 / error 33 unless the key's owner has
+  Last.fm Pro (DECISIONS ADR-0018). The commands and the invariants below
+  are kept for the day the key works again; the lines to restore are in
+  the comment in `deploy/cron.topquaranta`. Before restoring, fix the
+  double count described under Traps.
 - **Eligibility is the canço, not who signs it:** `Canco.objects.public()`
   within `DIES_CADUCITAT`; no `artista.aprovat` gate. Idempotent per
   `(canco, data)`. Guarded by:
@@ -269,6 +276,14 @@
   `test_portades.py::test_netejar_prunes_stale_keeps_public_and_ranked`.
 
 ## Traps
+- `obtenir_senyal` sums every confirmed alias onto the primary answer,
+  and since the `prioritari` convention (PR #48, 2026-05) the artist's own
+  canonical name IS a confirmed alias: `get_track_info_literal`'s
+  case-fold guard does not fire when alias == canonical, so the canonical
+  page is counted twice. On 2026-12-01, 1.253 of 1.411 readings had both
+  playcount and listeners even. Unfixed — the cron is off.
+- `obtenir_senyal` exits 0 with `Success: 0` (2026-12-02: 3.319 errors,
+  status OK). If it is ever rescheduled, make an all-error run fail.
 - Deezer `/artist/{id}/albums` lists albums the artist merely *appears*
   on; without the alien guard a guest feature drags a whole foreign LP in.
 - A Deezer album delisting leaves `/track/{id}` returning stale 200 —

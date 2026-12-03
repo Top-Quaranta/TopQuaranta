@@ -1,7 +1,7 @@
 # CLAUDE.md — TopQuaranta
 
 > Persistent memory for Claude Code. Read this file first on every session.
-> Last updated: 2026-08-19 — docs reduced to invariants (see §"Docs").
+> Last updated: 2026-12-03 — Last.fm off, YouTube is the live signal (ADR-0018).
 
 ## Docs — where things live
 
@@ -32,9 +32,10 @@ music across 10 territories: `CAT`, `VAL`, `BAL`, `PPCC` (aggregate, shown
 as «Global»), `ALT`, `CNO`, `AND`, `FRA`, `ALG`, `CAR`. Mission: show that
 Catalan-language music is alive and growing.
 
-- **Signal:** Last.fm (`playcount` + `listeners`, normalised via
-  `percentileofscore`); YouTube views per video as a second signal
-  (2026-08). **Metadata:** Deezer (public API, ISRC on every track);
+- **Signal:** YouTube views per video (2026-08). Last.fm (`playcount`
+  + `listeners`) was the first signal and is **off since 2026-12-03**:
+  its API went Pro-only on 2026-12-01 (ADR-0018); crons unscheduled, the
+  algorithm ignores a stale source. **Metadata:** Deezer (public API, ISRC on every track);
   MusicBrainz as disambiguation oracle. **Playlist output:** Spotify
   (OAuth refresh token, cron sync).
 
@@ -109,7 +110,7 @@ is legacy — do not build on it. Territory palette single source:
 
 | Decision | Rationale |
 |---|---|
-| Last.fm as signal, Deezer as metadata | Spotify popularity deprecated 2024-11; Spotify API 403 for new apps. Deezer: public + 100 % ISRC. |
+| YouTube as signal (Last.fm off since 2026-12), Deezer as metadata | Spotify popularity deprecated 2024-11; Spotify API 403 for new apps; Last.fm API Pro-only since 2026-12-01 (ADR-0018). Deezer: public + 100 % ISRC. |
 | Algorithm ported, not rewritten; PPCC aggregates | Same 14-CTE math in `ranking/algorisme.py`; PPCC = top-40 of each territory + position penalty, deduped. |
 | Territory on artist (M2M), auto-synced from localitats | Legacy duplicated tracks per territory. |
 | Human approval for every auto-discovered artist | False positives (metal "Aion", anime "Animal"). ML pre-classifies; no sub-tier auto-decides today. |
@@ -154,7 +155,7 @@ Loaded via `python-decouple`; always `from django.conf import settings`.
 
 `pytest.ini`: `addopts = --ds=topquaranta.settings.test -n 4` (the `--ds`
 pin blocks env-var overrides, ADR-0003; `-n 4` fixed, ADR-0017 — pass
-`-n 0` for a single test). Mock all external HTTP. Suite: **1805 passed,
+`-n 0` for a single test). Mock all external HTTP. Suite: **1902 passed,
 5 skipped**, ~75 s. Run: `.venv/bin/python -m pytest -q`. React: Vitest
 runs in CI (`frontend-tests`).
 

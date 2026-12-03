@@ -89,16 +89,16 @@ PATH=/usr/local/bin:/usr/bin:/bin
 #     fits well within the MB-free window before 04:30.
 0 4 * * *   topquaranta   /home/topquaranta/bin/tq-run analitzar_whisper --limit 200 >> /var/log/topquaranta/whisper.log 2>&1
 
-# 05:00 → Last.fm artist metadata refresh. ~2 reqs/artist (info +
-# similar), rate-limited to 0.2 s each ≈ 200 s for --limit 500. Runs
-# in parallel with Whisper above (different processes, different
-# locks); Last.fm finishes long before the 06:00 senyal step.
-0 5 * * *   topquaranta   /home/topquaranta/bin/tq-run obtenir_metadata_lastfm --limit 500 >> /var/log/topquaranta/lastfm-meta.log 2>&1
-
-# 06:00 → Last.fm signal ingestion. Stores raw playcount + listeners
-# per (canço, data). No normalisation step (algorithm v2.0 reads the
-# weekly delta of playcount directly).
-0 6 * * *   topquaranta   /home/topquaranta/bin/tq-run obtenir_senyal >> /var/log/topquaranta/senyal.log 2>&1
+# Last.fm — ATURAT el 2026-12-03. Des de l'1/12/2026 l'API de lectura
+# exigeix que el propietari de la clau tinga Last.fm Pro (error 33,
+# HTTP 403): `obtenir_senyal` cremava tres hores de reintents cada matí
+# per a 0 lectures, i `obtenir_metadata_lastfm` igual. El top continua
+# amb YouTube (`ranking/algorisme.py::_LASTFM_DIES_VIU`). Les ordres
+# segueixen al repo; si la clau torna a funcionar, recuperar d'ací:
+#   0 5 * * *   tq-run obtenir_metadata_lastfm --limit 500 >> lastfm-meta.log
+#   0 6 * * *   tq-run obtenir_senyal >> senyal.log
+#   45 6 * * *  tq-run detectar_anomalies_senyal >> senyal.log
+# i tornar-les a `deploy/cron-meta.json`.
 
 # ── YouTube (segona font de senyal, fase d'implementació 2026-08) ──────
 # El descobriment és el car: search.list val 100 de les 10.000 unitats
@@ -138,16 +138,6 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # noves; una nit tranquil·la només repuntua, que és el que llig el panell.
 # El reentrenament complet val ~26 min (19.905 files × consultes per fila).
 45 5 * * *  topquaranta   /home/topquaranta/bin/tq-run recalcular_ml >> /var/log/topquaranta/ml.log 2>&1
-
-# 06:45 → Anomaly detector. Reads today's SenyalDiari and flags
-# `corregit=True` on any row whose day-over-day delta is wildly
-# outside the cançó's recent baseline (default: floor=100 plays,
-# multiplier=20× median). Catches Last.fm autocorrect/fallback
-# changes that produce phantom playcount spikes (caught 2026-05-08:
-# 53 live/remix/remasteritzada cançons spiked overnight when
-# Last.fm collapsed variant queries onto the main recording).
-# Runs before calcular_top so the ranking sees a clean signal set.
-45 6 * * *  topquaranta   /home/topquaranta/bin/tq-run detectar_anomalies_senyal >> /var/log/topquaranta/senyal.log 2>&1
 
 # 07:00 → Daily provisional ranking. Uses today's freshly-ingested signal.
 0 7 * * *   topquaranta   /home/topquaranta/bin/tq-run calcular_top --provisional >> /var/log/topquaranta/top-provisional.log 2>&1

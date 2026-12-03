@@ -148,7 +148,11 @@ Also watched: disk, SPA shell + hashed assets by content-type
 (`scripts/health/spa_assets.sh`), TLS on the wire for
 `ConfiguracioGlobal.tls_endpoints_vigilats` (`scripts/health/tls_certs.sh`,
 list ships empty), Spotify Premium + coverage, Instagram token expiry
-(WARN ≤10 d / CRIT ≤5 d on the stored expiry only).
+(WARN ≤10 d / CRIT ≤5 d on the stored expiry only), and YouTube Art
+Track matching (`scripts/health/youtube_matching.sh`: CRIT when ≥20
+songs were searched in 3 days and none matched — the search stopped
+finding them, read `youtube.log`; WARN when premieres wait and nothing
+was searched — quota or cron).
 
 `tq-recover` (every 30 min) re-launches missed/failed commands via
 `tq-run`, max 5/day per command. Common FAIL causes: upstream 429/5xx

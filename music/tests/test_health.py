@@ -567,3 +567,92 @@ def test_tls_certs_probes_the_configured_host_and_port():
     assert payload["endpoints"][0]["state"] == "ok"
     assert len(seen) == 1
     assert seen[0][2] > 0
+
+
+# ── check_youtube_matching (2026-12: a month of zero matches, green) ───
+
+
+def _canco_yt(nom, **camps):
+    from datetime import date, timedelta
+
+    from music.models import Album, Artista, Canco
+
+    a, _ = Artista.objects.get_or_create(
+        nom="Topic",
+        defaults={"lastfm_nom": "Topic", "aprovat": True, "youtube_channel_id": "UC1"},
+    )
+    alb = Album.objects.create(
+        artista=a, nom=nom, data_llancament=date.today() - timedelta(days=5)
+    )
+    return Canco.objects.create(
+        artista=a,
+        album=alb,
+        nom=nom,
+        data_llancament=date.today() - timedelta(days=5),
+        verificada=True,
+        activa=True,
+        **camps,
+    )
+
+
+@pytest.mark.django_db
+def test_youtube_matching_crit_when_it_searches_and_finds_nothing():
+    """The 2026-11 shape: the run keeps asking, links nothing, exits OK."""
+    from django.utils import timezone
+
+    from music.health import YT_MATCH_MIN_SEARCHES, check_youtube_matching
+
+    for i in range(YT_MATCH_MIN_SEARCHES):
+        _canco_yt(f"c{i}", youtube_cercat_at=timezone.now())
+
+    severity, _msg, payload = check_youtube_matching()
+    assert severity == "CRIT"
+    assert payload["aparellades"] == 0
+
+
+@pytest.mark.django_db
+def test_youtube_matching_ok_as_soon_as_one_is_found():
+    from django.utils import timezone
+
+    from music.health import YT_MATCH_MIN_SEARCHES, check_youtube_matching
+
+    for i in range(YT_MATCH_MIN_SEARCHES):
+        _canco_yt(f"c{i}", youtube_cercat_at=timezone.now())
+    _canco_yt(
+        "trobada",
+        youtube_cercat_at=timezone.now(),
+        youtube_matched_at=timezone.now(),
+        youtube_video_id="v1",
+    )
+
+    assert check_youtube_matching()[0] == "OK"
+
+
+@pytest.mark.django_db
+def test_youtube_matching_a_handful_of_misses_is_not_an_alarm():
+    """Three songs with no Art Track yet is a normal night."""
+    from django.utils import timezone
+
+    from music.health import check_youtube_matching
+
+    for i in range(3):
+        _canco_yt(f"c{i}", youtube_cercat_at=timezone.now())
+
+    assert check_youtube_matching()[0] == "OK"
+
+
+@pytest.mark.django_db
+def test_youtube_matching_warns_when_premieres_wait_and_nobody_searches():
+    """Quota dead or cron gone: nothing searched, releases piling up."""
+    from music.health import check_youtube_matching
+
+    _canco_yt("esperant")
+
+    assert check_youtube_matching()[0] == "WARN"
+
+
+@pytest.mark.django_db
+def test_youtube_matching_ok_on_a_quiet_catalogue():
+    from music.health import check_youtube_matching
+
+    assert check_youtube_matching()[0] == "OK"

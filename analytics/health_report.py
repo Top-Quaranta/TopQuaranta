@@ -388,6 +388,8 @@ def render(crons: list[dict], extras: dict, now_ts: int) -> tuple[str, int]:
     # TLS certificate expiry, measured on the wire by tq-health.
     # Absent in dev/CI and whenever no endpoint is configured → OK.
     tlscerts = extras.get("tls", {}).get("certs", {})
+    # YouTube Art Track matching. Absent in dev/CI → OK.
+    ytmatch = extras.get("youtube", {}).get("matching", {})
     migrations_ok = bool(extras.get("migrations_ok", True))
     errors = extras.get("errors", {})
     errors_count = int(errors.get("count") or 0)
@@ -413,6 +415,8 @@ def render(crons: list[dict], extras: dict, now_ts: int) -> tuple[str, int]:
     if not ghpat.get("ok", True):
         overall = 1
     if not tlscerts.get("ok", True):
+        overall = 1
+    if not ytmatch.get("ok", True):
         overall = 1
     if not migrations_ok:
         overall = 1
@@ -448,6 +452,10 @@ def render(crons: list[dict], extras: dict, now_ts: int) -> tuple[str, int]:
     if not tlscerts.get("ok", True):
         sys_anomalies.append(
             f"TLS {tlscerts.get('severity', '?')}: {tlscerts.get('message', '')}"
+        )
+    if not ytmatch.get("ok", True):
+        sys_anomalies.append(
+            f"YouTube {ytmatch.get('severity', '?')}: {ytmatch.get('message', '')}"
         )
 
     n_crons = len(crons)
@@ -559,6 +567,15 @@ def render(crons: list[dict], extras: dict, now_ts: int) -> tuple[str, int]:
         )
         out.append("")
 
+    # ── YouTube matching ── (only when tq-health supplied the block)
+    if ytmatch:
+        out.append(f"{_SEP}\n YOUTUBE\n{_SEP}")
+        out.append(
+            f"{_ok_emoji(ytmatch.get('ok', True))} Aparellament: "
+            f"{ytmatch.get('severity', '?')} — {ytmatch.get('message', '')}"
+        )
+        out.append("")
+
     # ── legend ──
     out.append(f"{_SEP}\n LLEGENDA\n{_SEP}")
     out.append("🟢 OK(Xh)   darrer run fa X h, dins del llindar de freqüència")
@@ -613,6 +630,8 @@ def anomaly_signature(crons: list[dict], extras: dict) -> str:
         parts.append("git:drift")
     if not extras.get("tls", {}).get("certs", {}).get("ok", True):
         parts.append("tls:certs")
+    if not extras.get("youtube", {}).get("matching", {}).get("ok", True):
+        parts.append("youtube:matching")
     if int(extras.get("errors", {}).get("count") or 0) > 0:
         parts.append("errors:present")
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()

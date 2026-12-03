@@ -17,9 +17,6 @@ KEEP-set per entity (everything else on disk is deleted):
   `/portades/album/<id>-<mida>.jpg` URLs (`comptes/newsletter_covers`),
   so pruning an ever-ranked album cover would break images inside
   already-delivered emails.
-- canco:  verificada cançons on a non-descartat album, plus
-  ever-ranked cançons (same drift guard: an old ranked cançó whose
-  album was later descartat keeps her cover).
 - artista: aprovat artistes' principal Deezer ids. No ranking union
   needed — no email ever embeds artista covers; the SPA falls back to
   Deezer on a 404.
@@ -41,14 +38,14 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from ingesta.portades import manager
-from music.models import Album, Artista, Canco
+from music.models import Album, Artista
 
 logger = logging.getLogger(__name__)
 
 # <deezer_id>-<mida>.<format> — anything else in the dir is ignored.
 _FILE_RE = re.compile(r"^(\d+)-\d+\.(?:avif|webp|jpg)$")
 
-ENTITATS = ("album", "canco", "artista")
+ENTITATS = ("album", "artista")
 
 
 class Command(BaseCommand):
@@ -100,18 +97,6 @@ class Command(BaseCommand):
             )
             keep |= set(
                 Album.objects.filter(cancons__rankings__isnull=False)
-                .exclude(deezer_id__isnull=True)
-                .values_list("deezer_id", flat=True)
-            )
-            return keep
-        if entitat == "canco":
-            keep = set(
-                Canco.objects.filter(verificada=True, album__descartat=False)
-                .exclude(deezer_id__isnull=True)
-                .values_list("deezer_id", flat=True)
-            )
-            keep |= set(
-                Canco.objects.filter(rankings__isnull=False)
                 .exclude(deezer_id__isnull=True)
                 .values_list("deezer_id", flat=True)
             )

@@ -218,9 +218,13 @@
   sentinel exists** at `<PORTADES_ROOT>/<entitat>/<deezer_id>-<mida>.<fmt>`.
   Writes are atomic (`*.tmp` + rename) and all-or-nothing per entity.
   Guarded by: `ingesta/tests/test_portades.py`.
+- **Covers exist for albums and artists only; a song shows its album's
+  cover.** Why: a per-song copy was the same image stored twice — 942 MB
+  that no page, e-mail or render ever read (2026-12-03). Guarded by:
+  `test_portades.py::test_a_song_never_gets_a_cover_of_its_own`.
 - **`--limit` counts new downloads only; present covers cost nothing;
-  `--entitat all` splits `limit // 3` with fall-through; ranking entities
-  first; candidates are the public catalogue only.** Guarded by:
+  `--entitat all` splits the limit evenly with fall-through; ranking
+  entities first; candidates are the public catalogue only.** Guarded by:
   `test_portades.py::test_all_*`, `::test_album_ranking_priority_first`,
   `::test_candidates_exclude_non_public_catalogue`.
 - **`netejar_portades` KEEP-set = public catalogue ∪ everything ever in

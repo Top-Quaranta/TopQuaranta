@@ -8,7 +8,6 @@ the filesystem.
 
 Per-entity source:
   - album   → Album.deezer_id + Album.imatge_url (the Deezer cover_xl)
-  - canco   → Canco.deezer_id + Canco.album.imatge_url (album cover)
   - artista → Artista.deezer_id_principal + Artista.imatge_url
 
 Entities without a deezer_id or without a stored image URL are
@@ -31,7 +30,7 @@ from ranking.models import TopProvisional, TopSetmanal
 
 logger = logging.getLogger(__name__)
 
-ENTITATS = ("album", "canco", "artista")
+ENTITATS = ("album", "artista")
 # Be gentle with Deezer's CDN between downloads.
 THROTTLE_S = 0.4
 PROGRESS_EVERY = 50
@@ -45,7 +44,7 @@ class Command(BaseCommand):
             "--entitat",
             choices=(*ENTITATS, "all"),
             default="all",
-            help="Which entity to process (default: all → album, canco, artista).",
+            help="Which entity to process (default: all → album, artista).",
         )
         parser.add_argument(
             "--limit",
@@ -74,8 +73,8 @@ class Command(BaseCommand):
         # entity's budget, and the LAST entity absorbs whatever is left
         # (so the integer-division remainder is never wasted and the
         # full `limit` is used when candidates exist). Without this the
-        # album iteration alone consumed the whole budget and canco /
-        # artista never got covers (validated 2026-05-30). Single-entity
+        # album iteration alone consumed the whole budget and artista
+        # never got covers (validated 2026-05-30). Single-entity
         # mode (n == 1) is unchanged: the one entity gets the full limit.
         base = limit // n
         carry = 0
@@ -151,19 +150,13 @@ class Command(BaseCommand):
 
     def _ranking_priority_ids(self, entitat: str) -> set[int]:
         """Set of ids to download FIRST for an entity. deezer_ids for
-        album/canco; artista ids for artista (ordered via id__in)."""
+        album; artista ids for artista (ordered via id__in)."""
         canco_ids = self._ranking_canco_ids()
         if not canco_ids:
             return set()
         if entitat == "album":
             return set(
                 Album.objects.filter(cancons__id__in=canco_ids)
-                .exclude(deezer_id__isnull=True)
-                .values_list("deezer_id", flat=True)
-            )
-        if entitat == "canco":
-            return set(
-                Canco.objects.filter(id__in=canco_ids)
                 .exclude(deezer_id__isnull=True)
                 .values_list("deezer_id", flat=True)
             )
@@ -205,24 +198,6 @@ class Command(BaseCommand):
                 )
                 .order_by("_prio", "id")
                 .values_list("deezer_id", "imatge_url")
-                .iterator()
-            )
-            yield from qs
-        elif entitat == "canco":
-            qs = (
-                Canco.objects.filter(verificada=True, album__descartat=False)
-                .exclude(deezer_id__isnull=True)
-                .exclude(album__imatge_url="")
-                .exclude(album__isnull=True)
-                .annotate(
-                    _prio=Case(
-                        When(deezer_id__in=prio, then=Value(0)),
-                        default=Value(1),
-                        output_field=IntegerField(),
-                    )
-                )
-                .order_by("_prio", "id")
-                .values_list("deezer_id", "album__imatge_url")
                 .iterator()
             )
             yield from qs

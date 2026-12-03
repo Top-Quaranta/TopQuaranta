@@ -60,7 +60,7 @@ export default function ComFuncionaPage() {
               coses decideixen la posició:
             </p>
             <ol className="rd-cf-factors">
-              <li><span className="rd-cf-fnum">1</span><p><strong>Quantes visualitzacions ha sumat aquesta setmana</strong> — la base. Només compta el que hem pogut mesurar: si d'una cançó no tenim dues lectures comparables, no ens inventem la xifra.</p></li>
+              <li><span className="rd-cf-fnum">1</span><p><strong>Quantes visualitzacions ha sumat aquesta setmana</strong> — la base. Només compta el que hem pogut mesurar: comparem dues lectures amb una setmana de diferència i no ens inventem cap xifra. Una estrena compta des del primer dia, perquè tot el que té el seu vídeo és d'aquesta setmana.</p></li>
               <li><span className="rd-cf-fnum">2</span><p><strong>Quants dies fa que es va publicar</strong> — les cançons noves pugen més fàcil; les que ja porten mesos al top van perdent pes lentament.</p></li>
               <li><span className="rd-cf-fnum">3</span><p><strong>Quantes vegades ja ha estat al top</strong> — penalitzem una mica les cançons que ja han ocupat posicions altes per donar oportunitat a les noves.</p></li>
               <li><span className="rd-cf-fnum">4</span><p><strong>Quantes cançons del mateix àlbum o artista</strong> ja apareixen — perquè un sol disc no monopolitzi el top de la setmana.</p></li>

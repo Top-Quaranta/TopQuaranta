@@ -33,6 +33,7 @@ from collections import defaultdict
 
 from django.db.models import Min
 
+from music.models import Canco
 from ranking.models import SenyalYouTube
 
 # Same slack the Last.fm delta uses: a missing day must not blank the
@@ -83,6 +84,16 @@ def visualitzacions_setmanals(
     Songs with no comparable pair of snapshots are simply absent from
     the result — never present with a zero, which would be a claim we
     cannot make.
+
+    One exception needs no pair: an Art Track **published less than
+    `dies` days ago**. Its whole counter was earned inside the window,
+    so today's reading alone is the week — a fact, not an estimate, and
+    never rescaled. Without it a premiere waited four days for a
+    baseline and missed its first Saturday. The evidence is the video's
+    own publication date (`Canco.youtube_publicat_at`), which a re-issue
+    riding an old video does not have. Only the Art Track lane: we hold
+    no publication date for the artist's own videos, so those keep the
+    per-video delta and a clip arriving this week still brings nothing.
     """
     objectiu = today - datetime.timedelta(days=dies)
     des_de = objectiu - datetime.timedelta(days=MARGE_DIES)
@@ -98,30 +109,62 @@ def visualitzacions_setmanals(
     ).only("canco_id", "data", "views", "n_videos", "views_per_video"):
         fotos[s.canco_id][s.data] = (s.views, s.n_videos, s.views_per_video or {})
 
+    # {canco_id: video_id of an Art Track born inside the window}
+    art_track_fresc = dict(
+        Canco.objects.filter(
+            pk__in=list(fotos),
+            youtube_publicat_at__gt=objectiu,
+            youtube_publicat_at__lte=today,
+        )
+        .exclude(youtube_video_id="")
+        .values_list("pk", "youtube_video_id")
+    )
+
     out: dict[int, float] = {}
     for canco_id, dies_fotos in fotos.items():
         if today not in dies_fotos:
             continue
+        total_avui, carrils_avui, detall_avui = dies_fotos[today]
+
+        # The fresh Art Track counts whole and is then set aside, so the
+        # delta below can neither count it twice nor rescale it.
+        fresc = None
+        vid_fresc = art_track_fresc.get(canco_id)
+        if vid_fresc and vid_fresc in detall_avui:
+            fresc = float(detall_avui[vid_fresc])
+
         candidates = [d for d in dies_fotos if des_de <= d <= fins_a]
-        if not candidates:
-            continue
-        base = min(candidates, key=lambda d: abs((d - objectiu).days))
-        span = (today - base).days
+        base = (
+            min(candidates, key=lambda d: abs((d - objectiu).days))
+            if candidates
+            else None
+        )
+        span = (today - base).days if base else 0
         if span <= 0:
+            if fresc is not None:
+                out[canco_id] = fresc
             continue
 
-        total_avui, carrils_avui, detall_avui = dies_fotos[today]
         total_base, carrils_base, detall_base = dies_fotos[base]
 
         if detall_avui and detall_base:
-            comuns = set(detall_avui) & set(detall_base)
+            comuns = (set(detall_avui) & set(detall_base)) - {
+                vid_fresc if fresc is not None else None
+            }
             if not comuns:
+                if fresc is not None:
+                    out[canco_id] = fresc
                 continue
             delta = sum(
                 detall_avui[v] - detall_base[v]
                 for v in comuns
                 if detall_avui[v] >= detall_base[v]
             )
+        elif fresc is not None:
+            # No per-video detail at the base: the total cannot tell the
+            # fresh video's views from the rest, so it stands alone.
+            out[canco_id] = fresc
+            continue
         else:
             # Pre-2026-08-19 rows: only the total. Demand the same lane
             # count at both ends — weaker, but it is what the history
@@ -130,5 +173,5 @@ def visualitzacions_setmanals(
                 continue
             delta = total_avui - total_base
 
-        out[canco_id] = delta * dies / span
+        out[canco_id] = (fresc or 0.0) + delta * dies / span
     return out

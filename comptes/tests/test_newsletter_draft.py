@@ -37,7 +37,7 @@ def _current_monday():
 
 
 def _seed_top(posicio=1, nom="Cançó A", setmana=SETMANA):
-    a = Artista.objects.create(nom=f"Art {nom}", lastfm_nom=f"Art {nom}", aprovat=True)
+    a = Artista.objects.create(nom=f"Art {nom}", aprovat=True)
     al = Album.objects.create(artista=a, nom=f"Al {nom}")
     c = Canco.objects.create(artista=a, album=al, nom=nom, verificada=True, activa=True)
     TopSetmanal.objects.create(

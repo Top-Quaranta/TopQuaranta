@@ -30,30 +30,21 @@ function Row({ label, value }) {
   )
 }
 
-function formatSync(iso) {
-  if (!iso) return 'mai sincronitzat'
-  const d = new Date(iso)
-  return d.toLocaleString('ca', { dateStyle: 'short', timeStyle: 'short' })
-}
 
-function formatNum(n) {
-  if (n == null) return null
-  return Number(n).toLocaleString('ca')
-}
 
 export default function LastfmPanel({ data, onChange }) {
   const hasAnything =
-    data?.url || data?.bio_summary || data?.listeners != null || data?.image_large
+    data?.bio_summary || (data?.tags || []).length > 0 || data?.image_large
   const [busy, setBusy] = useState(false)
 
   async function disconnect() {
     if (!confirm(
-      'Desconnectar Last.fm per a aquest artista?\n\n' +
+      'Esborrar les dades de Last.fm d\'aquest artista?\n\n' +
       'Això:\n' +
-      '  • Esborra els tags, listeners, playcount i bio que tenim de Last.fm.\n' +
-      '  • Atura el cron diari perquè no torni a recollir-ne dades.\n' +
+      '  • Esborra els tags, la bio i les imatges que tenim de Last.fm.\n' +
       '  • Re-infereix el gènere ignorant Last.fm (només MB-tags).\n\n' +
-      "Útil quan Last.fm redirigeix el nom canònic a un homònim " +
+      "No es pot desfer: Last.fm ja no se sincronitza.\n\n" +
+      "Útil quan les dades són d'un homònim " +
       "(p. ex. 'Fades' → 'The Fades' anglès)."
     )) return
     setBusy(true)
@@ -74,16 +65,6 @@ export default function LastfmPanel({ data, onChange }) {
       <div className="flex items-center justify-between gap-3 mb-3">
         <h2 className="font-semibold text-sm">Last.fm</h2>
         <div className="flex items-center gap-3">
-          {data?.url && (
-            <a
-              href={data.url}
-              target="_blank"
-              rel="noopener"
-              className="text-[11px] underline text-tq-ink/70 hover:text-tq-ink"
-            >
-              obrir a Last.fm ↗
-            </a>
-          )}
           {!data?.auto_match_disabled && (
             <button
               type="button"
@@ -123,18 +104,6 @@ export default function LastfmPanel({ data, onChange }) {
         />
       )}
 
-      <Row label="Listeners" value={formatNum(data?.listeners)} />
-      <Row label="Playcount total" value={formatNum(data?.playcount_total)} />
-      <Row
-        label="En gira"
-        value={
-          data?.ontour === true
-            ? <Pill tone="green">Sí</Pill>
-            : data?.ontour === false
-              ? <Pill tone="gray">No</Pill>
-              : null
-        }
-      />
       <Row
         label="Tags"
         value={(data?.tags || []).slice(0, 8).map(t => t.name).filter(Boolean)}
@@ -143,11 +112,6 @@ export default function LastfmPanel({ data, onChange }) {
         label="Similars (rep.)"
         value={data?.nb_similars > 0 ? data.nb_similars : null}
       />
-      <Row label="Última sync" value={formatSync(data?.last_sync)} />
-
-      {/* Aliases UI moved to ArtistaEditPage form (inline alongside
-          the canonical lastfm_nom input) for parity with deezer_ids
-          and territoris editing. This panel stays read-only. */}
 
       {data?.bio_summary && (
         <details className="mt-3 text-xs text-tq-ink/80">
@@ -168,11 +132,6 @@ export default function LastfmPanel({ data, onChange }) {
                 dangerouslySetInnerHTML={{ __html: data.bio_content }}
               />
             </details>
-          )}
-          {data.bio_published && (
-            <p className="text-[10px] opacity-50 mt-2">
-              Publicat: {new Date(data.bio_published).toLocaleDateString('ca')}
-            </p>
           )}
         </details>
       )}

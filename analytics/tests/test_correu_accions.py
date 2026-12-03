@@ -28,7 +28,7 @@ AVUI = datetime.date(2026, 10, 23)
 
 def _canco(nom="Oversize"):
     a, _ = Artista.objects.get_or_create(
-        nom="Gioba Fellini", defaults={"lastfm_nom": "Gioba Fellini", "aprovat": True}
+        nom="Gioba Fellini", defaults={"aprovat": True}
     )
     album, _ = Album.objects.get_or_create(
         artista=a, nom="Divertimento", defaults={"data_llancament": AVUI}

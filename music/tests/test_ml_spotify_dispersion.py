@@ -21,7 +21,7 @@ from music.models import Album, Artista, Canco
 
 @pytest.fixture
 def base(db):
-    a = Artista.objects.create(nom="EXEMPLE D", lastfm_nom="EXEMPLE D")
+    a = Artista.objects.create(nom="EXEMPLE D")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al")
     c = Canco.objects.create(artista=a, album=al, nom="EXEMPLE C", isrc="ZZ00DL0000001")
     return a, al, c
@@ -57,9 +57,7 @@ def test_build_features_includes_dispersion_at_expected_index():
     is the artista's dispersio. The index is looked up by name, so
     appending features at the end of FEATURE_NAMES (the post-2026-05-23
     convention, see docs/ops/runbook.md) does not break this test."""
-    a = Artista.objects.create(
-        nom="EXEMPLE D2", lastfm_nom="EXEMPLE D2", spotify_artist_dispersio=2
-    )
+    a = Artista.objects.create(nom="EXEMPLE D2", spotify_artist_dispersio=2)
     al = Album.objects.create(artista=a, nom="EXEMPLE Al2")
     c = Canco.objects.create(
         artista=a, album=al, nom="EXEMPLE D2 song", isrc="ZZ00DL0000002"

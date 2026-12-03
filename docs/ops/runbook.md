@@ -329,7 +329,7 @@ No dump with personal data outlives 90 days anywhere.
 | What | Keep | Mechanism |
 |---|---|---|
 | `TopSetmanal`, `HistorialRevisio`, `StaffAuditLog`, `PropostaArtista`, `UserArtista`, catalogue | forever | — (audit logs are never deleted) |
-| `SenyalDiari` | 2 years live | `arxivar_senyal_vell` quarterly → `/home/topquaranta/archive/senyal-YYYY.csv.gz`, then delete (restore: `gunzip -c … \| psql -c "COPY ranking_senyaldiari FROM STDIN CSV HEADER"`) |
+| Last.fm readings (`SenyalDiari`, dropped 2026-12-03) | archived for good | `/home/topquaranta/archive/senyaldiari-lastfm-2026.csv.gz` (652.091 rows, every column plus ISRC, artist and title); restorable dump of the table and of the alias table in `/home/topquaranta/backups/lastfm-retirat-20261203/` |
 | `TopProvisional` | rebuilt daily | — |
 | `axes_*` | 6 months | `manage.py axes_reset_logs --age=180` |
 | Sessions | 2 weeks | Django |

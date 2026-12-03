@@ -14,7 +14,7 @@ Ordering (FASE 0 "opció C compost") with a pending equity floor:
      starve behind the verified backlog. The classifier thinks these
      are likely to be approved soon.
   2. Public Cançons (verificada=True, activa=True) ordered by the most
-     recent SenyalDiari.lastfm_playcount desc (proxy for "in the
+     recent SenyalYouTube.views desc (proxy for "in the
      ranking right now"), NULLs last — fill the remaining slots.
 If either pool underfills, the leftover spills to the other (pending
 first) so no API call is wasted; the batch is processed pending-first
@@ -58,7 +58,7 @@ from ingesta.caducitat import exclude_caducats
 from ingesta.clients.spotify import RateLimitedError, UserSpotifyClient
 from music.models import Canco, SpotifyAuth, SpotifyMetadata, SpotifyPlaylist
 from music.spotify_dispersio import recalcular_dispersio
-from ranking.models import SenyalDiari
+from ranking.models import SenyalYouTube
 
 logger = logging.getLogger(__name__)
 
@@ -286,7 +286,7 @@ class Command(BaseCommand):
           3. Pending (verificada=False, activa=True) WITH an ml_confianca,
              most confident first.
           4. Pending WITHOUT an ml_confianca, oldest first.
-          5. The rest (verified backlog etc.), by Last.fm playcount desc.
+          5. The rest (verified backlog etc.), by YouTube views desc.
 
         Every tier draws from the same not_attempted + non-empty-ISRC
         `base` (a Canço with no SpotifyMetadata row counts as
@@ -300,9 +300,9 @@ class Command(BaseCommand):
         from ranking.models import TopProvisional, TopSetmanal
 
         latest_pc = (
-            SenyalDiari.objects.filter(canco=OuterRef("pk"))
+            SenyalYouTube.objects.filter(canco=OuterRef("pk"), error=False)
             .order_by("-data")
-            .values("lastfm_playcount")[:1]
+            .values("views")[:1]
         )
 
         base = (

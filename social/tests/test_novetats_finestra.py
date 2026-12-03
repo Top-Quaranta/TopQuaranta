@@ -27,7 +27,7 @@ def _aware(d: datetime.date, h: int, m: int = 0):
 
 
 def _llancament(nom, *, estrena, ingerit, tipus="single"):
-    a = Artista.objects.create(nom=f"A{nom}", lastfm_nom=f"A{nom}", aprovat=True)
+    a = Artista.objects.create(nom=f"A{nom}", aprovat=True)
     alb = Album.objects.create(
         artista=a, nom=nom, tipus=tipus, data_llancament=estrena, deezer_id=next(_DZ)
     )

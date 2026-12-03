@@ -91,11 +91,6 @@
     "skip_concern": 1,
     "description": "Escombrada de recuperació: detecta runs de cron diaris perduts o fallits i els rellança via tq-run, amb un tope diari per comanda. Script bash a `/home/topquaranta/bin/`. Caçat 2026-06-07: la mateixa xarxa de recuperació no estava monitorada."
   },
-  "arxivar_senyal_vell": {
-    "frequency_label": "Trimestral (1 jan/abr/jul/oct)",
-    "max_age_hours": 2400,
-    "skip_concern": 1
-  },
   "publicar_social": {
     "frequency_label": "5×setmana (Sat/Mon/Wed/Fri/Tue)",
     "max_age_hours": 72,

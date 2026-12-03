@@ -328,8 +328,6 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # Monthly: verify the latest daily backup is restorable. (R14)
 30 4 1 * *  postgres      /home/topquaranta/bin/tq-restore-test >> /var/log/topquaranta/restore-test.log 2>&1
 
-# Quarterly: archive SenyalDiari rows older than 2 years (Φ6 retention).
-0 5 1 1,4,7,10 * topquaranta   /home/topquaranta/bin/tq-run arxivar_senyal_vell >> /var/log/topquaranta/arxivar.log 2>&1
 
 # ─────────────────────────────────────────────────────────────────────
 # Sprint I — social distribution (Instagram)

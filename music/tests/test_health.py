@@ -579,7 +579,7 @@ def _canco_yt(nom, **camps):
 
     a, _ = Artista.objects.get_or_create(
         nom="Topic",
-        defaults={"lastfm_nom": "Topic", "aprovat": True, "youtube_channel_id": "UC1"},
+        defaults={"aprovat": True, "youtube_channel_id": "UC1"},
     )
     alb = Album.objects.create(
         artista=a, nom=nom, data_llancament=date.today() - timedelta(days=5)

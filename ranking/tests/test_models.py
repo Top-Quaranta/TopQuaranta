@@ -37,7 +37,7 @@ class TestRankingProvisional:
         from music.models import Album, Artista, Canco, Territori
 
         Territori.objects.get_or_create(codi="CAT", defaults={"nom": "Catalunya"})
-        artista = Artista.objects.create(nom="Test", lastfm_nom="Test")
+        artista = Artista.objects.create(nom="Test")
         album = Album.objects.create(artista=artista, nom="Album")
         canco = Canco.objects.create(
             artista=artista,

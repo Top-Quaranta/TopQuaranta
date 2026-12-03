@@ -27,7 +27,7 @@ from social.models import InvitacioColaboracioIG as Inv
 
 
 def _artista(nom):
-    return Artista.objects.create(nom=nom, lastfm_nom=nom, aprovat=True)
+    return Artista.objects.create(nom=nom, aprovat=True)
 
 
 def _invite(artista, media, username, *, dies=1, estat=Inv.ESTAT_PENDENT):

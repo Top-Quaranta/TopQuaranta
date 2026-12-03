@@ -35,8 +35,9 @@ Catalan-language music is alive and growing.
 - **Signal:** YouTube views per video (`SenyalYouTube`). **Last.fm is
   retired (2026-12-03, ADR-0018) and is not coming back:** its API went
   Pro-only, we do not pay and do not ask for an exemption. Its commands
-  and client are deleted; `SenyalDiari` and the `ArtistaLastfm*` tables
-  remain as frozen history. Do not propose it again. **Metadata:** Deezer (public API, ISRC on every track);
+  and client are deleted and its signal tables dropped (archive:
+  runbook, retention table); only bios, tags, images and similars remain
+  on `Artista` as frozen data. Do not propose it again. **Metadata:** Deezer (public API, ISRC on every track);
   MusicBrainz as disambiguation oracle. **Playlist output:** Spotify
   (OAuth refresh token, cron sync).
 
@@ -154,7 +155,7 @@ Loaded via `python-decouple`; always `from django.conf import settings`.
 
 `pytest.ini`: `addopts = --ds=topquaranta.settings.test -n 4` (the `--ds`
 pin blocks env-var overrides, ADR-0003; `-n 4` fixed, ADR-0017 — pass
-`-n 0` for a single test). Mock all external HTTP. Suite: **1805 passed,
+`-n 0` for a single test). Mock all external HTTP. Suite: **1785 passed,
 5 skipped**, ~75 s. Run: `.venv/bin/python -m pytest -q`. React: Vitest
 runs in CI (`frontend-tests`).
 

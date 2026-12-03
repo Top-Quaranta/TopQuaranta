@@ -42,7 +42,7 @@ def cfg(db):
 
 
 def _inv(username, *, estat=I.ESTAT_CADUCADA, media="1800000000000000", dies=3):
-    a = Artista.objects.create(nom=username, lastfm_nom=username, aprovat=True)
+    a = Artista.objects.create(nom=username, aprovat=True)
     return I.objects.create(
         artista=a,
         username_snapshot=username,

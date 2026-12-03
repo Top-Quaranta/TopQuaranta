@@ -23,7 +23,6 @@ def test_sweeps_dead_weight_without_recommender():
     """0 recommender + 0 tracks + 0 localitat + 0 staff audit → tombstoned."""
     a = Artista.objects.create(
         nom="Dead Weight",
-        lastfm_nom="Dead Weight",
         aprovat=False,
         pendent_review=True,
         font_descoberta="lastfm_similar",
@@ -41,7 +40,6 @@ def test_preserves_recommended_candidate():
     0 tracks (which would otherwise make it a sweep candidate)."""
     a = Artista.objects.create(
         nom="Recommended",
-        lastfm_nom="Recommended",
         aprovat=False,
         pendent_review=True,
         font_descoberta="lastfm_similar",
@@ -61,7 +59,6 @@ def test_un_pendent_que_staff_ja_ha_tocat_no_es_descarta():
 
     a = Artista.objects.create(
         nom="Mirat Per Staff",
-        lastfm_nom="Mirat Per Staff",
         aprovat=False,
         pendent_review=True,
         font_descoberta="lastfm_similar",

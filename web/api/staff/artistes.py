@@ -496,7 +496,6 @@ def artista_crear(request: Request) -> Response:
     nom = (data.get("nom") or "").strip()
     if not nom:
         return Response({"error": "El nom és obligatori."}, status=400)
-    lastfm_nom = (data.get("lastfm_nom") or "").strip() or nom
     deezer_raw = (data.get("deezer_id") or "").strip() if data.get("deezer_id") else ""
     deezer_id = None
     if deezer_raw:
@@ -509,7 +508,6 @@ def artista_crear(request: Request) -> Response:
     with transaction.atomic():
         artista = Artista.objects.create(
             nom=nom,
-            lastfm_nom=lastfm_nom,
             aprovat=True,
             auto_descobert=False,
             font_descoberta="manual",
@@ -615,7 +613,6 @@ def artista_detail(request: Request, pk: int) -> Response:
                 data = {**data, "youtube_canal_oficial": resolt}
         simple_fields = [
             "nom",
-            "lastfm_nom",
             "genere",
             "genere_canonical",
             "percentatge_femeni",
@@ -803,7 +800,6 @@ def artista_detail(request: Request, pk: int) -> Response:
     row.update(
         {
             "homonims": _homonims_payload(artista),
-            "lastfm_nom": artista.lastfm_nom or "",
             "percentatge_femeni": artista.percentatge_femeni or "",
             "genere_canonical": artista.genere_canonical or "",
             "genere_locked": artista.genere_locked,
@@ -852,27 +848,13 @@ def artista_detail(request: Request, pk: int) -> Response:
                 "auto_match_disabled": artista.mb_auto_match_disabled,
             },
             "lastfm": {
-                "url": artista.lastfm_url or "",
                 "bio_summary": artista.lastfm_bio_summary or "",
                 "bio_content": artista.lastfm_bio_content or "",
-                "bio_published": (
-                    artista.lastfm_bio_published.isoformat()
-                    if artista.lastfm_bio_published
-                    else None
-                ),
-                "listeners": artista.lastfm_listeners,
-                "playcount_total": artista.lastfm_playcount_total,
-                "ontour": artista.lastfm_ontour,
                 "tags": artista.lastfm_tags or [],
                 "image_small": artista.lastfm_image_small or "",
                 "image_medium": artista.lastfm_image_medium or "",
                 "image_large": artista.lastfm_image_large or "",
                 "image_extralarge": artista.lastfm_image_extralarge or "",
-                "last_sync": (
-                    artista.lastfm_last_sync.isoformat()
-                    if artista.lastfm_last_sync
-                    else None
-                ),
                 "nb_similars": artista.nb_similars_lastfm or 0,
                 "auto_match_disabled": artista.lastfm_auto_match_disabled,
             },
@@ -1121,25 +1103,17 @@ def artista_mb_clear(request: Request, pk: int) -> Response:
 @api_view(["POST"])
 @permission_classes([IsStaff])
 def artista_lastfm_clear(request: Request, pk: int) -> Response:
-    """Disconnect an artiste from Last.fm to stop ingesting wrong
-    data when Last.fm has the canonical name colliding with another
-    artist (e.g. our Mallorcan LGBT band "Fades" silently
-    redirected to the English punk band "The Fades").
+    """Clear the Last.fm data stored for an artiste whose name slot was
+    shared with a homonym (our Mallorcan band "Fades" carried the bio
+    and tags of the English punk band "The Fades").
 
-    Body (JSON): {"disable_auto": true|false} — default true.
+    Last.fm is retired (ADR-0018) and nothing re-syncs these fields, so
+    this is a one-way cleanup of frozen data.
 
-    Side effects:
-      * Clears all `lastfm_*` fields on the Artista (tags, listeners,
-        playcount, image, bio, similars). Subsequent passes of
-        `obtenir_metadata_lastfm` would normally repopulate them; the
-        `lastfm_auto_match_disabled` flag stops that.
-      * `disable_auto=True` (default): sets
-        `lastfm_auto_match_disabled=True`. The cron skips the artiste
-        forever until staff manually re-enables (no UI for that yet —
-        edit via Django shell if needed).
-      * Re-runs `inferir_genere` immediately on this artiste so the
-        canonical genre falls back to MB-tags-only (or empties if MB
-        is also empty).
+    Body (JSON): {"disable_auto": true|false} — default true. Sets
+    `lastfm_auto_match_disabled`, which tells genre inference not to
+    trust this artist's Last.fm tags. The canonical genre is re-inferred
+    from MusicBrainz tags right away.
     """
     artista = get_object_or_404(Artista, pk=pk)
     disable_auto = bool((request.data or {}).get("disable_auto", True))
@@ -1147,22 +1121,13 @@ def artista_lastfm_clear(request: Request, pk: int) -> Response:
     with transaction.atomic():
         if disable_auto:
             artista.lastfm_auto_match_disabled = True
-        # Clear Last.fm-derived fields. lastfm_url + lastfm_nom stay
-        # so staff can paste a corrected URL later if MB or another
-        # source eventually identifies the right artist.
         artista.lastfm_tags = []
-        artista.lastfm_listeners = None
-        artista.lastfm_playcount_total = None
-        artista.lastfm_te_scrobbles = None
         artista.lastfm_image_small = ""
         artista.lastfm_image_medium = ""
         artista.lastfm_image_large = ""
         artista.lastfm_image_extralarge = ""
         artista.lastfm_bio_summary = ""
         artista.lastfm_bio_content = ""
-        artista.lastfm_bio_published = None
-        artista.lastfm_ontour = None
-        artista.lastfm_last_sync = None
         artista.save()
 
         # Re-infer genre now that the bad tags are gone (only takes

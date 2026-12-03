@@ -99,7 +99,7 @@ def test_the_detector_emits_the_age_not_the_tenure():
 
     ConfiguracioGlobal.objects.get_or_create(pk=1)
     t, _ = Territori.objects.get_or_create(codi="BAL", defaults={"nom": "Illes"})
-    a = Artista.objects.create(nom="Júlia Test", lastfm_nom="Júlia Test", aprovat=True)
+    a = Artista.objects.create(nom="Júlia Test", aprovat=True)
     a.territoris.add(t)
     setmana = datetime.date(2026, 8, 10)
     llancament = datetime.date(2025, 10, 31)  # 9 months before
@@ -184,7 +184,7 @@ def test_the_detector_emits_the_contracted_form(posicio_previa, esperat):
 
     ConfiguracioGlobal.objects.get_or_create(pk=1)
     t, _ = Territori.objects.get_or_create(codi="BAL", defaults={"nom": "Illes"})
-    a = Artista.objects.create(nom="Puja Test", lastfm_nom="Puja Test", aprovat=True)
+    a = Artista.objects.create(nom="Puja Test", aprovat=True)
     a.territoris.add(t)
     setmana = datetime.date(2026, 8, 10)
     anterior = setmana - datetime.timedelta(days=7)

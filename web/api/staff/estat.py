@@ -32,7 +32,6 @@ from music.models import (
     SpotifyMetadata,
 )
 from ranking.models import (
-    SenyalDiari,
     TopProvisional,
     TopSetmanal,
 )
@@ -692,7 +691,6 @@ def estat(request: Request) -> Response:
         bd:        counts (artistes/albums/cançons by state),
         whisper:   LID coverage + daily rate,
         ranking:   setmanal + provisional,
-        senyal:    daily feed stats,
         comunitat: feedback/propostes/sol·licituds,
         crons:     per-cron last-run status,
         ml: {
@@ -761,12 +759,6 @@ def estat(request: Request) -> Response:
         TopSetmanal.objects.order_by("-setmana")
         .values_list("setmana", flat=True)
         .first()
-    )
-
-    # ── Senyal ──────────────────────────────────────────────────────────
-    s_total = SenyalDiari.objects.count()
-    s_recent = (
-        SenyalDiari.objects.order_by("-data").values_list("data", flat=True).first()
     )
 
     # ── Comunitat ───────────────────────────────────────────────────────
@@ -1001,10 +993,6 @@ def estat(request: Request) -> Response:
                 "setmanes_historiques": setmanes,
                 "provisional_ara": r_prov,
                 "ultim_oficial": last_oficial.isoformat() if last_oficial else None,
-            },
-            "senyal": {
-                "total": s_total,
-                "data_recent": s_recent.isoformat() if s_recent else None,
             },
             "comunitat": {
                 "feedback_obert": fb_obert,

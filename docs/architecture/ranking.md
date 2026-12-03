@@ -1,8 +1,7 @@
 # ranking — invariants
 
 <!-- Algorithm v2.0 (`ranking/algorisme.py`), the signal table
-     `SenyalYouTube` (`SenyalDiari` is Last.fm history, frozen
-     2026-12-01), the two outputs (`TopSetmanal`
+     `SenyalYouTube`, the two outputs (`TopSetmanal`
      official, `TopProvisional` rolling), the `ConfiguracioGlobal`
      singleton and the three distribution gates. Formulas below are the
      contract; coefficients live in `ConfiguracioGlobal` — read the
@@ -37,12 +36,13 @@
 ### Signal: weekly YouTube views (`ranking/senyal_youtube.py`)
 - **`weekly_plays` is this week's YouTube views and nothing else; the
   floor is `min_senyal_combinat`, in views.** Last.fm was the first
-  signal and was retired on 2026-12-03 (ADR-0018): `SenyalDiari` stays in
-  the DB as history and the algorithm never reads it. `min_escoltes_top`,
-  `youtube_pes_escolta` and `youtube_dies_minims` are no longer read —
-  kept only so old `config_snapshot`s stay legible. Guarded by:
-  `ranking/tests/test_youtube_al_top.py::test_last_fm_readings_put_nothing_on_the_chart`,
-  `::test_a_week_of_views_charts_and_more_views_rank_higher`.
+  signal and was retired on 2026-12-03 (ADR-0018). Its table
+  (`SenyalDiari`) and the knobs that weighed plays against views
+  (`min_escoltes_top`, `youtube_pes_escolta`, `youtube_dies_minims`) are
+  gone; every reading that produced the April–November 2026 tops is
+  archived in `/home/topquaranta/archive/senyaldiari-lastfm-2026.csv.gz`, and old
+  `config_snapshot`s still carry the three values. Guarded by:
+  `ranking/tests/test_youtube_al_top.py::test_a_week_of_views_charts_and_more_views_rank_higher`.
 - **An Art Track published less than 7 days ago counts its whole
   counter from the first reading, never rescaled; every other video
   needs a base snapshot 4–10 days old** (`MARGE_DIES`). Why: all a
@@ -112,7 +112,6 @@
 
 ## Where the detail lives
 - code: `ranking/algorisme.py`, `ranking/senyal_youtube.py`,
-  `ranking/models.py`, `ranking/management/commands/calcular_top.py`,
-  `ingesta/management/commands/arxivar_senyal_vell.py`
+  `ranking/models.py`, `ranking/management/commands/calcular_top.py`
 - archived narrative: `docs/archive/architecture/algorithm.md`
 - ADRs: none specific; YouTube rationale in `docs/architecture/analytics-youtube.md`

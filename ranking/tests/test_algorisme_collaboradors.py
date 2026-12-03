@@ -35,14 +35,12 @@ class TestCollaboratorTerritoryInclusion:
 
         artista_cat = Artista.objects.create(
             nom="Txarango",
-            lastfm_nom="Txarango",
             aprovat=True,
         )
         artista_cat.territoris.add(cat)
 
         artista_val = Artista.objects.create(
             nom="La Fumiga",
-            lastfm_nom="La Fumiga",
             aprovat=True,
         )
         artista_val.territoris.add(val)

@@ -28,7 +28,6 @@ def _artista(nom, *, canal_topic="UC" + "x" * 22, revisat=False, terr="VAL"):
     t, _ = Territori.objects.get_or_create(codi=terr, defaults={"nom": terr})
     a = Artista.objects.create(
         nom=nom,
-        lastfm_nom=nom,
         aprovat=True,
         youtube_channel_id=canal_topic,
         youtube_canal_revisat=revisat,
@@ -183,9 +182,7 @@ def test_no_demana_el_canal_dun_artista_encara_pendent():
     `aprovat=1`: l'artista no hi apareixia i la fila tornava cada matí
     sense poder-se contestar. La cançó sí que és feina d'avui.
     """
-    pendent = Artista.objects.create(
-        nom="Sr. À", lastfm_nom="Sr. À", aprovat=False, pendent_review=True
-    )
+    pendent = Artista.objects.create(nom="Sr. À", aprovat=False, pendent_review=True)
     _canco(pendent, "Hores Extres")
 
     ac = _accions()

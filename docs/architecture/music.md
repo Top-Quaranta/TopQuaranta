@@ -1,7 +1,7 @@
 # music — invariants
 
 <!-- Domain models (Artista / Album / Canco / Territori / Municipi),
-     external-identity tables (ArtistaDeezer, ArtistaLastfmAlias/Similar,
+     external-identity tables (ArtistaDeezer, ArtistaLastfmSimilar,
      MB + YouTube fields), the two audit trails and the RF classifier.
      Fields/indexes: `music/models.py`. "Untested" = rule in code, no
      test would fail if broken — the first place to add one. -->
@@ -34,9 +34,7 @@
   pendent_review=False`, row kept; hidden from staff lists). Why: the
   Last.fm-similars resolver matches the surviving row and never re-queues
   it — deleting made the same name resurrect 4× (audit 2026-06-02).
-  Guarded by: `web/tests/test_pendent_descartar.py`,
-  `ingesta/tests/test_lastfm_similars.py::test_resolver_matches_tombstone_and_does_not_recreate_or_requeue`,
-  `music/tests/test_purgar_pendents_buits.py` (descartats never purged).
+  Guarded by: `web/tests/test_pendent_descartar.py`.
 - **Homonym auto-unlink.** When every track of an artist is rejected
   `desvincular_artista` and none stays active, all `ArtistaDeezer` rows
   go and the artist lands on `pendent_review=True` — MBID does not exempt
@@ -74,15 +72,16 @@
   Guarded by: `music/tests/test_services.py::TestOrphanPendents`,
   `music/tests/test_netejar_cancons_orfes.py`.
 
-### Last.fm identity tables (frozen — Last.fm is retired for good (2026-12-03, ADR-0018))
-- **`ArtistaLastfmAlias` UNIQUE(artista, nom); at most one `prioritari`
-  per artist (partial unique); `Artista.lastfm_nom` ⇄ prioritari alias
-  mirror both ways** (`music/signals.py`, re-entrancy guard). Only
-  `confirmat=True` aliases sum into the signal. Guarded by:
-  `music/tests/test_lastfm_aliases.py`, `music/tests/test_lastfm_prioritari.py`.
-- **`ArtistaLastfmSimilar` UNIQUE(source, target); `nb_similars_lastfm`
-  is a recomputed cache** (`COUNT(*) WHERE target=…`), replaced wholesale
-  per source. Guarded by: `ingesta/tests/test_lastfm_similars.py`.
+### Last.fm leftovers (frozen data, ADR-0018)
+- **What remains of Last.fm on `Artista` is read-only data nothing
+  refreshes: `lastfm_bio_*` and `lastfm_image_*` (public bio / image
+  fallback), `lastfm_tags` (genre inference, newsletter brief),
+  `lastfm_auto_match_disabled` (set when staff cleared a homonym's data;
+  genre inference then ignores the tags) and `ArtistaLastfmSimilar` /
+  `nb_similars_lastfm` (order of the pending queue, "similar artists" on
+  SEO pages).** The alias table, `lastfm_nom`, the listener / playcount
+  stats and `SenyalDiari` were dropped on 2026-12-03; copies in
+  `/home/topquaranta/backups/lastfm-retirat-20261203/`.
 
 ### MusicBrainz
 - **Auto-match is name + PPCC location, never Lucene score**

@@ -3,8 +3,7 @@
 Until 2026-12 it was the second source next to Last.fm, combined as
 `plays × weight + views`. Last.fm closed its API and was retired
 (ADR-0018): the chart now reads weekly YouTube views and nothing else.
-What these tests hold is what a week of views IS — and that the frozen
-Last.fm table can never put a song on the chart again.
+What these tests hold is what a week of views IS.
 """
 
 from __future__ import annotations
@@ -15,7 +14,7 @@ import pytest
 
 from music.models import Album, Artista, Canco, Territori
 from ranking.algorisme import calcular_top_territori
-from ranking.models import ConfiguracioGlobal, SenyalDiari, SenyalYouTube
+from ranking.models import ConfiguracioGlobal, SenyalYouTube
 
 AVUI = datetime.date.today()
 FA_UNA_SETMANA = AVUI - datetime.timedelta(days=7)
@@ -29,7 +28,7 @@ def cfg(db):
 
 def _canco(nom, terr="VAL"):
     t, _ = Territori.objects.get_or_create(codi=terr, defaults={"nom": terr})
-    a = Artista.objects.create(nom=f"A {nom}", lastfm_nom=f"A {nom}", aprovat=True)
+    a = Artista.objects.create(nom=f"A {nom}", aprovat=True)
     a.territoris.add(t)
     alb = Album.objects.create(
         artista=a, nom="D", data_llancament=AVUI - datetime.timedelta(days=30)
@@ -85,25 +84,6 @@ def test_a_song_nobody_watched_does_not_chart(cfg):
     _youtube(_canco("Mirada"), 500)
 
     assert parada.pk not in _ids()
-
-
-@pytest.mark.django_db
-def test_last_fm_readings_put_nothing_on_the_chart(cfg):
-    """Last.fm stopped on 2026-12-01 and its table stays in the database.
-    However healthy the stored counters look, they are not this week: a
-    song with only Last.fm readings is a song with no signal."""
-    nomes_lastfm = _canco("Només Last.fm")
-    for dies, v in ((7, 1000), (3, 4000), (0, 9000)):
-        SenyalDiari.objects.create(
-            canco=nomes_lastfm,
-            data=AVUI - datetime.timedelta(days=dies),
-            lastfm_playcount=v,
-            error=False,
-        )
-    mirada = _canco("Mirada")
-    _youtube(mirada, 500)
-
-    assert _ids() == {mirada.pk}
 
 
 # ── What is not a week of views ────────────────────────────────────

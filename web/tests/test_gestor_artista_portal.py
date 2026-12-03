@@ -52,7 +52,6 @@ def artista(db):
         nom="Portal Band",
         slug="portal-band",
         aprovat=True,
-        lastfm_nom="",
     )
     ArtistaDeezer.objects.create(artista=a, deezer_id=999001, principal=True)
     return a

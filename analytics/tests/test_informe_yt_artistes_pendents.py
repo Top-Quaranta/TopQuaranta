@@ -26,7 +26,6 @@ AVUI = datetime.date(2026, 10, 15)
 def _artista(nom, *, pendent=True, aprovat=False, similars=0, mbid=""):
     return Artista.objects.create(
         nom=nom,
-        lastfm_nom=nom,
         aprovat=aprovat,
         pendent_review=pendent,
         nb_similars_lastfm=similars,

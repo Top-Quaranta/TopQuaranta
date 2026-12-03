@@ -95,7 +95,6 @@ export default function CancoEditPage() {
       const out = await api.patch(`/staff/cancons/${pk}/`, {
         nom: c.nom,
         isrc: c.isrc,
-        lastfm_nom: c.lastfm_nom,
         verificada: c.verificada,
         activa: c.activa,
         data_llancament: c.data_llancament,

@@ -31,7 +31,7 @@ def test_netejar_caducades_survivor_set():
     NULL-dated (unknown → not caducat), recent, verified-caducat (the
     purge only sweeps verificada=False), and the activa=False rejection
     tombstone."""
-    a = Artista.objects.create(nom="A", lastfm_nom="A")
+    a = Artista.objects.create(nom="A")
     al = Album.objects.create(artista=a, nom="Al")
     cutoff = caducitat_cutoff()
 

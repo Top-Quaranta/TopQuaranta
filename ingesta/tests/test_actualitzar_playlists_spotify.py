@@ -100,9 +100,7 @@ def test_no_verificades_chunks_are_disjoint_and_ordered(auth_present, client_moc
     decreasing scores to later-inserted rows. ord_idx 249 -> highest
     score, ord_idx 0 -> lowest. Chunk 0 should therefore contain the
     100 highest scores (ord_idx 150..249)."""
-    artista = Artista.objects.create(
-        nom="EXEMPLE Artista", lastfm_nom="EXEMPLE Artista"
-    )
+    artista = Artista.objects.create(nom="EXEMPLE Artista")
     album = Album.objects.create(artista=artista, nom="EXEMPLE Album")
     # Score = ord_idx / 250 so each row has a distinct score in (0, 1].
     # Higher ord_idx = higher score = earlier in the chunk window.
@@ -165,9 +163,7 @@ def test_cache_only_skips_unenriched_cancons(auth_present, client_mock):
     others (not_attempted / not_found / no row at all) are skipped
     silently. Process B fills the cache out-of-band."""
 
-    artista = Artista.objects.create(
-        nom="EXEMPLE Artista 2", lastfm_nom="EXEMPLE Artista 2"
-    )
+    artista = Artista.objects.create(nom="EXEMPLE Artista 2")
     album = Album.objects.create(artista=artista, nom="EXEMPLE Album 2")
     # 3 enriched (status=found) + 2 not_attempted.
     [_make_canco(artista, album, 1000 + i, ml_confianca=0.9) for i in range(3)]
@@ -203,9 +199,7 @@ def test_cache_only_skips_unenriched_cancons(auth_present, client_mock):
 def test_no_verificades_misconfigured_chunk_index_is_skipped(auth_present, client_mock):
     """Una fila no_verificades amb chunk_index=NULL no ha de petar el
     cron; només es salta i continua amb les altres."""
-    artista = Artista.objects.create(
-        nom="EXEMPLE Artista 3", lastfm_nom="EXEMPLE Artista 3"
-    )
+    artista = Artista.objects.create(nom="EXEMPLE Artista 3")
     album = Album.objects.create(artista=artista, nom="EXEMPLE Album 3")
     # Use the helper so the Canço gets a status=found SpotifyMetadata
     # row (Process A is cache-only since FASE 5).
@@ -243,9 +237,7 @@ def test_no_verificades_nulls_last_and_created_at_tiebreak(auth_present, client_
     """Two rows with identical ml_confianca should break the tie by
     created_at desc (newest first). Unscored rows (ml_confianca NULL)
     should land at the very end of the window, after every scored one."""
-    artista = Artista.objects.create(
-        nom="EXEMPLE Artista 4", lastfm_nom="EXEMPLE Artista 4"
-    )
+    artista = Artista.objects.create(nom="EXEMPLE Artista 4")
     album = Album.objects.create(artista=artista, nom="EXEMPLE Album 4")
 
     # Inserted in this order: older first, newer last.
@@ -293,9 +285,7 @@ def test_no_verificades_uses_pendents_filter_excludes_inactives(
     """
     from music.models import SpotifyMetadata
 
-    artista = Artista.objects.create(
-        nom="EXEMPLE Artista filter", lastfm_nom="EXEMPLE Artista filter"
-    )
+    artista = Artista.objects.create(nom="EXEMPLE Artista filter")
     album = Album.objects.create(artista=artista, nom="EXEMPLE Album filter")
 
     def _alive(nom, isrc, ml):
@@ -369,9 +359,7 @@ def test_throttle_flag_propagates_to_client(auth_present):
     The constructor kwarg name is not pinned."""
     from ingesta.clients.spotify import UserSpotifyClient
 
-    artista = Artista.objects.create(
-        nom="EXEMPLE Artista thr", lastfm_nom="EXEMPLE Artista thr"
-    )
+    artista = Artista.objects.create(nom="EXEMPLE Artista thr")
     album = Album.objects.create(artista=artista, nom="EXEMPLE Album thr")
     _make_canco(artista, album, 9001, ml_confianca=0.5)
     SpotifyPlaylist.objects.all().delete()  # wipe migration seeds (no-verif + FASE D weekly)
@@ -423,7 +411,7 @@ def test_freq_weekly_reads_topsetmanal(auth_present, client_mock):
 
     from ranking.models import TopProvisional, TopSetmanal
 
-    a = Artista.objects.create(nom="EXEMPLE FD A", lastfm_nom="EXEMPLE FD A")
+    a = Artista.objects.create(nom="EXEMPLE FD A")
     al = Album.objects.create(artista=a, nom="EXEMPLE FD Al")
     # Two cançons: one only in TopSetmanal, the other only in
     # TopProvisional. With freq=weekly we expect the TopSetmanal one
@@ -469,7 +457,7 @@ def test_freq_weekly_picks_most_recent_setmana(auth_present, client_mock):
 
     from ranking.models import TopSetmanal
 
-    a = Artista.objects.create(nom="EXEMPLE FD B", lastfm_nom="EXEMPLE FD B")
+    a = Artista.objects.create(nom="EXEMPLE FD B")
     al = Album.objects.create(artista=a, nom="EXEMPLE FD Al B")
     old_canco = _make_canco(a, al, 7010, ml_confianca=0.5)
     new_canco = _make_canco(a, al, 7011, ml_confianca=0.5)
@@ -532,7 +520,7 @@ def test_freq_daily_still_reads_topprovisional(auth_present, client_mock):
     TopProvisional after the bifurcation lands."""
     from ranking.models import TopProvisional
 
-    a = Artista.objects.create(nom="EXEMPLE FD C", lastfm_nom="EXEMPLE FD C")
+    a = Artista.objects.create(nom="EXEMPLE FD C")
     al = Album.objects.create(artista=a, nom="EXEMPLE FD Al C")
     canco = _make_canco(a, al, 7020, ml_confianca=0.7)
     TopProvisional.objects.create(
@@ -566,7 +554,7 @@ def test_freq_flag_filters_playlists(auth_present, client_mock):
 
     from ranking.models import TopProvisional, TopSetmanal
 
-    a = Artista.objects.create(nom="EXEMPLE FD D", lastfm_nom="EXEMPLE FD D")
+    a = Artista.objects.create(nom="EXEMPLE FD D")
     al = Album.objects.create(artista=a, nom="EXEMPLE FD Al D")
     canco_w = _make_canco(a, al, 7030, ml_confianca=0.9)
     canco_d = _make_canco(a, al, 7031, ml_confianca=0.9)
@@ -621,7 +609,7 @@ def test_novetats_per_verificar_recent_by_release_and_pushes_name(
         NOVETATS_PER_VERIFICAR_NOM,
     )
 
-    artista = Artista.objects.create(nom="EXEMPLE NPV", lastfm_nom="EXEMPLE NPV")
+    artista = Artista.objects.create(nom="EXEMPLE NPV")
     album = Album.objects.create(artista=artista, nom="EXEMPLE NPV Album")
     dates = {
         1: datetime.date(2026, 6, 1),
@@ -660,7 +648,7 @@ def test_other_kinds_do_not_push_playlist_details(auth_present, client_mock):
     touch the playlist name/description."""
     from ranking.models import TopProvisional
 
-    artista = Artista.objects.create(nom="EXEMPLE TOP", lastfm_nom="EXEMPLE TOP")
+    artista = Artista.objects.create(nom="EXEMPLE TOP")
     album = Album.objects.create(artista=artista, nom="EXEMPLE TOP Album")
     c = _make_canco(artista, album, 700, ml_confianca=0.9)
     TopProvisional.objects.create(

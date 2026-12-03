@@ -41,7 +41,7 @@ def test_recalculating_the_same_week_is_idempotent():
     setmana = today - timedelta(days=today.weekday())
 
     for nom, plays in (("Gran", 13000), ("Menut", 900)):
-        a = Artista.objects.create(nom=nom, lastfm_nom=nom, aprovat=True)
+        a = Artista.objects.create(nom=nom, aprovat=True)
         a.territoris.add(cat)
         alb = Album.objects.create(
             artista=a, nom=nom, data_llancament=today - timedelta(days=120)
@@ -95,7 +95,7 @@ def test_ppcc_aggregates_the_results_it_is_given():
 
     ConfiguracioGlobal.objects.create(pk=1)
     cat, _ = Territori.objects.get_or_create(codi="CAT", defaults={"nom": "Catalunya"})
-    a = Artista.objects.create(nom="Passada", lastfm_nom="Passada", aprovat=True)
+    a = Artista.objects.create(nom="Passada", aprovat=True)
     a.territoris.add(cat)
     today = date.today()
     alb = Album.objects.create(
@@ -129,7 +129,7 @@ def _canco_amb_senyal(territori, nom, *, plays_per_dia=50, dies=60, artista=None
 
     today = date.today()
     if artista is None:
-        artista = Artista.objects.create(nom=nom, lastfm_nom=nom, aprovat=True)
+        artista = Artista.objects.create(nom=nom, aprovat=True)
         artista.territoris.add(territori)
     alb = Album.objects.create(
         artista=artista, nom=f"A {nom}", data_llancament=today - timedelta(days=dies)

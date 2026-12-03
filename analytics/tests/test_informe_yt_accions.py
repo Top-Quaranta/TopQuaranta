@@ -20,7 +20,6 @@ import datetime
 import pytest
 
 from music.models import Album, Artista, Canco, CancoYouTubeVideo, Territori
-from ranking.models import SenyalDiari
 
 AVUI = datetime.date(2026, 8, 19)
 
@@ -53,13 +52,6 @@ def _canco(artista, nom, *, video="", dies=30, revisat=False):
         activa=True,
         youtube_video_id=video,
         youtube_revisat=revisat,
-    )
-
-
-def _veu_lastfm(canco):
-    """Last.fm la veu: queda fora del punt cec."""
-    SenyalDiari.objects.create(
-        canco=canco, data=AVUI, lastfm_playcount=500, error=False
     )
 
 
@@ -178,23 +170,6 @@ def test_the_list_says_how_much_is_left_so_ten_rows_are_not_read_as_done():
     ac = _accions()
     assert len(ac["files"]) == 10, "la llista d'un matí no pot ser infinita"
     assert ac["resten_cancons"] == 14
-
-
-@pytest.mark.django_db
-def test_songs_only_lastfm_sees_still_get_asked_about_last():
-    """El farciment existeix, però va darrere del punt cec.
-
-    Una cançó que Last.fm ja veu pot entrar al top avui; una cega, no.
-    L'ordre entre elles és tota la diferència entre una llista útil i
-    una llista de catàleg.
-    """
-    a = _artista("Barreja")
-    vista = _canco(a, "Last.fm la veu", dies=1)
-    _veu_lastfm(vista)
-    _canco(a, "Ningú la veu", dies=300)
-
-    titols = [f["titol"] for f in _accions()["files"]]
-    assert titols.index("Ningú la veu") < titols.index("Last.fm la veu")
 
 
 @pytest.mark.django_db

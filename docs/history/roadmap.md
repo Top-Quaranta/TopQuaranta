@@ -22,22 +22,39 @@ cançons i el número 1; BAL en canvia 12, però el seu pes de Last.fm era
 «Khimera» (4 oients, 576 escoltes/setmana, 8 visualitzacions) i un doble
 compte de l'àlies principal que venia del maig.
 
+El mateix dia es va retirar el codi (#583–#586): l'algorisme llig només
+YouTube (comprovat en producció: mateix top, puntuació idèntica, abans
+i després), fora les set ordres, el client, la pàgina `/staff/senyal`,
+la gestió d'àlies a staff i al portal d'artista, i les seccions de
+comparació amb Last.fm de l'informe diari. El mapa, l'ordenació per
+popularitat i la sonda social passen a visualitzacions de YouTube. Les
+taules i les dades es conserven.
+
 **Pendent:**
-- Retirar el codi mort de Last.fm: ordres (`obtenir_senyal`,
-  `obtenir_metadata_lastfm`, `detectar_anomalies_senyal`,
-  `detectar_lastfm_aliases`…), client, panells de staff (`LastfmPanel`,
-  pàgina de senyal), secció d'àlies del portal d'artista, columnes de
-  Last.fm de l'informe de YouTube, el pre-flight de `calcular_top` i
-  `LASTFM_API_KEY` de `production.py`.
-- El desglossament de la puntuació d'una cançó que no és al top
-  (`web/api/canco_views.py::_theoretical_entry`) encara calcula amb
-  Last.fm i dirà sempre «sense senyal»: passar-lo a YouTube.
-- Sense similars de Last.fm, el descobriment de pendents es queda amb
-  Deezer, propostes i Enderrock.
+- Decidir què es fa amb les dades i camps congelats, cap dels quals es
+  llig ja per a calcular res: `SenyalDiari`, `ArtistaLastfmAlias` (i els
+  senyals de `music/signals.py` que el mantenen), `Artista.lastfm_nom`,
+  `lastfm_te_scrobbles`, `lastfm_auto_match_disabled`,
+  `lastfm_listeners`, `lastfm_playcount_total`, `Canco.lastfm_nom`,
+  `lastfm_confirmed`, i a `ConfiguracioGlobal` `min_escoltes_top`,
+  `youtube_pes_escolta`, `youtube_dies_minims`. Esborrar-los és una
+  migració destructiva.
+- Es continuen usant, congelats: `lastfm_bio_*`, `lastfm_tags` i
+  `lastfm_image_*` (bio i imatge de reserva, gènere) i
+  `ArtistaLastfmSimilar` / `nb_similars_lastfm` (ordre de la cua de
+  pendents). El panell de Last.fm de la fitxa d'artista es queda en
+  lectura per a poder esborrar les dades d'un homònim.
+- Una estrena necessita una lectura de YouTube de fa 4–10 dies per a
+  entrar al top: la que es fotografia per primera vegada de dimecres en
+  avant es perd el top d'eixe dissabte. Amb Last.fm entrava el primer
+  dia.
+- `netejar_pendents_no_ppcc` descarta els pendents sense cançons,
+  municipi ni similars; sense Last.fm cap pendent nou tindrà similars,
+  així que tots els que ningú tria en una setmana desapareixen.
 - Unes 110 cançons de CAT, 17 de VAL i 1 de BAL només tenien senyal de
   Last.fm: enllaçar-los vídeo és l'única manera que compten.
 - `senyal.log` del servidor guarda la clau de Last.fm dins les URL dels
-  reintents (2 i 3 de desembre).
+  reintents (2 i 3 de desembre), i `LASTFM_API_KEY` segueix al `.env`.
 
 ## Sprint 2026-11-28 — Una reedició del 2003 als llocs 1, 2, 3 i 5
 

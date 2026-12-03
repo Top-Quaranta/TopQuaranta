@@ -158,6 +158,8 @@ list ships empty), Spotify Premium + coverage, Instagram token expiry
 A relaunch does not wait for the run it replaces: on 2026-12-03 six
 `obtenir_senyal` ran at once (cron + 5 relaunches), each retrying the
 same permanent 403 — `pgrep -af manage.py` before trusting a FAIL count.
+To stop a cron run, kill the `tq-run` wrapper first: killing only the
+python child makes `tq-run` start attempt 2 of 3 within seconds.
 
 Weekly top missing: `sudo -u topquaranta tq-run calcular_top [--setmana YYYY-MM-DD]`.
 

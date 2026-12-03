@@ -1,12 +1,11 @@
 /**
  * LastfmPanel — read-only display of Last.fm artist metadata.
  *
- * Mirrors the layout pattern of `MusicBrainzPanel`. All fields come
- * from `Artista.lastfm_*` populated by the daily
- * `obtenir_metadata_lastfm` cron — there is no on-demand "sync now"
- * button (the artist is touched at most once a week by design, and a
- * staff member who needs fresh data can run the management command
- * with `--artista-id`).
+ * Mirrors the layout pattern of `MusicBrainzPanel`. The fields are
+ * `Artista.lastfm_*`, frozen: Last.fm was retired in 2026-12 (ADR-0018)
+ * and nothing syncs them any more. Still shown because the bio and tags
+ * feed the public SEO fallback and genre, and staff may need to clear a
+ * homonym's data.
  *
  * Bio HTML is embedded raw via `dangerouslySetInnerHTML`. Last.fm
  * already strips dangerous tags on its end and the field is only
@@ -104,20 +103,15 @@ export default function LastfmPanel({ data, onChange }) {
           className="text-xs italic mb-2 p-2 rounded"
           style={{ background: 'rgba(239, 68, 68, 0.10)', color: 'var(--color-tq-danger)' }}
         >
-          Auto-sync Last.fm <strong>desactivat</strong> per a aquest artista
-          (col·lisió de nom amb un homònim). El cron mai el tocarà fins
-          que un membre de l'staff aixequi el lockout.
+          Dades de Last.fm <strong>esborrades</strong> per a aquest artista
+          (col·lisió de nom amb un homònim).
         </p>
       )}
 
       {!hasAnything && !data?.auto_match_disabled && (
         <p className="text-xs text-tq-ink/75 italic mb-2">
-          Aquest artista encara no s'ha sincronitzat amb Last.fm. El cron
-          (05:00 UTC) l'agafarà segons la cua de prioritat. Per forçar-ho
-          ara, executa{' '}
-          <code className="bg-tq-ink/5 px-1 rounded">
-            ./manage.py obtenir_metadata_lastfm --artista-id {data?.pk || '<pk>'}
-          </code>.
+          Aquest artista no té dades de Last.fm. Last.fm es va retirar el
+          desembre de 2026 i ja no se'n sincronitza res.
         </p>
       )}
 

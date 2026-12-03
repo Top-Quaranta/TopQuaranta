@@ -5,8 +5,6 @@ Covers:
   * qualitat: 9 indicators + score calculation.
   * editar (slug): same contract as the legacy pk endpoint + imatge_url.
   * Deezer IDs M2M: add (deezer-mocked) / delete with last-row guard.
-  * Last.fm aliases M2M: add (case-insensitive dedup) / delete / promote
-    to prioritari + last-prioritari guard.
   * Localitats M2M: add (municipi or manual) / delete.
   * Cançons pendents + ping-staff: cooldown + audit row + DM to admin.
 """
@@ -24,7 +22,6 @@ from comptes.models import UserArtista, Usuari
 from music.models import (
     Artista,
     ArtistaDeezer,
-    ArtistaLastfmAlias,
     ArtistaLocalitat,
     Canco,
     HistorialRevisio,
@@ -147,7 +144,6 @@ def test_editar_get_includes_extended_surface(client_g, artista):
     assert body["nom"] == "Portal Band"
     assert "imatge_url" in body
     assert isinstance(body["deezer_ids"], list) and len(body["deezer_ids"]) == 1
-    assert isinstance(body["lastfm_aliases"], list)
     assert isinstance(body["localitats"], list)
 
 
@@ -219,64 +215,6 @@ def test_deezer_id_delete_non_last_ok(client_g, artista):
     r = client_g.delete(_url(artista.slug, "deezer-ids/999003/"))
     assert r.status_code == 200
     assert artista.deezer_ids.count() == 1
-
-
-# ───────────────────────── Last.fm aliases ───────────────────────
-
-
-def test_lastfm_alias_add_creates_confirmed(client_g, artista):
-    r = client_g.post(
-        _url(artista.slug, "lastfm-aliases/"),
-        {"nom": "Pörtal Bànd"},
-        format="json",
-    )
-    assert r.status_code == 201
-    alias = ArtistaLastfmAlias.objects.get(artista=artista, nom="Pörtal Bànd")
-    assert alias.confirmat is True
-    assert alias.prioritari is False
-
-
-def test_lastfm_alias_add_case_insensitive_dup(client_g, artista):
-    ArtistaLastfmAlias.objects.create(artista=artista, nom="Portal", confirmat=True)
-    r = client_g.post(
-        _url(artista.slug, "lastfm-aliases/"), {"nom": "PORTAL"}, format="json"
-    )
-    assert r.status_code == 400
-
-
-def test_lastfm_alias_set_prioritari(client_g, artista):
-    a1 = ArtistaLastfmAlias.objects.create(
-        artista=artista, nom="One", confirmat=True, prioritari=True
-    )
-    a2 = ArtistaLastfmAlias.objects.create(
-        artista=artista, nom="Two", confirmat=True, prioritari=False
-    )
-    r = client_g.post(_url(artista.slug, f"lastfm-aliases/{a2.pk}/prioritari/"))
-    assert r.status_code == 200
-    a1.refresh_from_db()
-    a2.refresh_from_db()
-    assert a1.prioritari is False
-    assert a2.prioritari is True
-
-
-def test_lastfm_alias_delete_prioritari_with_others_blocked(client_g, artista):
-    prio = ArtistaLastfmAlias.objects.create(
-        artista=artista, nom="One", confirmat=True, prioritari=True
-    )
-    ArtistaLastfmAlias.objects.create(
-        artista=artista, nom="Two", confirmat=True, prioritari=False
-    )
-    r = client_g.delete(_url(artista.slug, f"lastfm-aliases/{prio.pk}/"))
-    assert r.status_code == 400
-    assert ArtistaLastfmAlias.objects.filter(pk=prio.pk).exists()
-
-
-def test_lastfm_alias_delete_only_row_ok(client_g, artista):
-    only = ArtistaLastfmAlias.objects.create(
-        artista=artista, nom="Only", confirmat=True, prioritari=True
-    )
-    r = client_g.delete(_url(artista.slug, f"lastfm-aliases/{only.pk}/"))
-    assert r.status_code == 200
 
 
 # ───────────────────────── Localitats ────────────────────────────
@@ -603,7 +541,6 @@ def test_dashboard_attaches_qualitat_to_verified_row(client_g, artista):
         ("get", "editar/"),
         ("patch", "editar/"),
         ("post", "deezer-ids/"),
-        ("post", "lastfm-aliases/"),
         ("post", "localitats/"),
         ("get", "cancons-pendents/"),
         ("post", "cancons-pendents/ping-staff/"),

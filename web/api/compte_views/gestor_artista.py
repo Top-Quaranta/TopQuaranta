@@ -27,7 +27,6 @@ from comptes.models import HTTP_ONLY_URL
 from music.models import (
     Artista,
     ArtistaDeezer,
-    ArtistaLastfmAlias,
     ArtistaLocalitat,
     Municipi,
 )
@@ -63,23 +62,12 @@ def _resolve_or_403(request, slug: str):
 
 def _serialize_gestor_artista_full(a: Artista) -> dict:
     """Editor snapshot — extends the legacy `_serialize_gestor_artista`
-    with the manager-controlled image, M2M lists, and the prioritari
-    alias name (mirror of `Artista.lastfm_nom`)."""
+    with the manager-controlled image and the M2M lists."""
     base = _serialize_gestor_artista(a)
     base["imatge_url"] = a.imatge_url or ""
     base["deezer_ids"] = [
         {"pk": d.pk, "deezer_id": d.deezer_id, "principal": d.principal}
         for d in a.deezer_ids.order_by("-principal", "deezer_id")
-    ]
-    base["lastfm_aliases"] = [
-        {
-            "pk": al.pk,
-            "nom": al.nom,
-            "confirmat": al.confirmat,
-            "rebutjat": al.rebutjat,
-            "prioritari": al.prioritari,
-        }
-        for al in a.lastfm_aliases.order_by("-prioritari", "-confirmat", "nom")
     ]
     base["localitats"] = [
         {
@@ -337,65 +325,37 @@ def _compute_qualitat(artista: Artista) -> dict:
         _indicator("mb_cancons_mapejades", "Cançons mapejades a MusicBrainz", sev, msg)
     )
 
-    # 7. Last.fm URL present
-    has_lastfm_url = bool(artista.lastfm_url)
-    indicators.append(
-        _indicator(
-            "lastfm_url",
-            "Last.fm URL vinculada",
-            "success" if has_lastfm_url else "warning",
-            (
-                "Perfil de Last.fm enllaçat."
-                if has_lastfm_url
-                else "Sense URL de Last.fm. Afegeix-la per facilitar la verificació."
-            ),
-            cta=(
-                None
-                if has_lastfm_url
-                else {"href": "#lastfm-aliases", "label": "Editar"}
-            ),
-        )
-    )
-
-    # 8. Last.fm senyal — % verificades amb playcount>0 als últims 30 dies.
-    # SenyalDiari té (canco, data, lastfm_playcount). Considerem "té
-    # senyal" si hi ha alguna fila amb lastfm_playcount>0 dins de la
-    # finestra.
-    from ranking.models import SenyalDiari
-
-    since = timezone.now().date() - timedelta(days=30)
+    # 7. Vídeo de YouTube — % de verificades amb vídeo enllaçat. El top
+    # es calcula amb visualitzacions de YouTube: una cançó sense vídeo
+    # enllaçat no pot entrar-hi.
     if total_v == 0:
         sev8, msg8 = "warning", "No hi ha cançons verificades per mesurar el senyal."
     else:
-        cancons_amb_senyal = (
-            SenyalDiari.objects.filter(
-                canco__artista=artista,
-                canco__verificada=True,
-                canco__activa=True,
-                data__gte=since,
-                lastfm_playcount__gt=0,
-            )
-            .values_list("canco_id", flat=True)
-            .distinct()
+        amb_video = (
+            Canco.objects.filter(artista=artista, verificada=True, activa=True)
+            .exclude(youtube_video_id="")
+            .exclude(youtube_video_id__isnull=True)
             .count()
         )
-        pct = round(cancons_amb_senyal / total_v * 100)
-        if pct == 100:
+        if amb_video == total_v:
             sev8, msg8 = (
                 "success",
-                f"Totes les cançons ({total_v}) tenen senyal Last.fm dels últims 30 dies.",
+                f"Totes les cançons ({total_v}) tenen vídeo de YouTube enllaçat.",
             )
-        elif pct > 0:
+        elif amb_video > 0:
             sev8, msg8 = (
                 "warning",
-                f"{cancons_amb_senyal}/{total_v} cançons amb senyal Last.fm (30d).",
+                f"{amb_video}/{total_v} cançons amb vídeo de YouTube enllaçat.",
             )
         else:
             sev8, msg8 = (
                 "danger",
-                "Cap cançó verificada ha rebut senyal Last.fm els últims 30 dies.",
+                "Cap cançó verificada té vídeo de YouTube enllaçat: "
+                "no poden entrar al top.",
             )
-    indicators.append(_indicator("lastfm_senyal", "Senyal Last.fm actiu", sev8, msg8))
+    indicators.append(
+        _indicator("youtube_senyal", "Cançons amb vídeo de YouTube", sev8, msg8)
+    )
 
     # 9. Perfil intern % complet (bio + genere_canonical + percentatge_femeni
     # + localitat + ≥1 social).
@@ -514,112 +474,6 @@ def deezer_id_delete(request: Request, slug: str, dz_id: int) -> Response:
         )
     row.delete()
     return Response({"ok": True})
-
-
-# ───────────────────────── Last.fm aliases (M2M) ──────────────────
-
-
-@api_view(["POST"])
-@permission_classes([IsAuthenticated])
-def lastfm_alias_add(request: Request, slug: str) -> Response:
-    result = _resolve_or_403(request, slug)
-    if isinstance(result, Response):
-        return result
-    artista = result
-
-    nom = ((request.data or {}).get("nom") or "").strip()
-    if not nom:
-        return Response({"error": "El nom no pot estar buit."}, status=400)
-    if len(nom) > 255:
-        return Response({"error": "Màxim 255 caràcters."}, status=400)
-    # Case-insensitive duplicate check (the unique constraint is
-    # case-sensitive so this catches typographic-only diffs upfront).
-    if ArtistaLastfmAlias.objects.filter(artista=artista, nom__iexact=nom).exists():
-        return Response(
-            {"error": "Aquest alias ja existeix per a aquest artista."}, status=400
-        )
-
-    alias = ArtistaLastfmAlias.objects.create(
-        artista=artista,
-        nom=nom,
-        confirmat=True,
-        confirmat_at=timezone.now(),
-        confirmat_per=request.user,
-        prioritari=False,
-    )
-    return Response(
-        {
-            "ok": True,
-            "pk": alias.pk,
-            "nom": alias.nom,
-            "confirmat": True,
-            "prioritari": False,
-        },
-        status=201,
-    )
-
-
-@api_view(["DELETE"])
-@permission_classes([IsAuthenticated])
-def lastfm_alias_delete(request: Request, slug: str, alias_id: int) -> Response:
-    result = _resolve_or_403(request, slug)
-    if isinstance(result, Response):
-        return result
-    artista = result
-
-    alias = ArtistaLastfmAlias.objects.filter(pk=alias_id, artista=artista).first()
-    if alias is None:
-        return Response({"error": "Alias no trobat."}, status=404)
-
-    # Block deletion of the prioritari if there are other confirmed
-    # aliases — the manager must promote another row first so the
-    # mirror (`Artista.lastfm_nom`) doesn't silently clear and stop
-    # the signal collector. If this row is the only one, allow the
-    # delete (the artist loses Last.fm coverage; that's a deliberate
-    # choice the manager is taking).
-    if alias.prioritari and artista.lastfm_aliases.exclude(pk=alias.pk).exists():
-        return Response(
-            {
-                "error": (
-                    "No pots esborrar l'alias prioritari quan n'hi ha d'altres. "
-                    "Marca'n un com a prioritari abans d'esborrar aquest."
-                )
-            },
-            status=400,
-        )
-
-    alias.delete()
-    return Response({"ok": True})
-
-
-@api_view(["POST"])
-@permission_classes([IsAuthenticated])
-def lastfm_alias_set_prioritari(request: Request, slug: str, alias_id: int) -> Response:
-    result = _resolve_or_403(request, slug)
-    if isinstance(result, Response):
-        return result
-    artista = result
-
-    alias = ArtistaLastfmAlias.objects.filter(pk=alias_id, artista=artista).first()
-    if alias is None:
-        return Response({"error": "Alias no trobat."}, status=404)
-    if not alias.confirmat:
-        return Response(
-            {"error": "Només es pot promoure un alias confirmat."}, status=400
-        )
-
-    # The signal layer enforces partial-unique. We demote others
-    # explicitly first to avoid a transient state where two rows are
-    # prioritari=True (the partial unique would block the second save
-    # anyway, but doing it in one atomic block is cleaner).
-    with transaction.atomic():
-        ArtistaLastfmAlias.objects.filter(artista=artista, prioritari=True).exclude(
-            pk=alias.pk
-        ).update(prioritari=False)
-        alias.prioritari = True
-        alias.save(update_fields=["prioritari"])
-
-    return Response({"ok": True, "pk": alias.pk, "nom": alias.nom})
 
 
 # ───────────────────────── Localitats (M2M) ───────────────────────

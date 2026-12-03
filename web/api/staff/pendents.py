@@ -85,7 +85,7 @@ def _artista_card(a, homset=None) -> dict:
     """Compact artist shape for staff tables (pendents + artistes).
 
     Callers MUST `prefetch_related("localitats__municipi", "deezer_ids",
-    "territoris", "lastfm_aliases")` — the card reads all four from the
+    "territoris")` — the card reads all three from the
     prefetch cache (no per-row query). Before 2026-06-07 the localitat
     line called `.select_related().first()`, which re-queried per row and
     defeated the prefetch (N+1 ×up-to-200 on the list endpoints)."""
@@ -176,17 +176,6 @@ def _artista_card(a, homset=None) -> dict:
         "lastfm_last_sync": (
             a.lastfm_last_sync.isoformat() if a.lastfm_last_sync else None
         ),
-        # Alias counts surface in the artistes list so staff can see
-        # which artists have outstanding alias review work without
-        # opening each one. The numbers come from the related
-        # manager — cheap thanks to prefetch_related, but never N+1
-        # in the worst case (small per-artist sets).
-        "lastfm_aliases_pendents": sum(
-            1 for x in a.lastfm_aliases.all() if not x.confirmat and not x.rebutjat
-        ),
-        "lastfm_aliases_confirmats": sum(
-            1 for x in a.lastfm_aliases.all() if x.confirmat
-        ),
     }
 
 
@@ -205,9 +194,7 @@ def cua_pendents(sort: str = ""):
     # collab tracks reported 12 verified, not 7.
     qs = (
         Artista.objects.pendents()
-        .prefetch_related(
-            "territoris", "deezer_ids", "localitats__municipi", "lastfm_aliases"
-        )
+        .prefetch_related("territoris", "deezer_ids", "localitats__municipi")
         .annotate(
             nb_verif_main=Count(
                 "cancons", filter=Q(cancons__verificada=True), distinct=True

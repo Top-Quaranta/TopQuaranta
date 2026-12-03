@@ -12,8 +12,8 @@
 ### Cross-cutting
 - **Clients never raise on transport/API failure — they return `None`
   / empty**, retry `MAX_API_RETRIES` (3) with backoff and honour
-  `DEEZER_RATE_LIMIT` (1 s) / `LASTFM_RATE_LIMIT` (0.2 s) / MB 1 req/s.
-  Guarded by: `ingesta/tests/test_deezer_client.py`, `test_lastfm_client.py`.
+  `DEEZER_RATE_LIMIT` (1 s) / MB 1 req/s.
+  Guarded by: `ingesta/tests/test_deezer_client.py`.
 - **A run whose per-item failure rate exceeds 50 % must exit non-zero**
   (`CommandError` at the end; per-item fail-open stays). Why: a dead
   upstream otherwise reports `status=OK` forever. Guarded by:
@@ -83,63 +83,11 @@
   `test_obtenir_metadata.py::test_secondary_contributor_*`,
   `music/tests/test_services.py::TestProcessarCollaboradorsPendents`.
 
-### Last.fm signal (`obtenir_senyal`) — RETIRED, dead code
-- **Last.fm is retired for good (2026-12-03, ADR-0018): nothing in this section runs.**
-  The API answers HTTP 403 / error 33 without Last.fm Pro; we do not pay
-  and do not ask for an exemption. `obtenir_senyal`,
-  `obtenir_metadata_lastfm` and `detectar_anomalies_senyal` are off the
-  cron and must not be rescheduled. The bullets below describe code that
-  still sits in the repo until it is removed — do not extend it.
-- **Eligibility is the canço, not who signs it:** `Canco.objects.public()`
-  within `DIES_CADUCITAT`; no `artista.aprovat` gate. Idempotent per
-  `(canco, data)`. Guarded by:
-  `test_obtenir_senyal.py::test_verified_track_of_an_unapproved_artist_is_processed`,
-  `::test_already_ingested_track_is_skipped`.
-- **`get_track_info` asks with `autocorrect=0` (trust `lastfm_nom`); on
-  error 6 it retries (a) without the recording MBID, (b) with the
-  normalised title and `autocorrect=1`, (c) via the artist's top-tracks;
-  the command then tries up to `MAX_COL_FALLBACK` (3) collaborator
-  names.** Why: Last.fm resolves `mbid` *instead of* names — an unindexed
-  MBID answered "not found" and a successful MB match silently killed the
-  signal; the autocorrect=1 retry's homonym risk is bounded by drift
-  detection. Guarded by: `test_lastfm_client.py::TestMbidFallback`,
-  `::TestGetTrackInfoTopTracksFallback`,
-  `test_obtenir_senyal.py::TestCollaboratorFallback`.
-- **A title carrying a version marker (remix / live / en directe /
-  acústica / instrumental / demo / extended / versió) only matches a
-  Last.fm title carrying one too — `_mateixa_gravacio`, applied to the
-  normalised retry and to the top-tracks fallback.** Why: `_normalize_track`
-  strips `(Remix)` exactly like it strips `(Remaster)`, so the recovery
-  chain answered a remix with the original's page. «DIUMENGE SENSE DRAMA
-  (Remix)» (Mon DJ) took Els Catarres' 705 plays and entered PPCC at #2
-  two days old; «El Boig de la Ciutat (En Directe al Palau Sant Jordi)»
-  was carrying the studio version's 25.033. ~60 rows a day, mostly live
-  albums. A remaster or a `(feat. X)` is the same tape and still
-  recovers. A trailing parenthetical with a year and no
-  remaster/reedició counts as a marker too (`_PARENTESI_DATAT`):
-  «Tinc fam de tu (Mercat de Música Viva Vic 1991)» carried the studio
-  original's 10.953 to #1 on 2026-11-14. Guarded by:
-  `test_lastfm_client.py::TestVersionsNoHeretenLOriginal`.
-- **The name that answered (`asked_artist`) drives drift detection and
-  alias summing; aliases are never summed onto a collaborator.** Drift
-  (`_detect_drift`: artist ratio <0.90 or track <0.80 after stripping
-  decoration; skipped when `lastfm_confirmed`) sets `corregit=True` and
-  the ranking drops the row.
-  Guarded by: `test_obtenir_senyal.py::test_aliases_are_not_summed_onto_a_collaborator`,
-  `::test_drift_flag_persisted`.
-- **Alias summing uses `get_track_info_literal(canonical_artist=…)`:
-  `autocorrect=0` + URL guard against Last.fm's silent case-fold
-  collapse; only `confirmat` aliases count.** Guarded by:
-  `music/tests/test_lastfm_aliases.py`.
-
-### Pending-queue hygiene (Last.fm similars: retired)
-- **No new similar-artist edges or Last.fm tags arrive** (Last.fm is retired for good (2026-12-03, ADR-0018)).
-  `ArtistaLastfmSimilar` and `nb_similars_lastfm` are frozen
-  at 2026-12-01; the resolver rule below is dead code.
-- **Similars are resolved through confirmed aliases (alias-of-approved
-  beats a stale pendent), deduped per source, replaced wholesale per
-  source; a tombstoned name is matched, never re-created or re-queued;
-  pendents are never sources.** Guarded by: `ingesta/tests/test_lastfm_similars.py`.
+### Pending-queue hygiene
+- **Nothing creates pendents from "similar artists" any more.** Last.fm
+  was retired on 2026-12-03 (ADR-0018) and its commands and client are
+  gone; `ArtistaLastfmSimilar` / `nb_similars_lastfm` are frozen history.
+  New pendents come from Deezer collaborators, user proposals and staff.
 - **`netejar_pendents_no_ppcc` only sweeps `nb_similars_lastfm = 0`, and
   never a pendent with any `StaffAuditLog` row** (`target_type` is the
   lowercase model name, `"artista"`). Guarded by:
@@ -278,11 +226,9 @@
   `test_portades.py::test_netejar_prunes_stale_keeps_public_and_ranked`.
 
 ## Traps
-- The Last.fm code is dead, with two known defects nobody should fix:
-  `obtenir_senyal` counts the primary alias twice (1.253 of 1.411
-  readings on 2026-12-01 were even) and exits 0 on an all-error run.
-  Every `SenyalDiari` row since 2026-05 is ~2× the real count. Remove the
-  code; do not repair it.
+- Every `SenyalDiari` row from 2026-05 to 2026-12-01 is ~2× the real
+  Last.fm count (the primary alias was summed onto itself). The table is
+  history; do not compare its numbers across that date.
 - Deezer `/artist/{id}/albums` lists albums the artist merely *appears*
   on; without the alien guard a guest feature drags a whole foreign LP in.
 - A Deezer album delisting leaves `/track/{id}` returning stale 200 —

@@ -41,7 +41,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from ingesta.clients import youtube as yt
-from ingesta.clients.lastfm import _normalize_track
+from ingesta.titols import normalize_track
 from music.constants import DIES_CADUCITAT
 from music.models import Artista, Canco, CancoYouTubeVideo
 from ranking.models import SenyalDiari
@@ -59,7 +59,7 @@ REINTENT_DIES = 30
 
 
 def _norm(s: str) -> str:
-    return _normalize_track(s or "").lower().strip()
+    return normalize_track(s or "").lower().strip()
 
 
 # What may legitimately trail a song title on a band's own channel.

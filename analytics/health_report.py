@@ -41,9 +41,6 @@ CRON_GROUPS: list[tuple[str, list[str]]] = [
         [
             "obtenir_novetats",
             "obtenir_metadata_musicbrainz",
-            "obtenir_metadata_lastfm",
-            "obtenir_senyal",
-            "detectar_anomalies_senyal",
             "inferir_genere",
             "inferir_percentatge_femeni",
         ],

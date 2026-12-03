@@ -196,7 +196,6 @@ MB_RGS_PER_RUN = 20
 
 # API rate limits (seconds between calls)
 DEEZER_RATE_LIMIT = 1.0
-LASTFM_RATE_LIMIT = 0.2
 MAX_API_RETRIES = 3
 
 # Score normalization batch size

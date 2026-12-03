@@ -103,6 +103,6 @@
 ## Where the detail lives
 - code: `ranking/algorisme.py`, `ranking/senyal_youtube.py`,
   `ranking/models.py`, `ranking/management/commands/calcular_top.py`,
-  `ingesta/management/commands/{detectar_anomalies_senyal,arxivar_senyal_vell}.py`
+  `ingesta/management/commands/arxivar_senyal_vell.py`
 - archived narrative: `docs/archive/architecture/algorithm.md`
 - ADRs: none specific; YouTube rationale in `docs/architecture/analytics-youtube.md`

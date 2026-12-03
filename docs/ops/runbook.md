@@ -235,7 +235,6 @@ pick up `.env` on next tick) → verify one call → revoke old.
 |---|---|---|
 | `DJANGO_SECRET_KEY` | `.env` | `python -c "import secrets;print(secrets.token_urlsafe(50))"`; reload. Invalidates sessions + every `signing.dumps` link (unsubscribe, delete-confirm) |
 | Postgres password | `.env::DATABASE_URL` | `sudo -u postgres psql -c "ALTER USER topquaranta WITH PASSWORD '…'"`; reload |
-| `LASTFM_API_KEY/SECRET` | `.env` | Never rotate: Last.fm is retired (ADR-0018). `production.py` still requires the variable to exist; any value works |
 | `SPOTIFY_CLIENT_ID/SECRET` | admin@ + Premium; `.env`; redirect default `/spotify/callback` (`production.py`) must match the dashboard | Spotify dashboard, then re-OAuth at `/staff/social/spotify/` |
 | Spotify refresh token | `music.SpotifyAuth` row | `/staff/social/spotify/` "Reautoritzar" (fallback `manage.py autoritzar_spotify`). `invalid_grant`/401 ⇒ this; 403 "premium required" ⇒ renew Premium at spotify.com, wait 3–6 h |
 | Instagram long-lived token | `social.InstagramAuth` row (`.env` fallback) | `renovar_token_instagram` (monthly cron) refreshes and writes the row in place (2026-09-09; before it only printed and the value was never applied). Only if refresh fails or Meta revoked: Meta App Dashboard → Instagram-Login token (`instagram_business_content_publish`) → paste at `/staff/social/instagram`. Meta can also revoke early (LESSONS 2026-07-07) — shows as publish `FAIL`, not expiry |

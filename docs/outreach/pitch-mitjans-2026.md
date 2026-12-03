@@ -17,7 +17,7 @@ VilaWeb (cultura), Surtdecasa, Marsmusicat.
 >
 > Soc en Miquel, de TopQuaranta (topquaranta.cat), un rànquing setmanal
 > automàtic de la música en català als deu territoris de parla catalana.
-> Mesura reproduccions reals (Last.fm) i verifica cada cançó amb ISRC.
+> Mesura visualitzacions reals (YouTube) i verifica cada cançó amb ISRC.
 >
 > Aquesta setmana destaca {fet concret: p. ex. "X debuta al número 1" /
 > "puja Y posicions"}. Les dades són obertes (CC BY 4.0) i les podeu

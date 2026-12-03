@@ -1,7 +1,7 @@
 # ranking — invariants
 
-<!-- Algorithm v2.0 (`ranking/algorisme.py`), the two signal tables
-     (`SenyalDiari`, `SenyalYouTube`), the two outputs (`TopSetmanal`
+<!-- Algorithm v2.0 (`ranking/algorisme.py`), the signal table
+     `SenyalYouTube` (and `SenyalDiari`, Last.fm, frozen at 2026-12-01), the two outputs (`TopSetmanal`
      official, `TopProvisional` rolling), the `ConfiguracioGlobal`
      singleton and the three distribution gates. Formulas below are the
      contract; coefficients live in `ConfiguracioGlobal` — read the
@@ -9,7 +9,11 @@
 
 ## Invariants
 
-### Signal → weekly plays (`_compute_weekly_plays`)
+### Last.fm weekly plays (`_compute_weekly_plays`) — RETIRED path
+- **Last.fm is retired for good (2026-12-03, ADR-0018): from 2026-12-05 this
+  section contributes 0 to every song** (see the self-off rule at its
+  end). It describes code still in the repo until removed; the live
+  signal is §YouTube below. Do not tune or extend it.
 - **`weekly_plays = playcount_today − playcount_≈7d`; the delta is never
   extrapolated from a shorter baseline.** Baseline = closest row within
   ±`_WEEK_WINDOW_DAYS` (3) of −7 d, else any row ≥4 d old rescaled ×7/gap;
@@ -63,14 +67,13 @@
   `obtenir_senyal` drift detection. Guarded (writer side) by:
   `ingesta/tests/test_detectar_anomalies_senyal.py`; reader side untested.
 
-- **Last.fm turns itself off when the territori's pool has no valid
-  reading in the last `_LASTFM_DIES_VIU` (3) days** — then no `SenyalDiari`
+- **Last.fm contributes nothing when the territori's pool has no valid
+  reading in the last `_LASTFM_DIES_VIU` (3) days** — no `SenyalDiari`
   row enters the calculation and the top runs on YouTube alone. Why: the
   rolling delta keeps finding "the latest reading" of a dead source and
-  rescales it to a week (Last.fm closed API reads to non-Pro keys on
-  2026-12-01; ten days later the top would have been one day's delta ×7).
-  A shorter gap is an outage, not a dead source, and changes nothing. It
-  comes back on its own if readings resume. Guarded by:
+  rescales it to a week (the 2026-12-12 top would have been one day's
+  delta ×7). This rule is what keeps the frozen table out of the score;
+  it must survive until the Last.fm path is deleted. Guarded by:
   `test_youtube_al_top.py::test_un_last_fm_parat_no_s_extrapola`,
   `::test_un_forat_curt_de_last_fm_no_l_apaga`.
 
@@ -98,7 +101,10 @@
   `artista.aprovat` check. Guarded by:
   `ranking/tests/test_algorisme_collaboradors.py`.
 
-### YouTube as second source (`ranking/senyal_youtube.py`)
+### YouTube — the signal (`ranking/senyal_youtube.py`)
+- **Since 2026-12-05 `plays` is always 0 and `signal = weekly_views`.**
+  The `plays × youtube_pes_escolta` term and the wording "second source"
+  below date from when Last.fm was alive.
 - **There is no switch.** It activates when ≥ `youtube_dies_minims` (7)
   days of *per-video* history exist (`actiu`); rows without
   `views_per_video` do not age the history. Then `signal = plays ×

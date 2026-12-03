@@ -5,7 +5,7 @@
 # 🎵 TopQuaranta
 
 <a href="https://www.topquaranta.cat">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Roboto&weight=600&size=22&pause=1000&duration=1000&color=0047ba&center=true&vCenter=true&width=600&lines=R%C3%A0nquing+setmanal+de+m%C3%BAsica+en+catal%C3%A0;Last.fm+%2B+Deezer+%C2%B7+10+territoris+%C2%B7+Top+40;Django+5.2+%2B+PostgreSQL+%C2%B7+Codi+obert" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.herokuapp.com?font=Roboto&weight=600&size=22&pause=1000&duration=1000&color=0047ba&center=true&vCenter=true&width=600&lines=R%C3%A0nquing+setmanal+de+m%C3%BAsica+en+catal%C3%A0;YouTube+%2B+Deezer+%C2%B7+10+territoris+%C2%B7+Top+40;Django+5.2+%2B+PostgreSQL+%C2%B7+Codi+obert" alt="Typing SVG" />
 </a>
 
 <br/>
@@ -13,7 +13,7 @@
 ![Status](https://img.shields.io/badge/Live-12b76a?style=for-the-badge)
 ![Django](https://img.shields.io/badge/Django_6.0-0047ba?style=for-the-badge&logo=django&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-0047ba?style=for-the-badge&logo=postgresql&logoColor=white)
-![Last.fm](https://img.shields.io/badge/Last.fm-cf3339?style=for-the-badge&logo=lastdotfm&logoColor=white)
+![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)
 ![CI](https://img.shields.io/github/actions/workflow/status/Top-Quaranta/TopQuaranta/ci.yml?branch=main&style=for-the-badge&label=CI)
 
 </div>
@@ -24,7 +24,7 @@
 
 **TopQuaranta** és el top setmanal públic de música en llengua catalana
 per als Països Catalans. Cada setmana publica un **Top 40** per territori,
-calculat a partir d'escoltes reals de Last.fm amb metadades de Deezer.
+calculat a partir de visualitzacions reals a YouTube amb metadades de Deezer.
 
 Missió cultural: demostrar que la música en català és **viva**, creix, i
 mereix visibilitat. No monetitzem, no venem dades. El codi és obert perquè
@@ -32,8 +32,8 @@ qualsevol pugui revisar com es calcula.
 
 ## <img src="https://raw.githubusercontent.com/miquelmatoses/mm-design/main/icons/readme/icon-bolt-yellow.svg" width="20" height="20" /> Funcionalitats
 
-- 📊 **Senyal diari** via Last.fm — `playcount` + `listeners` amb
-  normalització per percentil.
+- 📊 **Senyal diari** via YouTube — visualitzacions per vídeo; el top
+  compta l'increment de cada setmana.
 - 🏆 **Rànquing setmanal** amb algoritme de 14 CTEs SQL (penalitzacions
   per antiguitat, monopoli, novetats). Transparència algorítmica
   pública a [/com-funciona](https://www.topquaranta.cat/com-funciona).
@@ -80,7 +80,7 @@ qualsevol pugui revisar com es calcula.
 TopQuaranta/
 ├── topquaranta/    # Configuració Django + settings
 ├── music/          # Models domini + ML + signals
-├── ingesta/        # Pipeline Last.fm + Deezer + Spotify (sync)
+├── ingesta/        # Pipeline YouTube + Deezer + MusicBrainz + Spotify
 ├── ranking/        # Algorisme setmanal (algorisme.py, 14 CTEs)
 ├── comptes/        # Usuari custom, PropostaArtista, Feedback, 2FA
 ├── web/            # Django API v1 + SEO + error handlers
@@ -112,7 +112,7 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 
 # 3. Variables d'entorn (vegeu CLAUDE.md §8 per la llista completa)
-cp .env.example .env   # si existeix, o crea'l amb DATABASE_URL, LASTFM_API_KEY, etc.
+cp .env.example .env   # si existeix, o crea'l amb DATABASE_URL, etc.
 
 # 4. Tests (SQLite in-memory, cap API externa)
 pytest -q
@@ -146,7 +146,7 @@ npm run build      # bundle estàtic a web-react/dist/
 - **Política de claus SSH**: [`docs/ops/runbook.md`](./docs/ops/runbook.md) (SSH keys section).
 
 Cada commit ha de passar:
-- **pytest** (sense xarxa: mocks per a Last.fm / Deezer).
+- **pytest** (sense xarxa: mocks per a totes les API externes).
 - **black** + **isort** (configurats a `pyproject.toml`).
 - **makemigrations --check** (cap canvi de model sense migració).
 

@@ -9,7 +9,7 @@ docs/
 ├── architecture/           # one file per app: INVARIANTS + TRAPS only
 │   ├── music.md            — domain models: approval anchors, ISRC, MB, aliases
 │   ├── ranking.md          — top algorithm, cutoffs, soft cap, distribution gates
-│   ├── ingesta.md          — Last.fm/Deezer/MB/Spotify/YouTube ingest rules
+│   ├── ingesta.md          — Deezer/MB/Spotify/YouTube ingest rules
 │   ├── social.md           — publish contract, channel limits, narrative, IG tags
 │   ├── web.md              — API/SEO/staff invariants (auth, throttles, indexability)
 │   ├── comptes.md          — auth flow, gestors, community, newsletter

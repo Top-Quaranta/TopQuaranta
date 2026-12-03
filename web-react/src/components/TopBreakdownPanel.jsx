@@ -80,7 +80,7 @@ function explain(entry) {
     entry.weekly_plays_eff != null ? entry.weekly_plays_eff.toLocaleString('ca') : null
   if (entry.senyal_disponible === false) {
     lines.push(
-      `Encara no tenim cap senyal de Last.fm per a aquesta cançó. Apareixerà aquí quan el cron diari l'ingereixi (06:00 UTC).`
+      `Encara no tenim senyal d'aquesta setmana per a aquesta cançó.`
     )
   } else if (entry.metode_calcul === 'mitjana_vida') {
     lines.push(
@@ -92,11 +92,11 @@ function explain(entry) {
     )
   } else if (entry.metode_calcul === 'delta_parcial') {
     lines.push(
-      `Aquesta setmana ha acumulat aproximadament ${escoltes} escoltes a Last.fm (delta calculat amb una mostra parcial).`
+      `Aquesta setmana ha acumulat aproximadament ${escoltes} visualitzacions a YouTube (calculat amb una mostra parcial).`
     )
   } else {
     lines.push(
-      `Aquesta setmana ha acumulat ${escoltes} escoltes a Last.fm.`
+      `Aquesta setmana ha acumulat ${escoltes} visualitzacions a YouTube.`
     )
   }
   if (entry.soft_cap_aplicat && efectives) {

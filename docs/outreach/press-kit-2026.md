@@ -28,7 +28,7 @@ dades obertes.
 
 ## Com funciona (resum)
 
-- **Senyal:** Last.fm (reproduccions i oients).
+- **Senyal:** YouTube (visualitzacions setmanals de cada cançó).
 - **Metadada:** Deezer i MusicBrainz (ISRC a cada cançó).
 - **Sortida:** playlists de Spotify i enllaços universals "Escolta-ho a".
 - **Rànquing:** llista provisional que s'actualitza durant la setmana i

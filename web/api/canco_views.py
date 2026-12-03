@@ -18,17 +18,16 @@ from music.models import Canco
 from ranking.algorisme import (
     _age_factor,
     _apply_soft_cap,
-    _compute_weekly_plays,
     _past_top_factor,
     _soft_cap_knee,
     territoris_amb_top_propi,
 )
 from ranking.models import (
     ConfiguracioGlobal,
-    SenyalDiari,
     TopProvisional,
     TopSetmanal,
 )
+from ranking.senyal_youtube import visualitzacions_setmanals
 from web.api.serializers import album_card, artista_minimal, canco_card
 
 # Public display name: the PPCC aggregate renders as "Global" (Sprint I
@@ -216,59 +215,18 @@ def _entry_from_provisional(rp):
 def _theoretical_entry(canco, territori, cfg):
     """Compute factors + theoretical score for a Canço NOT in the
     current TopProvisional. Reproduces the v2.0 algorithm's per-track
-    math from the live SenyalDiari + TopSetmanal state. Excludes the
+    math from the live SenyalYouTube + TopSetmanal state. Excludes the
     monopoli post-process (would require knowing other tracks' final
     base scores; we surface the score WITHOUT monopoli and tag the row
     so the UI can be honest about it).
     """
     today = datetime.date.today()
 
-    senyals = list(
-        SenyalDiari.objects.filter(
-            canco_id=canco.pk,
-            data__gte=today - datetime.timedelta(days=14),
-            error=False,
-            lastfm_playcount__isnull=False,
-        )
-        .only("canco_id", "data", "lastfm_playcount")
-        .order_by("data")
-    )
-    weekly_plays = _compute_weekly_plays(canco=canco, signals=senyals, today=today)
-    # `metode_calcul` distinguishes the four branches of the
-    # algorithm so the UI can be honest with the user:
-    #   - "delta_setmanal": real delta between today and ~7 days ago.
-    #   - "delta_parcial":  delta from any older sample (≥4 d back),
-    #     rescaled to a 7-day denominator.
-    #   - "mitjana_vida":   no historical baseline; lifetime average
-    #     extrapolated from `playcount_today × 7 / dies_des_release`.
-    #   - "release_recent": release < 7 days ago, scaled from
-    #     accumulated plays since release.
-    #   - None: no signals at all (or only same-day, no release date).
-    has_recent_baseline = any(
-        s.data <= today - datetime.timedelta(days=10)  # rough "7d ± window"
-        and s.data >= today - datetime.timedelta(days=14)
-        for s in senyals[:-1]
-        if senyals
-    )
-    has_older_baseline = (
-        any(s.data <= today - datetime.timedelta(days=4) for s in senyals[:-1])
-        if len(senyals) >= 2
-        else False
-    )
-    metode_calcul = None
-    if not senyals:
-        metode_calcul = None
-    elif canco.data_llancament and canco.data_llancament > today - datetime.timedelta(
-        days=7
-    ):
-        metode_calcul = "release_recent"
-    elif has_recent_baseline:
-        metode_calcul = "delta_setmanal"
-    elif has_older_baseline:
-        metode_calcul = "delta_parcial"
-    elif weekly_plays > 0:
-        metode_calcul = "mitjana_vida"
-    senyal_disponible = bool(senyals) and weekly_plays > 0
+    # Same single implementation the algorithm uses. A song with no
+    # comparable pair of snapshots is absent from the dict: no signal.
+    views = visualitzacions_setmanals([canco.pk], today)
+    senyal_disponible = canco.pk in views
+    weekly_plays = views.get(canco.pk, 0.0)
     age = _age_factor(
         canco.data_llancament,
         today=today,
@@ -295,7 +253,6 @@ def _theoretical_entry(canco, territori, cfg):
         "weekly_plays_eff": int(round(plays_eff)),
         "soft_cap_aplicat": soft_cap_aplicat,
         "senyal_disponible": senyal_disponible,
-        "metode_calcul": metode_calcul,
         "age_factor": round(age, 4),
         "past_top_penalty_pct": _factor_to_pct(past_top),
         "monopoli_album_pct": 0.0,

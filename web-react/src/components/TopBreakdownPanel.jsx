@@ -71,28 +71,12 @@ function penaltyTone(pct) {
 
 function explain(entry) {
   const lines = []
-  // The algorithm has four branches that compute escoltes_setmanals
-  // with very different precision. Surface the difference honestly so
-  // the user knows when the number is a real 7-day delta vs a
-  // lifetime average estimate.
   const escoltes = entry.escoltes_setmanals.toLocaleString('ca')
   const efectives =
     entry.weekly_plays_eff != null ? entry.weekly_plays_eff.toLocaleString('ca') : null
   if (entry.senyal_disponible === false) {
     lines.push(
       `Encara no tenim senyal d'aquesta setmana per a aquesta cançó.`
-    )
-  } else if (entry.metode_calcul === 'mitjana_vida') {
-    lines.push(
-      `Estimació: ~${escoltes} escoltes setmanals (mitjana de tota la vida disponible). Encara no tenim prou historial de mostres per calcular el delta dels últims 7 dies de manera precisa; aquesta xifra fa de pont mentrestant.`
-    )
-  } else if (entry.metode_calcul === 'release_recent') {
-    lines.push(
-      `Estimació: ~${escoltes} escoltes setmanals (extrapolades des del llançament — la cançó es va publicar fa pocs dies).`
-    )
-  } else if (entry.metode_calcul === 'delta_parcial') {
-    lines.push(
-      `Aquesta setmana ha acumulat aproximadament ${escoltes} visualitzacions a YouTube (calculat amb una mostra parcial).`
     )
   } else {
     lines.push(
@@ -101,7 +85,7 @@ function explain(entry) {
   }
   if (entry.soft_cap_aplicat && efectives) {
     lines.push(
-      `Aquesta cançó té moltíssimes més escoltes que el que és habitual al seu territori, així que apliquem el sostre suau: de ${escoltes} escoltes brutes en compten ${efectives} efectives per al càlcul. No baixa la cançó del top; només evita que un pic aixafe la resta.`
+      `Aquesta cançó té moltíssimes més visualitzacions que el que és habitual al seu territori, així que apliquem el sostre suau: de ${escoltes} visualitzacions brutes en compten ${efectives} efectives per al càlcul. No baixa la cançó del top; només evita que un pic aixafe la resta.`
     )
   }
   if (entry.age_factor != null && entry.age_factor < MIN_AGE_FACTOR_TO_MENTION) {
@@ -141,7 +125,7 @@ function explain(entry) {
       )
     } else {
       lines.push(
-        `Aquesta cançó no és al top aquesta setmana. Amb les escoltes actuals i les penalitzacions aplicades, la seua puntuació teòrica és ${fmtScore(entry.score_final)}.`
+        `Aquesta cançó no és al top aquesta setmana. Amb les visualitzacions actuals i les penalitzacions aplicades, la seua puntuació teòrica és ${fmtScore(entry.score_final)}.`
       )
     }
   }
@@ -190,7 +174,7 @@ function NumericTable({ entries }) {
           <tr>
             <th className="text-left px-2 py-1.5 font-semibold uppercase tracking-wide text-[10px] opacity-60">Territori</th>
             <th className="text-right px-2 py-1.5 font-semibold uppercase tracking-wide text-[10px] opacity-60">#</th>
-            <th className="text-right px-2 py-1.5 font-semibold uppercase tracking-wide text-[10px] opacity-60" title="Escoltes setmanals (rolling 7 dies)">Escoltes 7d</th>
+            <th className="text-right px-2 py-1.5 font-semibold uppercase tracking-wide text-[10px] opacity-60" title="Visualitzacions de la setmana a YouTube">Visualitzacions 7d</th>
             <th className="text-right px-2 py-1.5 font-semibold uppercase tracking-wide text-[10px] opacity-60" title="age_factor: 1 - (dies/365)^2.5">Antiguitat</th>
             <th className="text-right px-2 py-1.5 font-semibold uppercase tracking-wide text-[10px] opacity-60" title="Penalització acumulada per aparicions prèvies al top">Top passat</th>
             <th className="text-right px-2 py-1.5 font-semibold uppercase tracking-wide text-[10px] opacity-60" title="Penalització per altres cançons del mateix àlbum/artista al top">Monopoli</th>
@@ -217,7 +201,7 @@ function NumericTable({ entries }) {
                 </td>
                 <td className="px-2 py-1.5 text-right tabular-nums">
                   {e.soft_cap_aplicat && e.weekly_plays_eff != null ? (
-                    <span title="Escoltes brutes → efectives (sostre suau)">
+                    <span title="Visualitzacions brutes → efectives (sostre suau)">
                       <span className="opacity-50 line-through">{fmtNum(e.escoltes_setmanals)}</span>
                       <span className="mx-0.5 opacity-40">→</span>
                       <span style={{ color: 'var(--color-tq-yellow-deep)' }}>{fmtNum(e.weekly_plays_eff)}</span>
@@ -284,7 +268,7 @@ function EntryDetail({ entry }) {
       {/* Factor pills — visual at-a-glance breakdown */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
         <FactorPill
-          label="Escoltes 7d"
+          label="Visualitzacions 7d"
           formatted={
             entry.senyal_disponible === false
               ? 'sense historial'

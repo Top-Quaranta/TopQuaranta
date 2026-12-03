@@ -1,9 +1,8 @@
 """Coherence of the weekly top: what it must never contradict.
 
-Three regressions from 2026-08-15, all found from one implausible entry
+Regressions from 2026-08-15, all found from one implausible entry
 (Bocc «Ànima D'Acer», #1 CAT and #2 PPCC on 966 flat plays):
 
-  · a re-issue must not bank the original's lifetime playcount,
   · recalculating a week must give the same answer,
   · PPCC must aggregate the territorial results, not recompute them.
 
@@ -19,66 +18,7 @@ from datetime import date, timedelta
 import pytest
 
 from ranking.algorisme import calcular_top_territori
-from ranking.models import ConfiguracioGlobal, SenyalDiari
-
-
-@pytest.mark.django_db
-def test_reissue_does_not_bank_the_originals_lifetime_playcount():
-    """The original is normally OUTSIDE the 365-day pool — which is
-    exactly why the re-issue reads as new. The guard must look at the
-    artist's whole catalogue, not the candidate pool (first cut of it
-    read the pool and caught nothing: Bocc stayed #1 after recalcular).
-    """
-    from music.models import Album, Artista, Canco, Territori
-
-    ConfiguracioGlobal.objects.create(pk=1)
-    cat, _ = Territori.objects.get_or_create(codi="CAT", defaults={"nom": "Catalunya"})
-    a = Artista.objects.create(nom="Bocc", lastfm_nom="Bocc", aprovat=True)
-    a.territoris.add(cat)
-    today = date.today()
-
-    # Original: 15 months old → outside DIES_CADUCITAT, not a candidate.
-    vell = Album.objects.create(
-        artista=a, nom="Promo", data_llancament=today - timedelta(days=470)
-    )
-    Canco.objects.create(
-        artista=a,
-        album=vell,
-        nom="Ànima d'Acer",
-        data_llancament=today - timedelta(days=470),
-        verificada=True,
-        activa=True,
-    )
-    # Re-issue, 4 days ago, own ISRC — Last.fm answers the original's total.
-    nou = Album.objects.create(
-        artista=a, nom="Ànima D'Acer", data_llancament=today - timedelta(days=4)
-    )
-    reed = Canco.objects.create(
-        artista=a,
-        album=nou,
-        nom="Ànima D'Acer",
-        data_llancament=today - timedelta(days=4),
-        verificada=True,
-        activa=True,
-    )
-    for off in (2, 1, 0):
-        SenyalDiari.objects.create(
-            canco=reed,
-            data=today - timedelta(days=off),
-            lastfm_playcount=966,
-            lastfm_listeners=286,
-            error=False,
-        )
-    control = _canco_amb_senyal(cat, "Control", plays_per_dia=50)
-
-    # A control that must always chart. Without it this test passes on an
-    # EMPTY top for any unrelated reason — and the first version did worse
-    # than that: it read `r["canco"]`, a key the algorithm doesn't return,
-    # so it "failed" with a KeyError instead of an assertion. It watched
-    # the right thing by accident (audit 2026-08-15).
-    ids = {r["canco_id"] for r in calcular_top_territori("CAT")}
-    assert control.pk in ids, "el càlcul no ha produït cap top: la prova no prova res"
-    assert reed.pk not in ids
+from ranking.models import ConfiguracioGlobal, SenyalYouTube
 
 
 @pytest.mark.django_db
@@ -114,12 +54,13 @@ def test_recalculating_the_same_week_is_idempotent():
             verificada=True,
             activa=True,
         )
-        for off, mult in ((8, 0), (0, 1)):
-            SenyalDiari.objects.create(
+        for off, mult in ((7, 0), (0, 1)):
+            SenyalYouTube.objects.create(
                 canco=c,
                 data=today - timedelta(days=off),
-                lastfm_playcount=plays * mult,
-                lastfm_listeners=10,
+                views=plays * mult,
+                n_videos=1,
+                views_per_video={"v1": plays * mult},
                 error=False,
             )
 
@@ -168,7 +109,7 @@ def test_ppcc_aggregates_the_results_it_is_given():
         verificada=True,
         activa=True,
     )
-    # No SenyalDiari at all: recomputing CAT yields nothing, so if this
+    # No signal at all: recomputing CAT yields nothing, so if this
     # canço reaches the global top it can only have come from the results
     # we handed over.
     passats = {"CAT": [{"canco_id": c.pk, "score_setmanal": 500.0, "posicio": 2}]}
@@ -201,12 +142,15 @@ def _canco_amb_senyal(territori, nom, *, plays_per_dia=50, dies=60, artista=None
         verificada=True,
         activa=True,
     )
-    for off in range(8):
-        SenyalDiari.objects.create(
+    for off in (7, 0):
+        # ×70: the weakest fixture (20/day) must still clear the floor.
+        views = 1000 + (7 - off) * plays_per_dia * 10
+        SenyalYouTube.objects.create(
             canco=c,
             data=today - timedelta(days=off),
-            lastfm_playcount=1000 + (7 - off) * plays_per_dia,
-            lastfm_listeners=100,
+            views=views,
+            n_videos=1,
+            views_per_video={"v1": views},
             error=False,
         )
     return c

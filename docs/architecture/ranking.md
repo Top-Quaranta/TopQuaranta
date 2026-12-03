@@ -1,81 +1,14 @@
 # ranking — invariants
 
 <!-- Algorithm v2.0 (`ranking/algorisme.py`), the signal table
-     `SenyalYouTube` (and `SenyalDiari`, Last.fm, frozen at 2026-12-01), the two outputs (`TopSetmanal`
+     `SenyalYouTube` (`SenyalDiari` is Last.fm history, frozen
+     2026-12-01), the two outputs (`TopSetmanal`
      official, `TopProvisional` rolling), the `ConfiguracioGlobal`
      singleton and the three distribution gates. Formulas below are the
      contract; coefficients live in `ConfiguracioGlobal` — read the
      config, not this doc, for current values. -->
 
 ## Invariants
-
-### Last.fm weekly plays (`_compute_weekly_plays`) — RETIRED path
-- **Last.fm is retired for good (2026-12-03, ADR-0018): from 2026-12-05 this
-  section contributes 0 to every song** (see the self-off rule at its
-  end). It describes code still in the repo until removed; the live
-  signal is §YouTube below. Do not tune or extend it.
-- **`weekly_plays = playcount_today − playcount_≈7d`; the delta is never
-  extrapolated from a shorter baseline.** Baseline = closest row within
-  ±`_WEEK_WINDOW_DAYS` (3) of −7 d, else any row ≥4 d old rescaled ×7/gap;
-  no baseline → 0 (song out). Negative → 0. Guarded by:
-  `ranking/tests/test_compute_weekly_plays.py`.
-- **A release <7 d old counts its whole counter — unless the same artist
-  already has an older track with the same `_track_identity`** (a
-  re-issue: Last.fm returns the original's lifetime count). Looked up over
-  the artist's *whole* catalogue, not the pool. Guarded by:
-  `test_compute_weekly_plays.py::test_reissue_of_an_older_homonym_is_not_fresh`,
-  `test_coherencia_ranking.py::test_reissue_does_not_bank_the_originals_lifetime_playcount`.
-- **…and unless the Art Track was published >180 d before that release
-  date** (`Canco.youtube_publicat_at`): the distributor generates it on
-  release day, so it dates the *recording* while our date may be a
-  re-edition's. Direct evidence where the homonym rule needs a guess,
-  and it covers 73 % of the live catalogue. The margin sits in the gap,
-  not next to the noise: in a 500-song sample (2026-08-22) 93,4 % of Art
-  Tracks fall within ±30 d of our date, none between 61 and 180 d, and
-  the 2 % beyond a year were remasters and re-issues. Guarded by:
-  `test_compute_weekly_plays.py::test_un_art_track_molt_anterior_desmenteix_la_data_de_llancament`.
-- **…and unless the counter has barely moved across the readings we
-  have** (growth between first and last reading < 5 % of the counter,
-  `_CREIXEMENT_MINIM_ESTRENA`). A premiere accrues day by day; a
-  re-issue's lifetime counter sits still, so ≥2 readings of nearly the
-  same number are not a week of listening whatever the release date
-  says. Not "identical": Lax'n'Busto's 1991 live single read 10.952 →
-  10.953 and was #1 CAT/Global on 2026-11-14. Production sample: re-issues
-  grow 0–0.3 %, real premieres ≥ 10 % in a day. One reading alone is no evidence and
-  the premiere stands. This reads directly the fact the two guards above
-  infer, so it also catches a re-issue whose original we do not hold and
-  one with no Art Track (Cucorba, 2026-09-24: 13 re-issued 1980s
-  children's songs, flat counters, 5 in BAL's top-40 at #1/#4/#9/#25/#40
-  on zero listening). Guarded by:
-  `test_compute_weekly_plays.py::test_un_comptador_parat_no_es_una_estrena`.
-- **…and unless the ISRC's own year is more than two years older than
-  the release** (`_any_isrc`, `_MARGE_ANYS_ISRC`). It is the only guard that
-  works on the first reading: the counter guard needs two, and a re-issue
-  ingested the day before the top has one. Guarded by:
-  `test_compute_weekly_plays.py::test_un_isrc_antic_no_es_una_estrena_ni_amb_una_sola_lectura`.
-- **Last.fm merge steps are excised** (`_robust_weekly_from_series`): a
-  one-day jump that is ≥8× the song's median daily rate AND ≥40 % of the
-  cumulative AND ≥300 absolute is dropped and the week refilled from the
-  other days. Strict 7-day window, so the week after a merge is untouched.
-  Guarded by: `test_compute_weekly_plays.py::test_robust_series_*`, `::test_calib_*`.
-- **A baseline is only valid against the same recording**
-  (`lastfm_returned_track` normalised); a track switch falls to 0 until a
-  new baseline accrues. Guarded by: `test_compute_weekly_plays.py::test_track_switch_*`.
-- **`SenyalDiari` rows with `error=True` or `corregit=True` never enter
-  the pool.** `corregit` is set by `detectar_anomalies_senyal` (06:45,
-  |Δ| ≥ 100 AND > 20× median |Δ| → flag, never delete) and by
-  `obtenir_senyal` drift detection. Guarded (writer side) by:
-  `ingesta/tests/test_detectar_anomalies_senyal.py`; reader side untested.
-
-- **Last.fm contributes nothing when the territori's pool has no valid
-  reading in the last `_LASTFM_DIES_VIU` (3) days** — no `SenyalDiari`
-  row enters the calculation and the top runs on YouTube alone. Why: the
-  rolling delta keeps finding "the latest reading" of a dead source and
-  rescales it to a week (the 2026-12-12 top would have been one day's
-  delta ×7). This rule is what keeps the frozen table out of the score;
-  it must survive until the Last.fm path is deleted. Guarded by:
-  `test_youtube_al_top.py::test_un_last_fm_parat_no_s_extrapola`,
-  `::test_un_forat_curt_de_last_fm_no_l_apaga`.
 
 ### Score
 - **`base = plays_eff × age × past_top`; `final = base × monopoli`; rows
@@ -101,25 +34,18 @@
   `artista.aprovat` check. Guarded by:
   `ranking/tests/test_algorisme_collaboradors.py`.
 
-### YouTube — the signal (`ranking/senyal_youtube.py`)
-- **Since 2026-12-05 `plays` is always 0 and `signal = weekly_views`.**
-  The `plays × youtube_pes_escolta` term and the wording "second source"
-  below date from when Last.fm was alive.
-- **There is no switch.** It activates when ≥ `youtube_dies_minims` (7)
-  days of *per-video* history exist (`actiu`); rows without
-  `views_per_video` do not age the history. Then `signal = plays ×
-  youtube_pes_escolta + weekly_views` and the floor becomes
-  `min_senyal_combinat`. Multiply plays, never divide views (an absolute
-  floor would drop YouTube-only songs). Guarded by:
-  `ranking/tests/test_youtube_al_top.py`.
-- **The combined floor is deliberately low, and that is editorial, not an
-  oversight.** `min_senyal_combinat` (200) at weight 1000 is also "a
-  fifth of one play": with YouTube on, a song with a single scrobble and
-  zero views charts. Last.fm penetration among Catalan-music listeners is
-  tiny, so one play is real signal; a short chart is worse than a chart
-  with a modest tail. Do not "fix" this by raising the floor to play
-  units. Guarded by:
-  `test_youtube_al_top.py::test_una_sola_escolta_basta_quan_youtube_compta`.
+### Signal: weekly YouTube views (`ranking/senyal_youtube.py`)
+- **`weekly_plays` is this week's YouTube views and nothing else; the
+  floor is `min_senyal_combinat`, in views.** Last.fm was the first
+  signal and was retired on 2026-12-03 (ADR-0018): `SenyalDiari` stays in
+  the DB as history and the algorithm never reads it. `min_escoltes_top`,
+  `youtube_pes_escolta` and `youtube_dies_minims` are no longer read —
+  kept only so old `config_snapshot`s stay legible. Guarded by:
+  `ranking/tests/test_youtube_al_top.py::test_last_fm_readings_put_nothing_on_the_chart`,
+  `::test_a_week_of_views_charts_and_more_views_rank_higher`.
+- **A release needs a snapshot 4–10 days old to chart** (`MARGE_DIES`):
+  there is no "fresh release" shortcut any more, so a song first
+  photographed on Wednesday or later misses that Saturday's top.
 - **Weekly views = Σ per-video deltas over videos present in both
   snapshots.** A lane contributes from the day after it appears; a lane
   that vanishes subtracts nothing; a song without a comparable pair is
@@ -128,8 +54,6 @@
   `test_youtube_al_top.py::test_a_lane_that_appeared_this_week_does_not_count_as_views`,
   `::test_swapping_a_video_does_not_count_either`,
   `analytics/tests/test_informe_yt_comparativa.py`.
-- **`SenyalYouTube` is a separate table from `SenyalDiari`** — a view is
-  not a scrobble; combining is editorial and happens only in the algorithm.
 
 ### PPCC and territories
 - **PPCC aggregates the results it is handed, it does not recompute.**
@@ -175,8 +99,6 @@
 - `test_soft_cap.py::TestMergeInertness` is a docstring with no tests.
 - `MatriuPublicacio.dia_setmana` / `pot_distribuir_avui` are gone
   (migration `ranking 0025`); publish days come from `social.calendari`.
-- Old docs promised YouTube stays out of the score "until decided" — the
-  self-activation above supersedes that (2026-08-19).
 
 ## Where the detail lives
 - code: `ranking/algorisme.py`, `ranking/senyal_youtube.py`,

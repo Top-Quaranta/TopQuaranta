@@ -86,11 +86,12 @@ class ConfiguracioGlobal(models.Model):
     min_escoltes_top = models.IntegerField(
         default=5,
         validators=_COUNT_RANGE,
-        help_text="Cançons amb menys d'aquestes escoltes setmanals "
-        "queden fora del top. Si això fa que un territori no arribi "
-        "a 40 cançons, el top és més curt — no s'omple amb soroll.",
+        help_text="SENSE EFECTE des del 2026-12 (Last.fm retirat, ADR-0018): el terra del "
+        "top és min_senyal_combinat, en visualitzacions.",
     )
-    # ── YouTube com a segona font (2026-08) ─────────────────────────
+    # ── YouTube (segona font el 2026-08; única des del 2026-12) ──────
+    # Els tres camps següents són de quan Last.fm comptava. L'algorisme
+    # ja no els llig; es conserven per a poder llegir els snapshots vells.
     # No hi ha interruptor. Que YouTube compte o no depén d'un fet
     # comprovable —quants dies de detall per vídeo tenim— i no d'un clic
     # que algú va donar o no va donar. Un interruptor només afegiria una
@@ -105,9 +106,8 @@ class ConfiguracioGlobal(models.Model):
     youtube_dies_minims = models.IntegerField(
         default=7,
         validators=_COUNT_RANGE,
-        help_text="Dies de detall per vídeo que demanem abans de deixar "
-        "que YouTube compte al top. Quan se n'acumulen tants, s'activa "
-        "sol. Més alt = més tard i amb un delta menys extrapolat.",
+        help_text="SENSE EFECTE des del 2026-12 (Last.fm retirat, ADR-0018): YouTube és "
+        "l'única font i compta sempre.",
     )
     # Quantes visualitzacions val una escolta. NO és una conversió
     # mesurada —la proporció real varia per artista de 3 a 67— sinó el
@@ -125,9 +125,8 @@ class ConfiguracioGlobal(models.Model):
     youtube_pes_escolta = models.IntegerField(
         default=1000,
         validators=_COUNT_RANGE,
-        help_text="Quantes visualitzacions de YouTube val una escolta de "
-        "Last.fm. Més alt = YouTube pesa menys. A 1000, YouTube només "
-        "omple els buits i no reordena res del que Last.fm ja veu.",
+        help_text="SENSE EFECTE des del 2026-12 (Last.fm retirat, ADR-0018): ja no hi ha "
+        "escoltes que pesar contra les visualitzacions.",
     )
     # El terra quan la font combinada està activa. En unitats del senyal
     # combinat, no d'escoltes: a pes 1000, 200 vol dir «200
@@ -143,10 +142,9 @@ class ConfiguracioGlobal(models.Model):
     min_senyal_combinat = models.IntegerField(
         default=200,
         validators=_COUNT_RANGE,
-        help_text="Terra per a entrar al top quan YouTube està actiu. "
-        "Substitueix min_escoltes_top, que és en unitats d'escoltes. "
-        "A pes 1000 també vol dir «una cinquena part d'una escolta»: "
-        "que una cançó entre amb una sola escolta és volgut.",
+        help_text="Terra per a entrar al top: visualitzacions setmanals a "
+        "YouTube per davall de les quals una cançó queda fora. Si això fa "
+        "que un territori no arribe a 40 cançons, el top és més curt.",
     )
 
     # PPCC aggregator weight per source position. Was a module-level

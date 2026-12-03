@@ -8,7 +8,7 @@ from datetime import date, timedelta
 import pytest
 
 from ranking.algorisme import calcular_top_territori
-from ranking.models import ConfiguracioGlobal, SenyalDiari
+from ranking.models import ConfiguracioGlobal, SenyalYouTube
 
 # The PostgreSQL gate these carried is gone (2026-08-15): the algorithm
 # stopped being raw SQL at v2.0, the test settings are SQLite, so the
@@ -63,16 +63,15 @@ class TestCollaboratorTerritoryInclusion:
         )
         collab_track.artistes_col.add(artista_val)
 
-        # Growing, not flat: `lastfm_playcount` is cumulative, so a flat
-        # series is zero plays this week and the song never charts.
+        # Two snapshots a week apart: the delta is this week's views.
         today = date.today()
-        for day_offset in range(7):
-            d = today - timedelta(days=day_offset)
-            SenyalDiari.objects.create(
+        for dies, views in ((7, 5000), (0, 6200)):
+            SenyalYouTube.objects.create(
                 canco=collab_track,
-                data=d,
-                lastfm_playcount=5000 + (6 - day_offset) * 200,
-                lastfm_listeners=500,
+                data=today - timedelta(days=dies),
+                views=views,
+                n_videos=1,
+                views_per_video={"v1": views},
                 error=False,
             )
 

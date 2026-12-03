@@ -1,21 +1,10 @@
-"""YouTube as a second signal source in the ranking.
+"""YouTube is the signal of the ranking.
 
-There is no switch. Whether YouTube counts depends on a checkable fact —
-how many days of per-video history exist — read once per chart. A switch
-would add a second thing that can be wrong: a day when the data is ready
-and the box is unticked, or the reverse.
-
-The shape of the formula matters and was arrived at by measurement:
-
-    senyal = escoltes × pes + visualitzacions
-
-**Multiplying the plays** rather than dividing the views is not
-cosmetic. `min_escoltes_top` is an absolute number in Last.fm units, so
-dividing views to that scale pushes below the floor exactly the songs the
-second source exists to rescue — a song with 400 views and no scrobbles
-lands on 2 and is dropped. Measured 2026-08-18: dividing left 857
-YouTube-only songs under the floor; multiplying, 393, and those are the
-ones with fewer than five views in a week.
+Until 2026-12 it was the second source next to Last.fm, combined as
+`plays × weight + views`. Last.fm closed its API and was retired
+(ADR-0018): the chart now reads weekly YouTube views and nothing else.
+What these tests hold is what a week of views IS — and that the frozen
+Last.fm table can never put a song on the chart again.
 """
 
 from __future__ import annotations
@@ -55,13 +44,6 @@ def _canco(nom, terr="VAL"):
     )
 
 
-def _lastfm(canco, delta):
-    for data, v in ((FA_UNA_SETMANA, 1000), (AVUI, 1000 + delta)):
-        SenyalDiari.objects.create(
-            canco=canco, data=data, lastfm_playcount=v, error=False
-        )
-
-
 def _youtube(canco, delta, *, dies=7, detall=True):
     """Two snapshots `dies` apart. `dies` also sets how old the history
     looks, which is what decides whether the source counts at all."""
@@ -81,94 +63,47 @@ def _ids(territori="VAL"):
     return {r["canco_id"] for r in calcular_top_territori(territori)}
 
 
-# ── When it turns itself on ────────────────────────────────────────
+# ── What puts a song on the chart ──────────────────────────────────
 
 
 @pytest.mark.django_db
-def test_history_younger_than_the_threshold_does_not_count(cfg):
-    """Five days of history, threshold seven: the chart is Last.fm only,
-    which is what every chart published before 2026-08 was.
-
-    Five and not one on purpose — the weekly delta has its own window
-    and refuses a base under four days old. At five it would answer, so
-    what this measures is the activation gate and nothing else."""
-    muda = _canco("Muda")
-    _youtube(muda, 50_000, dies=5)
-    assert cfg.youtube_dies_minims == 7
-    assert muda.pk not in _ids()
-
-
-@pytest.mark.django_db
-def test_it_turns_itself_on_when_the_history_is_old_enough(cfg):
-    """The whole point: the Valencian chart had 30 rows for 40 places
-    because Last.fm barely sees Valencian music. Nobody ticks anything —
-    the seventh day of history is what changes the answer."""
-    muda = _canco("Muda")
-    _youtube(muda, 50_000, dies=7)
-    assert muda.pk in _ids()
-
-
-@pytest.mark.django_db
-def test_the_threshold_is_the_knob(cfg):
-    """The same five-day history counts once we say five days is enough.
-    Pinned so the number is known to be live: it is the only dial over
-    when this starts, and lowering it widens the extrapolation the
-    weekly delta has to do."""
-    muda = _canco("Muda")
-    _youtube(muda, 50_000, dies=5)
-    cfg.youtube_dies_minims = 5
-    cfg.save(update_fields=["youtube_dies_minims"])
-    assert muda.pk in _ids()
-
-
-@pytest.mark.django_db
-def test_snapshots_without_per_video_detail_do_not_age_the_history(cfg):
-    """A week of totals is not a week of usable history.
-
-    A total cannot tell a week of views from a lane arriving — that is
-    why the detail exists. Dating the history from rows that could not
-    answer the question would turn the gate into a formality.
-
-    The pair is seven days apart, inside the delta's own window, so if
-    the gate counted these rows the song would chart. An older pair
-    would fall outside that window and the test would pass without the
-    gate doing anything."""
-    muda = _canco("Muda")
-    _youtube(muda, 50_000, dies=7, detall=False)
-    assert muda.pk not in _ids()
-
-
-# ── What the weight decides ────────────────────────────────────────
-
-
-@pytest.mark.django_db
-def test_at_the_default_weight_youtube_does_not_outrank_last_fm(cfg):
-    """Measured on real data (2026-08-18): at 1000, YouTube fills the
-    empty rows and does not overtake a single song Last.fm already sees.
-    That is the "safety net, not a rewrite" the weight is chosen for."""
-    escoltada = _canco("Escoltada")
-    _lastfm(escoltada, 100)  # 100 escoltes × 1000 = 100.000
-    mirada = _canco("Mirada")
-    _youtube(mirada, 50_000)  # 50.000 visualitzacions
+def test_a_week_of_views_charts_and_more_views_rank_higher(cfg):
+    poc = _canco("Poc")
+    _youtube(poc, 300)
+    molt = _canco("Molt")
+    _youtube(molt, 9_000)
 
     ordre = [r["canco_id"] for r in calcular_top_territori("VAL")]
-    assert ordre.index(escoltada.pk) < ordre.index(mirada.pk)
+    assert ordre == [molt.pk, poc.pk]
 
 
 @pytest.mark.django_db
-def test_the_weight_is_what_decides_the_balance(cfg):
-    """Lower the weight enough and the same views do overtake. Pinned so
-    the knob is known to be live: it is the editorial dial."""
-    escoltada = _canco("Escoltada")
-    _lastfm(escoltada, 100)
+def test_a_song_nobody_watched_does_not_chart(cfg):
+    """A flat counter is zero views this week, however big it is."""
+    parada = _canco("Parada")
+    _youtube(parada, 0)
+    _youtube(_canco("Mirada"), 500)
+
+    assert parada.pk not in _ids()
+
+
+@pytest.mark.django_db
+def test_last_fm_readings_put_nothing_on_the_chart(cfg):
+    """Last.fm stopped on 2026-12-01 and its table stays in the database.
+    However healthy the stored counters look, they are not this week: a
+    song with only Last.fm readings is a song with no signal."""
+    nomes_lastfm = _canco("Només Last.fm")
+    for dies, v in ((7, 1000), (3, 4000), (0, 9000)):
+        SenyalDiari.objects.create(
+            canco=nomes_lastfm,
+            data=AVUI - datetime.timedelta(days=dies),
+            lastfm_playcount=v,
+            error=False,
+        )
     mirada = _canco("Mirada")
-    _youtube(mirada, 50_000)
+    _youtube(mirada, 500)
 
-    cfg.youtube_pes_escolta = 100  # 100 × 100 = 10.000 < 50.000
-    cfg.save(update_fields=["youtube_pes_escolta"])
-
-    ordre = [r["canco_id"] for r in calcular_top_territori("VAL")]
-    assert ordre.index(mirada.pk) < ordre.index(escoltada.pk)
+    assert _ids() == {mirada.pk}
 
 
 # ── What is not a week of views ────────────────────────────────────
@@ -225,59 +160,3 @@ def test_swapping_a_video_does_not_count_either(cfg):
     )
 
     assert canco.pk not in _ids()
-
-
-# ── Qui pot entrar ─────────────────────────────────────────────────
-
-
-@pytest.mark.django_db
-def test_una_sola_escolta_basta_quan_youtube_compta(cfg):
-    """Amb la font combinada activa, el terra de Last.fm passa de 5
-    escoltes a 0,2: una cançó amb una sola escolta i cap visualització
-    entra al top. No és un efecte col·lateral, és el criteri editorial
-    (Miquel, 2026-08-19) — tindre oients que usen Last.fm és rarísim en
-    música en català i una escolta ja és senyal real. Ancorat perquè
-    apujar `min_senyal_combinat` a unitats d'escolta trenque açò."""
-    # Qualsevol cançó amb història per vídeo encén la font per a tots.
-    _youtube(_canco("Encén la font"), 10_000)
-
-    una = _canco("Una escolta")
-    _lastfm(una, 1)  # 1 × 1000 = 1000 ≥ min_senyal_combinat (200)
-
-    assert una.pk in _ids()
-
-
-# ── When Last.fm goes dark ─────────────────────────────────────────
-
-
-@pytest.mark.django_db
-def test_un_last_fm_parat_no_s_extrapola(cfg):
-    """1/12/2026: Last.fm tanca l'API i les lectures es paren totes de
-    colp. Les últimes que tenim no són «aquesta setmana»: una font que fa
-    dies que no diu res no pot posar ni ordenar cap cançó, i el top
-    continua amb el que YouTube sí que veu."""
-    fa = lambda d: AVUI - datetime.timedelta(days=d)  # noqa: E731
-    congelada = _canco("Congelada")
-    for data, v in ((fa(12), 1000), (fa(6), 1500), (fa(5), 1600)):
-        SenyalDiari.objects.create(
-            canco=congelada, data=data, lastfm_playcount=v, error=False
-        )
-    mirada = _canco("Mirada")
-    _youtube(mirada, 500)
-
-    assert _ids() == {mirada.pk}
-
-
-@pytest.mark.django_db
-def test_un_forat_curt_de_last_fm_no_l_apaga(cfg):
-    """Un parell de dies sense ingesta és una avaria, no una font morta:
-    la cançó continua comptant amb la línia base que ja tenia."""
-    fa = lambda d: AVUI - datetime.timedelta(days=d)  # noqa: E731
-    escoltada = _canco("Escoltada")
-    for data, v in ((fa(9), 1000), (fa(2), 1100)):
-        SenyalDiari.objects.create(
-            canco=escoltada, data=data, lastfm_playcount=v, error=False
-        )
-    _youtube(_canco("Mirada"), 500)
-
-    assert escoltada.pk in _ids()

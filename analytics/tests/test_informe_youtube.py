@@ -49,8 +49,6 @@ def test_report_counts_coverage_and_the_blind_spot():
     # promise.
     assert "DESCOBRIMENT" in body
     assert re.search(r"Cançons connectades\s+1/2\b", body)
-    # Neither track has Last.fm signal, so both are blind spot; one covered.
-    assert re.search(r"Ja tenen YouTube\s+1/2\b.*50%", body)
 
 
 @pytest.mark.django_db

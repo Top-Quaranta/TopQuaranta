@@ -16,7 +16,7 @@ from django.core.management import call_command
 
 from analytics.models import MetricaSocialPost
 from music.models import Album, Artista, Canco
-from ranking.models import ConfiguracioGlobal, SenyalDiari, TopSetmanal
+from ranking.models import ConfiguracioGlobal, SenyalYouTube, TopSetmanal
 from social import sonda
 from social.models import InvitacioColaboracioIG, SocialPost, SondaStoryIG
 
@@ -282,11 +282,11 @@ def test_tria_canco_playcount_i_mai_top():
         data_invitacio=_DT(2026, 2, 15),
         data_resolucio=_DT(2026, 3, 1),
     )
-    SenyalDiari.objects.create(
-        canco=fluixa, data=AVUI - datetime.timedelta(days=1), lastfm_playcount=10
+    SenyalYouTube.objects.create(
+        canco=fluixa, data=AVUI - datetime.timedelta(days=1), views=10
     )
-    SenyalDiari.objects.create(
-        canco=forta, data=AVUI - datetime.timedelta(days=1), lastfm_playcount=999
+    SenyalYouTube.objects.create(
+        canco=forta, data=AVUI - datetime.timedelta(days=1), views=999
     )
     cand = sonda.tria_artista(AVUI, "mati")
     tri = sonda.tria_canco(cand, AVUI)
@@ -503,10 +503,10 @@ def test_prioritat_al_llancament_que_no_vam_anunciar():
     a = _artista("marta")
     anunciada = _canco(a, "anunciada", llancament=AVUI - datetime.timedelta(days=20))
     Album.objects.filter(pk=anunciada.album_id).update(anunciat_at=_DT(2026, 8, 1))
-    SenyalDiari.objects.create(canco=anunciada, data=AVUI, lastfm_playcount=5000)
+    SenyalYouTube.objects.create(canco=anunciada, data=AVUI, views=5000)
 
     oblidada = _canco(a, "oblidada", llancament=AVUI - datetime.timedelta(days=7))
-    SenyalDiari.objects.create(canco=oblidada, data=AVUI, lastfm_playcount=3)
+    SenyalYouTube.objects.create(canco=oblidada, data=AVUI, views=3)
 
     cand = sonda.Candidat(artista=a, esglao=1, ultima_sonda=None, ultima_caducada=None)
     assert sonda.tria_canco(cand, AVUI).nom == "oblidada"
@@ -518,10 +518,10 @@ def test_una_estrena_antiga_sense_anunci_no_es_prioritat():
     funció de novetats ho està. El que compta és estrena recent."""
     a = _artista("marta")
     vella = _canco(a, "vella", llancament=AVUI - datetime.timedelta(days=400))
-    SenyalDiari.objects.create(canco=vella, data=AVUI, lastfm_playcount=3)
+    SenyalYouTube.objects.create(canco=vella, data=AVUI, views=3)
     forta = _canco(a, "forta", llancament=AVUI - datetime.timedelta(days=300))
     Album.objects.filter(pk=forta.album_id).update(anunciat_at=_DT(2026, 8, 1))
-    SenyalDiari.objects.create(canco=forta, data=AVUI, lastfm_playcount=5000)
+    SenyalYouTube.objects.create(canco=forta, data=AVUI, views=5000)
 
     cand = sonda.Candidat(artista=a, esglao=1, ultima_sonda=None, ultima_caducada=None)
     assert sonda.tria_canco(cand, AVUI).nom == "forta"

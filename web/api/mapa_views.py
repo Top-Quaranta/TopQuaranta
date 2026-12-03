@@ -5,17 +5,17 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from music.models import ArtistaLocalitat, Municipi
-from ranking.models import SenyalDiari, TopSetmanal
+from ranking.models import SenyalYouTube, TopSetmanal
 from web.api.utils import cache_for_anon
 
 
 def _mapa_last_modified(request, *args, **kwargs):
-    """Most recent SenyalDiari date — drives map cache invalidation.
+    """Most recent SenyalYouTube date — drives map cache invalidation.
     A new daily senyal is the only thing that meaningfully changes
     the artist ranking served by `mapa_artistes_top`."""
     import datetime as _dt
 
-    d = SenyalDiari.objects.aggregate(Max("data"))["data__max"]
+    d = SenyalYouTube.objects.aggregate(Max("data"))["data__max"]
     if d is None:
         return None
     return _dt.datetime.combine(d, _dt.time.min, tzinfo=_dt.timezone.utc)
@@ -439,8 +439,8 @@ def mapa_artistes_top(request: Request) -> Response:
       * `limit`     — max rows (default 60, max 200).
 
     Sort key: the sum, across the artista's cançons, of the most
-    recent Last.fm playcount we stored (SenyalDiari.lastfm_playcount
-    is cumulative, so the max across days per canco ≈ the latest
+    recent YouTube view count we stored (SenyalYouTube.views is
+    cumulative, so the max across days per canco ≈ the latest
     non-zero value). Artists with no senyal data yet tie-break by
     name alphabetically.
     """
@@ -482,7 +482,7 @@ def mapa_artistes_top(request: Request) -> Response:
     # ranked at the top of the map without a single verified track.
     canco_rows = (
         Canco.objects.filter(artista_id__in=artista_ids, verificada=True)
-        .annotate(plays=Max("senyals__lastfm_playcount"))
+        .annotate(plays=Max("senyals_youtube__views"))
         .values_list("artista_id", "plays")
     )
     plays_by_artista: dict[int, int] = {}

@@ -245,3 +245,39 @@ def test_una_sola_escolta_basta_quan_youtube_compta(cfg):
     _lastfm(una, 1)  # 1 × 1000 = 1000 ≥ min_senyal_combinat (200)
 
     assert una.pk in _ids()
+
+
+# ── When Last.fm goes dark ─────────────────────────────────────────
+
+
+@pytest.mark.django_db
+def test_un_last_fm_parat_no_s_extrapola(cfg):
+    """1/12/2026: Last.fm tanca l'API i les lectures es paren totes de
+    colp. Les últimes que tenim no són «aquesta setmana»: una font que fa
+    dies que no diu res no pot posar ni ordenar cap cançó, i el top
+    continua amb el que YouTube sí que veu."""
+    fa = lambda d: AVUI - datetime.timedelta(days=d)  # noqa: E731
+    congelada = _canco("Congelada")
+    for data, v in ((fa(12), 1000), (fa(6), 1500), (fa(5), 1600)):
+        SenyalDiari.objects.create(
+            canco=congelada, data=data, lastfm_playcount=v, error=False
+        )
+    mirada = _canco("Mirada")
+    _youtube(mirada, 500)
+
+    assert _ids() == {mirada.pk}
+
+
+@pytest.mark.django_db
+def test_un_forat_curt_de_last_fm_no_l_apaga(cfg):
+    """Un parell de dies sense ingesta és una avaria, no una font morta:
+    la cançó continua comptant amb la línia base que ja tenia."""
+    fa = lambda d: AVUI - datetime.timedelta(days=d)  # noqa: E731
+    escoltada = _canco("Escoltada")
+    for data, v in ((fa(9), 1000), (fa(2), 1100)):
+        SenyalDiari.objects.create(
+            canco=escoltada, data=data, lastfm_playcount=v, error=False
+        )
+    _youtube(_canco("Mirada"), 500)
+
+    assert escoltada.pk in _ids()

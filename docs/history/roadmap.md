@@ -3,9 +3,36 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-11-28.
+> Last updated: 2026-12-03.
 
 ---
+
+## Sprint 2026-12-03 — Last.fm tanca l'API i el top passa a YouTube
+
+L'1-12 Last.fm va limitar tota l'API de lectura a claus amb Pro (error
+33). Dos dies de 403 amb l'estat en verd; l'avís va arribar per
+`tq-health` (27.034 errors). Decisió: no pagar. Els tres crons de
+Last.fm queden fora del cron i l'algorisme ignora una font que fa més de
+3 dies que no diu res (ADR-0018, LESSONS).
+
+Mesurat amb dades de l'1-12: sense Last.fm, CAT i VAL conserven 35 de 40
+cançons i el número 1; BAL en canvia 12, però el seu pes de Last.fm era
+«Khimera» (4 oients, 576 escoltes/setmana, 8 visualitzacions) i un doble
+compte de l'àlies principal que venia del maig.
+
+**Pendent:**
+- Escriure a partners@last.fm: el Pro «cobreix l'ús personal» i les
+  eines comunitàries poden demanar exempció. Si torna, arreglar abans el
+  doble compte de l'àlies principal i l'eixida 0 d'`obtenir_senyal`.
+- Sense Last.fm no hi ha artistes similars (descobriment de pendents) ni
+  etiquetes de gènere noves.
+- Unes 110 cançons de CAT, 17 de VAL i 1 de BAL només tenien senyal de
+  Last.fm: enllaçar-los vídeo és ara l'única manera que compten.
+- Les pàgines públiques i el panell encara mostren els comptadors de
+  Last.fm congelats a l'1-12; el pre-flight de `calcular_top` avisa de
+  «coverage below 50%» cada dia.
+- `senyal.log` del servidor guarda la clau de Last.fm dins les URL dels
+  reintents (2 i 3 de desembre).
 
 ## Sprint 2026-11-28 — Una reedició del 2003 als llocs 1, 2, 3 i 5
 

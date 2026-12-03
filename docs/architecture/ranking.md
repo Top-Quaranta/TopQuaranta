@@ -63,6 +63,17 @@
   `obtenir_senyal` drift detection. Guarded (writer side) by:
   `ingesta/tests/test_detectar_anomalies_senyal.py`; reader side untested.
 
+- **Last.fm turns itself off when the territori's pool has no valid
+  reading in the last `_LASTFM_DIES_VIU` (3) days** — then no `SenyalDiari`
+  row enters the calculation and the top runs on YouTube alone. Why: the
+  rolling delta keeps finding "the latest reading" of a dead source and
+  rescales it to a week (Last.fm closed API reads to non-Pro keys on
+  2026-12-01; ten days later the top would have been one day's delta ×7).
+  A shorter gap is an outage, not a dead source, and changes nothing. It
+  comes back on its own if readings resume. Guarded by:
+  `test_youtube_al_top.py::test_un_last_fm_parat_no_s_extrapola`,
+  `::test_un_forat_curt_de_last_fm_no_l_apaga`.
+
 ### Score
 - **`base = plays_eff × age × past_top`; `final = base × monopoli`; rows
   with `final < 1` dropped; top 100 kept, ≤40 published.**

@@ -136,3 +136,10 @@ or superseded, read the full record. Full ADRs live in
 - **Guarded by:** `pytest.ini` inline comment; `-n 0` documented as the single-test opt-out.
 - **Live caveat:** Cross-module state leaks now fail nondeterministically under xdist — by design.
 - Full text: docs/archive/decisions/0017-pytest-xdist-n4.md
+
+## ADR-0018 — Last.fm switched off; YouTube is the only live signal
+- **Decision:** The three Last.fm crons are unscheduled and `ranking/algorisme.py` ignores `SenyalDiari` when the pool has no reading newer than `_LASTFM_DIES_VIU` (3 days). No Pro subscription. Code, tables and history stay; the source reactivates by itself if readings resume.
+- **Why:** On 2026-12-01 Last.fm restricted every non-scrobbling API method to keys whose owner pays Pro (error 33). Measured on 2026-12-01 data: without Last.fm the top-40 keeps 35/40 songs and the same #1 in CAT and VAL; BAL changes 12 songs, but its Last.fm weight was one song scrobbled by 4 listeners («Khimera», #1 BAL on 8 YouTube views) plus a double count of the primary alias. ListenBrainz holds 27.388 lifetime listens for the pool against 1.479.330; Deezer `rank` is an opaque index, not a counter.
+- **Status/date:** Accepted 2026-12-03.
+- **Guarded by:** `ranking/tests/test_youtube_al_top.py::test_un_last_fm_parat_no_s_extrapola`, `::test_un_forat_curt_de_last_fm_no_l_apaga`.
+- **Live caveat:** Lost with it: similar-artist discovery and genre tags (`obtenir_metadata_lastfm`), and the only signal of songs with no linked video (~110 CAT, 17 VAL, 1 BAL with plays and zero views). Public pages still show the last stored Last.fm counters. Last.fm says Pro "covers personal use" and points community tools to partners@last.fm — not asked yet.

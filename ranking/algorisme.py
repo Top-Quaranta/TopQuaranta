@@ -66,6 +66,14 @@ TERRITORIS_OPCIONALS = set(_TERRITORIS_OPCIONALS_TUPLE)
 # from blanking out otherwise-healthy tracks.
 _WEEK_WINDOW_DAYS = 3
 
+# Last.fm s'apaga sol quan fa més d'aquests dies que no entra cap lectura
+# bona, de CAP cançó. 1/12/2026: Last.fm tanca l'API de lectura als comptes
+# sense Pro i el senyal es para en sec. Sense açò, `_compute_weekly_plays`
+# continua trobant «l'última lectura» de fa dies i n'extrapola una setmana:
+# al cap de 10 dies, la diferència d'UN dia multiplicada per 7. Una font
+# morta no aporta res; si torna (clau amb Pro, exempció), torna sola.
+_LASTFM_DIES_VIU = 3
+
 # Step-robust weekly-plays guard (2026-06-06). Last.fm periodically
 # merges scrobbles onto a canonical recording, doubling a track's
 # CUMULATIVE playcount overnight while the track NAME stays unchanged
@@ -264,6 +272,12 @@ def _top_for_territoris(
         senyals_by_canco[s.canco_id].append(s)
     for lst in senyals_by_canco.values():
         lst.sort(key=lambda s: s.data)
+    # Font morta → cap lectura entra al càlcul (vegeu `_LASTFM_DIES_VIU`).
+    if not any(
+        lst[-1].data >= today - timedelta(days=_LASTFM_DIES_VIU)
+        for lst in senyals_by_canco.values()
+    ):
+        senyals_by_canco.clear()
 
     # Re-issue guard (2026-08-15): earliest release date per (artista,
     # normalised title). A single re-issued inside a later EP/album is a

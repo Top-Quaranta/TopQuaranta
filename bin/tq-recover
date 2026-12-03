@@ -64,7 +64,6 @@ RELAUNCHED=0
 # race the regular cron run.
 declare -A DAILY_AT=(
     [netejar_caducades]="04:30"
-    [obtenir_senyal]="06:30"
     [calcular_top_provisional]="07:30"
 )
 # When the tag does NOT equal the manage.py command name (the provisional

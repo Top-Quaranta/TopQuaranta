@@ -98,7 +98,8 @@ PATH=/usr/local/bin:/usr/bin:/bin
 #   0 5 * * *   tq-run obtenir_metadata_lastfm --limit 500 >> lastfm-meta.log
 #   0 6 * * *   tq-run obtenir_senyal >> senyal.log
 #   45 6 * * *  tq-run detectar_anomalies_senyal >> senyal.log
-# i tornar-les a `deploy/cron-meta.json`.
+# i tornar-les a `deploy/cron-meta.json` (i `obtenir_senyal` a `DAILY_AT`
+# de `bin/tq-recover`, que si no el rellança cinc vegades al dia).
 
 # ── YouTube (segona font de senyal, fase d'implementació 2026-08) ──────
 # El descobriment és el car: search.list val 100 de les 10.000 unitats

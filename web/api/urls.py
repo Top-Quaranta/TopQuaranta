@@ -101,21 +101,6 @@ urlpatterns = [
         name="compte_gestor_artista_deezer_delete",
     ),
     path(
-        "compte/artista/<slug:slug>/lastfm-aliases/",
-        compte_views.gestor_artista.lastfm_alias_add,
-        name="compte_gestor_artista_lastfm_add",
-    ),
-    path(
-        "compte/artista/<slug:slug>/lastfm-aliases/<int:alias_id>/",
-        compte_views.gestor_artista.lastfm_alias_delete,
-        name="compte_gestor_artista_lastfm_delete",
-    ),
-    path(
-        "compte/artista/<slug:slug>/lastfm-aliases/<int:alias_id>/prioritari/",
-        compte_views.gestor_artista.lastfm_alias_set_prioritari,
-        name="compte_gestor_artista_lastfm_prioritari",
-    ),
-    path(
         "compte/artista/<slug:slug>/localitats/",
         compte_views.gestor_artista.localitat_add,
         name="compte_gestor_artista_localitat_add",
@@ -251,16 +236,6 @@ urlpatterns = [
         "staff/artistes/<int:pk>/lastfm-clear/",
         staff_views.artista_lastfm_clear,
         name="staff_artista_lastfm_clear",
-    ),
-    path(
-        "staff/artistes/<int:pk>/lastfm-aliases/",
-        staff_views.artista_lastfm_alias_create,
-        name="staff_artista_lastfm_alias_create",
-    ),
-    path(
-        "staff/artistes/<int:pk>/lastfm-aliases/<int:alias_pk>/",
-        staff_views.artista_lastfm_alias_action,
-        name="staff_artista_lastfm_alias_action",
     ),
     path(
         "staff/artistes/<int:pk>/sync-mb/",

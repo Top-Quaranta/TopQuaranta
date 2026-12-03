@@ -14,196 +14,6 @@ import MusicBrainzPanel from '../../components/staff/MusicBrainzPanel'
 import LastfmPanel from '../../components/staff/LastfmPanel'
 
 
-// LastfmAliasesCard — alias-list editor as its own TableCard, in
-// the same visual rhythm as Deezer IDs / Localitats / MusicBrainz.
-// Why a separate card: the same artist scrobbles to multiple
-// Last.fm pages when the name has accents, apostrophes, or case
-// variants. Confirmed aliases sum into the canonical signal at
-// `obtenir_senyal`. Candidates come from
-// `manage.py detectar_lastfm_aliases` (top-tracks overlap ≥50% to
-// filter homonyms); staff confirms each one before it contributes.
-function LastfmAliasesCard({ pk, aliases, lastfmNom, onLastfmNomChange, onChange }) {
-  const [showAdd, setShowAdd] = useState(false)
-  const [newNom, setNewNom] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState('')
-
-  async function action(aliasPk, name) {
-    setBusy(true); setErr('')
-    try {
-      await api.post(`/staff/artistes/${pk}/lastfm-aliases/${aliasPk}/`, { action: name })
-      await onChange()
-    } catch (e) {
-      setErr(e.payload?.error || e.message)
-    } finally { setBusy(false) }
-  }
-
-  async function add() {
-    if (!newNom.trim()) return
-    setBusy(true); setErr('')
-    try {
-      await api.post(`/staff/artistes/${pk}/lastfm-aliases/`, { nom: newNom.trim() })
-      setNewNom(''); setShowAdd(false)
-      await onChange()
-    } catch (e) {
-      setErr(e.payload?.error || e.message)
-    } finally { setBusy(false) }
-  }
-
-  const pendents = aliases.filter(a => !a.confirmat && !a.rebutjat)
-  const confirmats = aliases.filter(a => a.confirmat)
-  const rebutjats = aliases.filter(a => a.rebutjat)
-
-  return (
-    <TableCard className="p-4">
-      <div className="flex justify-between items-center mb-3 gap-2 flex-wrap">
-        <div>
-          <h2 className="font-semibold">Last.fm</h2>
-          <p className="text-[11px] text-tq-ink/75 mt-0.5">
-            Nom canònic + variants ortogràfiques (sumen al senyal quan
-            estan confirmades).
-          </p>
-        </div>
-        <div className="flex gap-1">
-          {pendents.length > 0 && <Pill tone="yellow">{pendents.length} a revisar</Pill>}
-          {confirmats.length > 0 && <Pill tone="green">{confirmats.length} actius</Pill>}
-        </div>
-      </div>
-
-      {/* Canonical name — moved out of the 'Bàsics' card so every
-          Last.fm-related field lives in one place, mirroring the
-          'MusicBrainz ID' card on the row above. */}
-      <label className="text-xs font-semibold flex flex-col gap-1 mb-4">
-        Nom canònic a Last.fm
-        <Input
-          value={lastfmNom || ''}
-          onChange={e => onLastfmNomChange(e.target.value)}
-          className="w-full font-normal"
-          placeholder="ex. Boira"
-        />
-      </label>
-
-      <h3 className="text-xs uppercase tracking-wide text-tq-ink/75 mb-2 font-semibold">
-        Aliases (variants)
-      </h3>
-      {aliases.length === 0 && (
-        <p className="text-xs italic text-tq-ink/75">
-          Cap variant detectada ni afegida. Si saps que aquest artista es
-          troba a Last.fm amb una grafia alternativa, afegeix-la sota.
-        </p>
-      )}
-
-      {(pendents.length > 0 || confirmats.length > 0) && (
-        <ul className="flex flex-col gap-2">
-          {[...pendents, ...confirmats].map(al => (
-            <li
-              key={al.pk}
-              className="border border-tq-ink/10 rounded-md p-2.5 flex flex-col gap-1.5"
-            >
-              <div className="flex items-center gap-2 flex-wrap">
-                {al.confirmat
-                  ? <Pill tone="green">Confirmat</Pill>
-                  : <Pill tone="yellow">Candidat</Pill>}
-                <code className="font-mono font-semibold text-sm">{al.nom}</code>
-                <a
-                  // `+noredirect` opts out of Last.fm's silent merge of
-                  // low-listener artists into homonyms (Fades → The Fades).
-                  // Always use this form for staff/audit links.
-                  href={`https://www.last.fm/music/+noredirect/${encodeURIComponent(al.nom)}`}
-                  target="_blank"
-                  rel="noopener"
-                  className="text-[11px] underline text-tq-ink/75 hover:text-tq-ink"
-                >
-                  obrir a Last.fm ↗
-                </a>
-                <span className="ml-auto flex gap-1">
-                  {!al.confirmat && (
-                    <Btn tone="primary" disabled={busy} onClick={() => action(al.pk, 'confirm')}>
-                      Confirmar
-                    </Btn>
-                  )}
-                  {!al.confirmat && (
-                    <Btn tone="secondary" disabled={busy} onClick={() => action(al.pk, 'reject')}>
-                      Rebutjar
-                    </Btn>
-                  )}
-                  {al.confirmat && (
-                    <Btn tone="ghost" disabled={busy} onClick={() => action(al.pk, 'delete')}>
-                      Esborrar
-                    </Btn>
-                  )}
-                </span>
-              </div>
-              {(al.top_tracks_overlap != null || al.playcount_variant != null) && (
-                <p className="text-[11px] text-tq-ink/75">
-                  {al.top_tracks_overlap != null && (
-                    <span>{(al.top_tracks_overlap * 100).toFixed(0)}% top-tracks coincideixen</span>
-                  )}
-                  {al.playcount_variant != null && (
-                    <span>
-                      {' · '}
-                      {al.playcount_variant.toLocaleString('ca')} plays
-                      {al.playcount_canonical != null && (
-                        <> vs {al.playcount_canonical.toLocaleString('ca')} canònic</>
-                      )}
-                    </span>
-                  )}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {rebutjats.length > 0 && (
-        <details className="mt-3">
-          <summary className="cursor-pointer text-[11px] text-tq-ink/75 italic">
-            {rebutjats.length} alies rebutjats (homònims)
-          </summary>
-          <ul className="mt-2 flex flex-col gap-1">
-            {rebutjats.map(al => (
-              <li
-                key={al.pk}
-                className="flex gap-2 items-center text-[11px] text-tq-ink/75"
-              >
-                <Pill tone="gray">Rebutjat</Pill>
-                <code className="font-mono">{al.nom}</code>
-                <Btn tone="ghost" disabled={busy} onClick={() => action(al.pk, 'delete')}>
-                  Esborrar
-                </Btn>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      <div className="mt-3 pt-3 border-t border-tq-ink/10">
-        {!showAdd ? (
-          <Btn tone="secondary" onClick={() => setShowAdd(true)}>
-            + Afegir alies manualment
-          </Btn>
-        ) : (
-          <div className="flex gap-2 items-center flex-wrap">
-            <input
-              aria-label="Nom alies Last.fm"
-              type="text"
-              value={newNom}
-              onChange={e => setNewNom(e.target.value)}
-              placeholder="ex. Böira"
-              className="text-sm px-2.5 py-1.5 rounded border border-tq-ink/20 bg-white text-tq-ink focus:outline-none focus:ring-2 focus:ring-tq-yellow flex-1 min-w-[180px]"
-            />
-            <Btn tone="primary" disabled={busy || !newNom.trim()} onClick={add}>Afegir</Btn>
-            <Btn tone="ghost" onClick={() => { setShowAdd(false); setNewNom(''); setErr('') }}>
-              Cancel·lar
-            </Btn>
-          </div>
-        )}
-        {err && <p className="text-[11px] text-red-700 mt-2">{err}</p>}
-      </div>
-    </TableCard>
-  )
-}
-
 export default function ArtistaEditPage() {
   const { pk } = useParams()
   const navigate = useNavigate()
@@ -328,7 +138,6 @@ export default function ArtistaEditPage() {
     try {
       const body = {
         nom: a.nom,
-        lastfm_nom: a.lastfm_nom,
         // Sprint S Bloc D pt 3: canonical genre. The legacy
         // free-text `genere` is no longer surfaced or written from
         // the staff form (kept readable in the DB until a future
@@ -409,9 +218,6 @@ export default function ArtistaEditPage() {
             <label className="text-xs font-semibold">Nom
               <Input value={a.nom} onChange={e => patch({ nom: e.target.value })} className="w-full mt-1 font-normal" />
             </label>
-            {/* `lastfm_nom` lives in the LastfmAliasesCard below
-                (paired with LastfmPanel) so all Last.fm-related
-                editing is in one place, mirroring the MusicBrainz row. */}
             {/* Sprint S Bloc D pt 3: canonical genre auto-inferred
                 nightly from MB + Last.fm tags via `inferir_genere`.
                 Setting a non-empty value here flips
@@ -544,16 +350,8 @@ export default function ArtistaEditPage() {
             onClear={clearMB}
             busy={busy}
           />
-          {/* Last.fm row: editable card on the left (alias names that
-              sum into the canonical signal), read-only info panel on
-              the right — same left/right pattern as MusicBrainz above. */}
-          <LastfmAliasesCard
-            pk={a.pk}
-            aliases={a.lastfm?.aliases || []}
-            lastfmNom={a.lastfm_nom}
-            onLastfmNomChange={v => patch({ lastfm_nom: v })}
-            onChange={reload}
-          />
+          {/* Last.fm: frozen metadata (bio, tags, image) synced before
+              2026-12; read-only, with a clear button for homonyms. */}
           <LastfmPanel
             data={{ ...(a.lastfm || {}), pk: a.pk }}
             onChange={reload}

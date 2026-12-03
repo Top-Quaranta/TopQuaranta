@@ -46,11 +46,10 @@ def test_un_article_dona_un_artista_per_credit():
 
 @pytest.mark.django_db
 def test_nomes_ixen_els_que_no_tenim_aprovats(monkeypatch):
-    Artista.objects.create(nom="Katta Lana", lastfm_nom="Katta Lana", aprovat=True)
-    Artista.objects.create(nom="Mel i Sucre", lastfm_nom="Mel i Sucre", aprovat=False)
+    Artista.objects.create(nom="Katta Lana", aprovat=True)
+    Artista.objects.create(nom="Mel i Sucre", aprovat=False)
     Artista.objects.create(
         nom="Admiral Klatsch",
-        lastfm_nom="Admiral Klatsch",
         aprovat=False,
         pendent_review=True,
     )

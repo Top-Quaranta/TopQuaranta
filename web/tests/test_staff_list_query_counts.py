@@ -25,7 +25,6 @@ from music.models import (
     Album,
     Artista,
     ArtistaDeezer,
-    ArtistaLastfmAlias,
     ArtistaLocalitat,
     Canco,
     Municipi,
@@ -89,7 +88,6 @@ def _make_pending_artistes(n: int, *, terr: Territori, start: int) -> None:
         m = Municipi.objects.create(nom=f"QC-M{i}", comarca="QC", territori=terr)
         ArtistaLocalitat.objects.create(artista=a, municipi=m)
         ArtistaDeezer.objects.create(artista=a, deezer_id=900000 + i)
-        ArtistaLastfmAlias.objects.create(artista=a, nom=f"QC-alias{i}")
 
 
 @pytest.mark.django_db
@@ -109,7 +107,7 @@ def test_cancons_list_no_n_plus_one(staff_client):
 @pytest.mark.django_db
 def test_pendents_list_no_n_plus_one(staff_client):
     """Query count for /staff/pendents/ must be independent of row count
-    (guards the localitat prefetch use + lastfm_aliases prefetch)."""
+    (guards the localitat prefetch use)."""
     terr = Territori.objects.create(codi="QCX", nom="QC Terr")
     _make_pending_artistes(2, terr=terr, start=0)
     small = _query_count(staff_client, "/api/v1/staff/pendents/")
@@ -131,14 +129,12 @@ def test_artistes_list_no_n_plus_one(staff_client):
         m = Municipi.objects.create(nom=f"QC-AM{i}", comarca="QC", territori=terr)
         ArtistaLocalitat.objects.create(artista=a, municipi=m)
         ArtistaDeezer.objects.create(artista=a, deezer_id=800000 + i)
-        ArtistaLastfmAlias.objects.create(artista=a, nom=f"QC-apalias{i}")
     small = _query_count(staff_client, "/api/v1/staff/artistes/")
     for i in range(2, 8):
         a = Artista.objects.create(nom=f"QC-AP{i}", slug=f"qc-ap{i}", aprovat=True)
         m = Municipi.objects.create(nom=f"QC-AM{i}", comarca="QC", territori=terr)
         ArtistaLocalitat.objects.create(artista=a, municipi=m)
         ArtistaDeezer.objects.create(artista=a, deezer_id=800000 + i)
-        ArtistaLastfmAlias.objects.create(artista=a, nom=f"QC-apalias{i}")
     large = _query_count(staff_client, "/api/v1/staff/artistes/")
     assert large == small, (
         f"artistes list scales with rows (N+1): {small} q for 2 rows, "

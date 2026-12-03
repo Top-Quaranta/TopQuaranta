@@ -27,8 +27,9 @@ This license covers:
 - Weekly rankings (`TopSetmanal`): positions, scores, dates, and the
   tracks / artists referenced.
 - Provisional daily rankings (`TopProvisional`).
-- Daily signal data: YouTube views per video (`SenyalYouTube`) and, up
-  to 2026-12-01, Last.fm playcounts and listeners (`SenyalDiari`).
+- Daily signal data: YouTube views per video (`SenyalYouTube`) and, from
+  2026-04-10 to 2026-12-01, the archived Last.fm playcounts and
+  listeners behind the tops of those months.
 - Ranking algorithm coefficients and their history
   (`ConfiguracioGlobal`, `StaffAuditLog` where published at
   `/com-funciona/historial/`).

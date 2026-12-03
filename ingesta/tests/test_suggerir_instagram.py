@@ -18,7 +18,7 @@ from music.models import Album, Artista, Canco
 
 
 def _artista(nom, **kw):
-    a = Artista.objects.create(nom=nom, lastfm_nom=nom, aprovat=True, **kw)
+    a = Artista.objects.create(nom=nom, aprovat=True, **kw)
     alb = Album.objects.create(
         artista=a, nom="X", data_llancament=date.today() - timedelta(days=3)
     )

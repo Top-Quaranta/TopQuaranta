@@ -101,7 +101,6 @@ def _canco_row(c, homset=None) -> dict:
         "data_llancament": (
             c.data_llancament.isoformat() if c.data_llancament else None
         ),
-        "lastfm_nom": c.lastfm_nom or "",
         "whisper_lang": c.whisper_lang or "",
         "mb_recording_id": c.mb_recording_id or "",
         "mb_work_id": c.mb_work_id or "",
@@ -380,8 +379,6 @@ def canco_detail(request: Request, pk: int) -> Response:
             canco.nom = (data.get("nom") or "").strip()
         if "isrc" in data:
             canco.isrc = (data.get("isrc") or "").strip()
-        if "lastfm_nom" in data:
-            canco.lastfm_nom = (data.get("lastfm_nom") or "").strip()
         if "verificada" in data:
             canco.verificada = bool(data["verificada"])
         if "activa" in data:

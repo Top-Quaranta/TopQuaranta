@@ -217,7 +217,6 @@ def processar_collaboradors_pendents(canco: Canco) -> int:
         else:
             collab = Artista.objects.create(
                 nom=c_name or f"deezer:{c_id}",
-                lastfm_nom=c_name,
                 aprovat=False,
                 auto_descobert=True,
                 pendent_review=True,

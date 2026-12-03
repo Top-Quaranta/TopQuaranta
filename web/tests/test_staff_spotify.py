@@ -402,7 +402,7 @@ def test_estat_target_coverage_for_weekly_reads_topsetmanal(
     from music.models import Album, Artista, Canco, SpotifyMetadata
     from ranking.models import TopSetmanal
 
-    a = Artista.objects.create(nom="EXEMPLE TC", lastfm_nom="EXEMPLE TC")
+    a = Artista.objects.create(nom="EXEMPLE TC")
     al = Album.objects.create(artista=a, nom="EXEMPLE TC Al")
     # 3 cançons on the latest weekly chart for CAT.
     cancons = []
@@ -452,7 +452,7 @@ def test_estat_target_coverage_picks_latest_setmana(staff_client, fase_d_playlis
     from music.models import Album, Artista, Canco, SpotifyMetadata
     from ranking.models import TopSetmanal
 
-    a = Artista.objects.create(nom="EXEMPLE TC2", lastfm_nom="EXEMPLE TC2")
+    a = Artista.objects.create(nom="EXEMPLE TC2")
     al = Album.objects.create(artista=a, nom="EXEMPLE TC2 Al")
     old = Canco.objects.create(
         artista=a,

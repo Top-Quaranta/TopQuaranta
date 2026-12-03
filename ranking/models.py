@@ -77,68 +77,9 @@ class ConfiguracioGlobal(models.Model):
         default=20,
         validators=_COUNT_RANGE,
     )
-    # Minimum weekly_plays a Cançó must reach to enter the top at all.
-    # Below this floor the algorithm treats the song as noise and
-    # excludes it — preferring a shorter top over filling the tail
-    # with 1-2 plays/week entries that round to score zero. Editorial
-    # rule (2026-04-26): "el top no arriba a 40 i ja està" if the
-    # eligible material doesn't pass this floor.
-    min_escoltes_top = models.IntegerField(
-        default=5,
-        validators=_COUNT_RANGE,
-        help_text="SENSE EFECTE des del 2026-12 (Last.fm retirat, ADR-0018): el terra del "
-        "top és min_senyal_combinat, en visualitzacions.",
-    )
-    # ── YouTube (segona font el 2026-08; única des del 2026-12) ──────
-    # Els tres camps següents són de quan Last.fm comptava. L'algorisme
-    # ja no els llig; es conserven per a poder llegir els snapshots vells.
-    # No hi ha interruptor. Que YouTube compte o no depén d'un fet
-    # comprovable —quants dies de detall per vídeo tenim— i no d'un clic
-    # que algú va donar o no va donar. Un interruptor només afegiria una
-    # segona cosa que pot estar malament: el dia que les dades estan
-    # llestes i la casella apagada, o al revés.
-    #
-    # A 7 dies, el dia que s'encén tota cançó fotografiada cada dia té
-    # una base d'exactament una setmana enrere, i el delta mesura una
-    # setmana en lloc d'extrapolar-la (amb una base de 4 dies, la
-    # reescalada infla un 75 %). Baixar-ho avança el dia i eixampla eixa
-    # extrapolació; pujar-ho el retarda.
-    youtube_dies_minims = models.IntegerField(
-        default=7,
-        validators=_COUNT_RANGE,
-        help_text="SENSE EFECTE des del 2026-12 (Last.fm retirat, ADR-0018): YouTube és "
-        "l'única font i compta sempre.",
-    )
-    # Quantes visualitzacions val una escolta. NO és una conversió
-    # mesurada —la proporció real varia per artista de 3 a 67— sinó el
-    # pes editorial que decidim donar-li a cada font.
-    #
-    # Es multipliquen les ESCOLTES en lloc de dividir les
-    # visualitzacions perquè `min_escoltes_top` és un número absolut: si
-    # dividires, una cançó amb 400 visualitzacions i cap escolta cauria a
-    # 2 i quedaria fora, que és exactament la gent que volem deixar de
-    # perdre. Multiplicant, el llindar deixa de fer eixe mal.
-    #
-    # Mesurat el 2026-08-18 amb dades netes: a 1000, el top valencià
-    # passa de 30 files a 40 i YouTube no supera Last.fm en cap fila —
-    # només decideix on Last.fm calla.
-    youtube_pes_escolta = models.IntegerField(
-        default=1000,
-        validators=_COUNT_RANGE,
-        help_text="SENSE EFECTE des del 2026-12 (Last.fm retirat, ADR-0018): ja no hi ha "
-        "escoltes que pesar contra les visualitzacions.",
-    )
-    # El terra quan la font combinada està activa. En unitats del senyal
-    # combinat, no d'escoltes: a pes 1000, 200 vol dir «200
-    # visualitzacions o una cinquena part d'una escolta».
-    #
-    # Que això baixe el terra de Last.fm de 5 escoltes a 0,2 —o siga, que
-    # una cançó amb una sola escolta entre al top— NO és un efecte
-    # col·lateral a corregir: és el criteri editorial. Tindre oients que
-    # usen Last.fm és rarísim en música en català, i una escolta ja és
-    # senyal real. Un top curt és pitjor que un top amb cua modesta.
-    # Simulat el 2026-08-19 al PV: de 20 files passa a 40, i 23 de les 25
-    # noves entren per aquest terra, no per YouTube. Volgut.
+    # Terra per a entrar al top, en visualitzacions setmanals de YouTube.
+    # Deliberadament baix: un top curt és pitjor que un top amb cua
+    # modesta (criteri editorial, 2026-08-19).
     min_senyal_combinat = models.IntegerField(
         default=200,
         validators=_COUNT_RANGE,
@@ -540,61 +481,10 @@ class ConfiguracioGlobal(models.Model):
         return obj
 
 
-class SenyalDiari(models.Model):
-    """
-    Daily Last.fm snapshot per track.
-    Stores raw cumulative values. One row per (canco, data).
-    """
-
-    # R2: SET_NULL so historical signal survives artist / track deletions.
-    # A null canco row becomes an anonymous data point; it's raw Last.fm
-    # telemetry, there's no snapshot name to preserve here.
-    canco = models.ForeignKey(
-        Canco,
-        on_delete=models.SET_NULL,
-        null=True,
-        related_name="senyals",
-    )
-    data = models.DateField()
-
-    lastfm_playcount = models.BigIntegerField(null=True)
-    lastfm_listeners = models.IntegerField(null=True)
-
-    # R5: Last.fm with autocorrect=1 can silently return a different track —
-    # we ask for "Mira / Artist X", Last.fm answers with "Mira / Artist Y"
-    # data because it "thinks" we meant them. Store what the API actually
-    # returned so we can flag silent drift. `corregit` is set at ingest
-    # time when the returned names diverge significantly from what we
-    # asked for (see obtenir_senyal._detect_drift).
-    lastfm_returned_track = models.CharField(max_length=500, blank=True)
-    lastfm_returned_artista = models.CharField(max_length=255, blank=True)
-    corregit = models.BooleanField(default=False, db_index=True)
-
-    # 2026-04-23: the old percentile-normalised `score_entrada` field has
-    # been dropped. Algorithm v2.0 operates directly on `lastfm_playcount`
-    # deltas (plays this week vs. a week ago) so normalisation is unused.
-
-    error = models.BooleanField(default=False)
-    error_msg = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        unique_together = [("canco", "data")]
-        ordering = ["-data"]
-        indexes = [
-            models.Index(fields=["canco", "data"]),
-            models.Index(fields=["data", "error"]),
-            models.Index(fields=["data", "corregit"]),
-        ]
-
-    def __str__(self) -> str:
-        return f"{self.canco} — {self.data}"
-
-
 class SenyalYouTube(models.Model):
     """Daily YouTube snapshot per track — the second signal source.
 
-    Deliberately a separate table rather than columns on `SenyalDiari`:
+    Born as a table of its own next to the Last.fm one (dropped 2026-12):
     the two sources have different coverage, different failure modes and
     different semantics (a view is not a scrobble), so joining them at
     the storage layer would force a decision we want to keep editorial.

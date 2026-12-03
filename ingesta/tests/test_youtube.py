@@ -107,7 +107,7 @@ class TestQuota:
 class TestDescobrirYoutube:
     @pytest.fixture
     def artista(self):
-        a = Artista.objects.create(nom="Auxili", lastfm_nom="Auxili", aprovat=True)
+        a = Artista.objects.create(nom="Auxili", aprovat=True)
         alb = Album.objects.create(
             artista=a, nom="X", data_llancament=date.today() - timedelta(days=10)
         )
@@ -116,7 +116,6 @@ class TestDescobrirYoutube:
                 artista=a,
                 album=alb,
                 nom=nom,
-                lastfm_nom=nom,
                 data_llancament=date.today() - timedelta(days=10),
                 verificada=True,
                 activa=True,
@@ -193,7 +192,7 @@ class TestDescobrirYoutube:
 class TestObtenirSenyalYoutube:
     @pytest.fixture
     def canco(self):
-        a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+        a = Artista.objects.create(nom="A", aprovat=True)
         alb = Album.objects.create(
             artista=a, nom="X", data_llancament=date.today() - timedelta(days=5)
         )
@@ -281,7 +280,7 @@ class TestDataDePublicacio:
 
     @pytest.fixture
     def canco(self):
-        a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+        a = Artista.objects.create(nom="A", aprovat=True)
         alb = Album.objects.create(
             artista=a, nom="X", data_llancament=date.today() - timedelta(days=5)
         )
@@ -396,7 +395,7 @@ class TestDuesLlanes:
     def canco(self):
         from music.models import CancoYouTubeVideo
 
-        a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+        a = Artista.objects.create(nom="A", aprovat=True)
         alb = Album.objects.create(
             artista=a, nom="X", data_llancament=date.today() - timedelta(days=5)
         )
@@ -455,7 +454,6 @@ class TestSembrarCanals:
     def test_reads_the_channel_id_straight_off_a_musicbrainz_url(self):
         a = Artista.objects.create(
             nom="A",
-            lastfm_nom="A",
             aprovat=True,
             youtube_url="https://www.youtube.com/channel/UCego8MWd7DkJXnGl9WQAbTQ",
         )
@@ -470,7 +468,6 @@ class TestSembrarCanals:
         for i in range(3):
             Artista.objects.create(
                 nom=f"A{i}",
-                lastfm_nom=f"A{i}",
                 aprovat=True,
                 youtube_url=f"https://www.youtube.com/@handle{i}",
             )
@@ -484,7 +481,6 @@ class TestSembrarCanals:
         for i in range(4):
             Artista.objects.create(
                 nom=f"B{i}",
-                lastfm_nom=f"B{i}",
                 aprovat=True,
                 youtube_url=f"https://www.youtube.com/@h{i}",
             )
@@ -501,7 +497,7 @@ class TestSembrarCanals:
     def test_absence_of_a_link_never_marks_the_artist_reviewed(self):
         """ "Nobody looked yet" is not "looked, has none" — only a human
         writes the second."""
-        a = Artista.objects.create(nom="B", lastfm_nom="B", aprovat=True)
+        a = Artista.objects.create(nom="B", aprovat=True)
         call_command("sembrar_canals_youtube", stdout=StringIO())
         a.refresh_from_db()
         assert a.youtube_canal_revisat is False
@@ -580,7 +576,6 @@ class TestCarrilOficialDesacoblat:
 
         a = Artista.objects.create(
             nom="Bèrnia",
-            lastfm_nom="Bèrnia",
             aprovat=True,
             youtube_channel_id="UCtopic" + "x" * 15,  # Topic ja descobert
             youtube_checked_at=timezone.now(),
@@ -627,7 +622,6 @@ class TestCarrilOficialDesacoblat:
 
         a = Artista.objects.create(
             nom="A",
-            lastfm_nom="A",
             aprovat=True,
             youtube_channel_id="UCt" + "x" * 19,
             youtube_checked_at=timezone.now(),
@@ -671,7 +665,6 @@ class TestArtTrackPerCerca:
         a, _ = Artista.objects.get_or_create(
             nom="Marga Rotger",
             defaults={
-                "lastfm_nom": "Marga Rotger",
                 "aprovat": True,
                 "youtube_channel_id": "UCtopic" + "x" * 15,
                 "youtube_checked_at": timezone.now(),

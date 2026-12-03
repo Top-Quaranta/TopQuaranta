@@ -48,7 +48,7 @@ CRON_GROUPS: list[tuple[str, list[str]]] = [
     ("Enrichment Spotify", ["enriquir_spotify", "enriquir_spotify_rebuigs"]),
     (
         "Top i ranking",
-        ["calcular_top_provisional", "calcular_top", "arxivar_senyal_vell"],
+        ["calcular_top_provisional", "calcular_top"],
     ),
     (
         "Social i playlists",

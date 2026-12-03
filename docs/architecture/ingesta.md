@@ -86,7 +86,7 @@
 ### Pending-queue hygiene
 - **Nothing creates pendents from "similar artists" any more.** Last.fm
   was retired on 2026-12-03 (ADR-0018) and its commands and client are
-  gone; `ArtistaLastfmSimilar` / `nb_similars_lastfm` are frozen history.
+  gone; `ArtistaLastfmSimilar` / `nb_similars_lastfm` are frozen data.
   New pendents come from Deezer collaborators, user proposals and staff.
 - **`netejar_pendents_no_ppcc` only sweeps `nb_similars_lastfm = 0`, and
   never a pendent with any `StaffAuditLog` row** (`target_type` is the
@@ -228,9 +228,9 @@
   `test_portades.py::test_netejar_prunes_stale_keeps_public_and_ranked`.
 
 ## Traps
-- Every `SenyalDiari` row from 2026-05 to 2026-12-01 is ~2× the real
-  Last.fm count (the primary alias was summed onto itself). The table is
-  history; do not compare its numbers across that date.
+- The archived Last.fm readings (`/home/topquaranta/archive/senyaldiari-lastfm-2026.csv.gz`)
+  are ~2× the real count from 2026-05 to 2026-12-01 (the primary alias
+  was summed onto itself). Do not compare numbers across that date.
 - Deezer `/artist/{id}/albums` lists albums the artist merely *appears*
   on; without the alien guard a guest feature drags a whole foreign LP in.
 - A Deezer album delisting leaves `/track/{id}` returning stale 200 —

@@ -19,7 +19,6 @@ def _make_artista(
 ):
     a = Artista.objects.create(
         nom=nom,
-        lastfm_nom=nom,
         spotify_id=spotify_id,
         aprovat=aprovat,
     )
@@ -359,7 +358,6 @@ class TestIngestarMetadataDeezer:
         # Pre-existing collaborator we already track.
         existing = Artista.objects.create(
             nom="Existing Featuring",
-            lastfm_nom="Existing Featuring",
             aprovat=True,
         )
         ArtistaDeezer.objects.create(artista=existing, deezer_id=4242, principal=True)

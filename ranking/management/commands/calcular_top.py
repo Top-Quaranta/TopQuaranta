@@ -48,15 +48,12 @@ _CONFIG_SNAPSHOT_FIELDS = [
     "penalitzacio_artista_per_canco",
     "coeficient_penalitzacio_top",
     "min_cancons_ranking_propi",
-    "min_escoltes_top",
     "ppcc_penalitzacio_per_posicio",
     "soft_cap_actiu",
     "soft_cap_multiplicador",
     "soft_cap_floor_escoltes",
     "soft_cap_base_top_n",
-    # Les dues que decideixen en quines unitats està `weekly_plays`.
-    "youtube_dies_minims",
-    "youtube_pes_escolta",
+    # El terra, en visualitzacions.
     "min_senyal_combinat",
 ]
 

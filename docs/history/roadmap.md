@@ -27,8 +27,13 @@ YouTube (comprovat en producció: mateix top, puntuació idèntica, abans
 i després), fora les set ordres, el client, la pàgina `/staff/senyal`,
 la gestió d'àlies a staff i al portal d'artista, i les seccions de
 comparació amb Last.fm de l'informe diari. El mapa, l'ordenació per
-popularitat i la sonda social passen a visualitzacions de YouTube. Les
-taules i les dades es conserven.
+popularitat i la sonda social passen a visualitzacions de YouTube.
+
+I s'esborren les dades que ja no llegia ningú (#590, #591): la taula
+`SenyalDiari` (652.091 lectures, 165 MB), la d'àlies, `lastfm_nom`, les
+estadístiques d'oients i tres camps de configuració. Abans, tot arxivat
+al servidor: `/home/topquaranta/archive/senyaldiari-lastfm-2026.csv.gz`
+i `/home/topquaranta/backups/lastfm-retirat-20261203/`.
 
 També el 3-12: des del 5-11 no s'aparellava cap cançó nova amb el seu
 Art Track (YouTube va deixar de llistar els canals Topic; vegeu LESSONS).
@@ -37,14 +42,6 @@ cançons sense Art Track) es buida de la més nova a la més vella, unes
 60 per nit.
 
 **Pendent:**
-- Decidir què es fa amb les dades i camps congelats, cap dels quals es
-  llig ja per a calcular res: `SenyalDiari`, `ArtistaLastfmAlias` (i els
-  senyals de `music/signals.py` que el mantenen), `Artista.lastfm_nom`,
-  `lastfm_te_scrobbles`, `lastfm_auto_match_disabled`,
-  `lastfm_listeners`, `lastfm_playcount_total`, `Canco.lastfm_nom`,
-  `lastfm_confirmed`, i a `ConfiguracioGlobal` `min_escoltes_top`,
-  `youtube_pes_escolta`, `youtube_dies_minims`. Esborrar-los és una
-  migració destructiva.
 - Es continuen usant, congelats: `lastfm_bio_*`, `lastfm_tags` i
   `lastfm_image_*` (bio i imatge de reserva, gènere) i
   `ArtistaLastfmSimilar` / `nb_similars_lastfm` (ordre de la cua de

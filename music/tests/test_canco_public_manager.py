@@ -35,7 +35,7 @@ def _mk_canco(artista, *, verificada, activa, nom):
 @pytest.mark.django_db
 class TestCancoPublicManagerEquivalence:
     def _seed(self):
-        a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+        a = Artista.objects.create(nom="A", aprovat=True)
         # One row of every verificada/activa combination so the pin
         # exercises both flags independently, not just the happy path.
         public = _mk_canco(a, verificada=True, activa=True, nom="public")

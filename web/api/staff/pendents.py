@@ -173,9 +173,6 @@ def _artista_card(a, homset=None) -> dict:
         # (artistes list, pendents, edit page) so staff can spot
         # high-affinity discoveries without an extra fetch.
         "nb_similars_lastfm": a.nb_similars_lastfm or 0,
-        "lastfm_last_sync": (
-            a.lastfm_last_sync.isoformat() if a.lastfm_last_sync else None
-        ),
     }
 
 

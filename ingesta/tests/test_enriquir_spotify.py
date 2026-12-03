@@ -5,7 +5,7 @@ fire. Covers:
   * happy path -> status=found with the full SpotifyMetadata populated.
   * search no match -> status=not_found, no track/artist call made.
   * --limit respected.
-  * Compound ordering: public by latest SenyalDiari playcount desc,
+  * Compound ordering: public by latest SenyalYouTube views desc,
     pending by ml_confianca desc (verified by which Cançons get
     processed first when limit is below total).
   * RateLimitedError mid-run aborts cleanly, work-done-so-far is
@@ -29,7 +29,7 @@ from django.core.management import call_command
 from ingesta.clients.spotify import RateLimitedError
 from ingesta.clients.spotify_metadata_cooldown import SHARED_PATH as COOLDOWN_FILE
 from music.models import Album, Artista, Canco, SpotifyMetadata, SpotifyPlaylist
-from ranking.models import SenyalDiari, TopProvisional
+from ranking.models import SenyalYouTube, TopProvisional
 
 
 @pytest.fixture(autouse=True)
@@ -105,7 +105,7 @@ def _track_payload(
 @pytest.mark.django_db
 def test_happy_path_enriches_canco(auth_present, client_mock):
     """search -> uri; get_track -> payload; SpotifyMetadata filled."""
-    a = Artista.objects.create(nom="EXEMPLE A", lastfm_nom="EXEMPLE A")
+    a = Artista.objects.create(nom="EXEMPLE A")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al")
     c = _make_canco(a, al, 1, ml=0.9)
 
@@ -141,7 +141,7 @@ def test_happy_path_enriches_canco(auth_present, client_mock):
 @pytest.mark.django_db
 def test_search_no_match_sets_not_found(auth_present, client_mock):
     """search returns None -> status=not_found; get_track NOT called."""
-    a = Artista.objects.create(nom="EXEMPLE A2", lastfm_nom="EXEMPLE A2")
+    a = Artista.objects.create(nom="EXEMPLE A2")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al2")
     c = _make_canco(a, al, 2, ml=0.5)
 
@@ -164,7 +164,7 @@ def test_collaboration_principal_artist_is_artists0(auth_present, client_mock):
     AND the hydrated profile name are the first artist's, and the ids
     list holds every credited artist. How many get_artist calls it took
     is not pinned."""
-    a = Artista.objects.create(nom="EXEMPLE A3", lastfm_nom="EXEMPLE A3")
+    a = Artista.objects.create(nom="EXEMPLE A3")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al3")
     _make_canco(a, al, 3, ml=0.8)
 
@@ -191,7 +191,7 @@ def test_collaboration_principal_artist_is_artists0(auth_present, client_mock):
 @pytest.mark.django_db
 def test_limit_respected(auth_present, client_mock):
     """`--limit 3` processes exactly 3 cançons even if 5 are eligible."""
-    a = Artista.objects.create(nom="EXEMPLE A4", lastfm_nom="EXEMPLE A4")
+    a = Artista.objects.create(nom="EXEMPLE A4")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al4")
     for i in range(5):
         _make_canco(a, al, 100 + i, ml=0.5 + i * 0.05)
@@ -214,7 +214,7 @@ def test_limit_respected(auth_present, client_mock):
 @pytest.mark.django_db
 def test_pending_ordering_by_ml_confianca_desc(auth_present, client_mock):
     """When source is the pending pool, highest ml_confianca first."""
-    a = Artista.objects.create(nom="EXEMPLE A5", lastfm_nom="EXEMPLE A5")
+    a = Artista.objects.create(nom="EXEMPLE A5")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al5")
     low = _make_canco(a, al, 200, ml=0.1)
     high = _make_canco(a, al, 201, ml=0.95)
@@ -236,16 +236,16 @@ def test_pending_ordering_by_ml_confianca_desc(auth_present, client_mock):
 @pytest.mark.django_db
 def test_verified_backlog_tier_ordered_by_playcount(auth_present, client_mock):
     """Within the verified backlog (tier 5, none charting/pending),
-    ordered by latest SenyalDiari.lastfm_playcount desc."""
-    a = Artista.objects.create(nom="EXEMPLE A6", lastfm_nom="EXEMPLE A6")
+    ordered by latest SenyalYouTube.views desc."""
+    a = Artista.objects.create(nom="EXEMPLE A6")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al6")
 
     pub_low = _make_canco(a, al, 300, verificada=True)
     pub_high = _make_canco(a, al, 301, verificada=True)
 
     today = date.today()
-    SenyalDiari.objects.create(canco=pub_low, data=today, lastfm_playcount=50)
-    SenyalDiari.objects.create(canco=pub_high, data=today, lastfm_playcount=900)
+    SenyalYouTube.objects.create(canco=pub_low, data=today, views=50)
+    SenyalYouTube.objects.create(canco=pub_high, data=today, views=900)
 
     client_mock.search_isrc.return_value = None
 
@@ -264,7 +264,7 @@ def test_rate_limit_writes_cooldown_and_exits_cleanly(
     """RateLimitedError mid-run -> cooldown file written, exit 0 (no
     CommandError), but the cançons processed before the error are
     persisted (per-Canço transaction)."""
-    a = Artista.objects.create(nom="EXEMPLE A7", lastfm_nom="EXEMPLE A7")
+    a = Artista.objects.create(nom="EXEMPLE A7")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al7")
     c1 = _make_canco(a, al, 400, ml=0.9)
     c2 = _make_canco(a, al, 401, ml=0.8)
@@ -309,7 +309,7 @@ def test_rate_limit_cooldown_clamped_to_max(auth_present, client_mock, tmp_path)
 
     from ingesta.management.commands.enriquir_spotify import MAX_COOLDOWN_S
 
-    a = Artista.objects.create(nom="EXEMPLE A_clamp", lastfm_nom="EXEMPLE A_clamp")
+    a = Artista.objects.create(nom="EXEMPLE A_clamp")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al_clamp")
     _make_canco(a, al, 9000, ml=0.9)
 
@@ -355,7 +355,7 @@ def test_rate_limit_cooldown_clamped_to_max(auth_present, client_mock, tmp_path)
 def test_target_playlists_filter(auth_present, client_mock):
     """--target-playlists restricts the source pool to Cançons in any
     active SpotifyPlaylist's window."""
-    a = Artista.objects.create(nom="EXEMPLE A8", lastfm_nom="EXEMPLE A8")
+    a = Artista.objects.create(nom="EXEMPLE A8")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al8")
     in_playlist = _make_canco(a, al, 500, ml=0.9)
     out_of_playlist = _make_canco(a, al, 501, ml=0.99)  # even higher ml
@@ -392,7 +392,7 @@ def test_target_playlists_filter(auth_present, client_mock):
 @pytest.mark.django_db
 def test_dispersion_recomputed_for_affected_artists(auth_present, client_mock):
     """After enrichment, the affected artistes have dispersion set."""
-    a = Artista.objects.create(nom="EXEMPLE A9", lastfm_nom="EXEMPLE A9")
+    a = Artista.objects.create(nom="EXEMPLE A9")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al9")
     _make_canco(a, al, 600, ml=0.9)
     _make_canco(a, al, 601, ml=0.8)
@@ -442,7 +442,7 @@ def _select(limit, *, frac=0.5):
 def test_pending_floor_reserves_slot_despite_verified_backlog():
     """(a) Even with > limit verified not_attempted ahead, the pending
     floor guarantees pending cançons a share of the run."""
-    a = Artista.objects.create(nom="EXEMPLE FloorA", lastfm_nom="EXEMPLE FloorA")
+    a = Artista.objects.create(nom="EXEMPLE FloorA")
     al = Album.objects.create(artista=a, nom="EXEMPLE FloorAl")
     for i in range(10):  # 10 verified not_attempted ahead of the queue
         _make_canco(a, al, 500 + i, verificada=True)
@@ -460,7 +460,7 @@ def test_canco_without_spotifymetadata_row_is_enriched(auth_present, client_mock
     """(b) A Canço with an isrc but NO SpotifyMetadata row is visible to
     the LEFT-JOIN candidate query and gets enriched (row created lazily
     by `_enrich_one`)."""
-    a = Artista.objects.create(nom="EXEMPLE NoRow", lastfm_nom="EXEMPLE NoRow")
+    a = Artista.objects.create(nom="EXEMPLE NoRow")
     al = Album.objects.create(artista=a, nom="EXEMPLE NoRowAl")
     bare = Canco.objects.create(
         artista=a,
@@ -491,7 +491,7 @@ def test_canco_with_empty_isrc_is_not_a_candidate():
     must not slip in (it would waste a slot / fail the /search). `isrc`
     is NOT NULL at the model level, so "" is the only empty case; the
     `isrc__isnull=False` clause is kept defensively."""
-    a = Artista.objects.create(nom="EXEMPLE EmptyIsrc", lastfm_nom="EXEMPLE EmptyIsrc")
+    a = Artista.objects.create(nom="EXEMPLE EmptyIsrc")
     al = Album.objects.create(artista=a, nom="EXEMPLE EmptyIsrcAl")
     empty_isrc = Canco.objects.create(
         artista=a, album=al, nom="EXEMPLE-emptyisrc", isrc="", verificada=False
@@ -504,7 +504,7 @@ def test_all_slots_filled_across_tiers():
     """Every `limit` slot is used across the tiers — no wasted API call.
     Pending (tiers 3/4) is processed before the verified backlog (tier 5),
     so with enough pending available the slots go to pending first."""
-    a = Artista.objects.create(nom="EXEMPLE Spill", lastfm_nom="EXEMPLE Spill")
+    a = Artista.objects.create(nom="EXEMPLE Spill")
     al = Album.objects.create(artista=a, nom="EXEMPLE SpillAl")
     for i in range(5):  # 5 pending available (tier 3)
         _make_canco(a, al, 800 + i, verificada=False, ml=0.5 + i * 0.05)
@@ -522,15 +522,15 @@ def test_priority_tier_top_before_rest(auth_present, client_mock):
     non-charting 'rest' song, regardless of other signals."""
     from ranking.models import TopSetmanal
 
-    a = Artista.objects.create(nom="EXEMPLE Tier", lastfm_nom="EXEMPLE Tier")
+    a = Artista.objects.create(nom="EXEMPLE Tier")
     al = Album.objects.create(artista=a, nom="EXEMPLE TierAl")
     charting = _make_canco(a, al, 900, verificada=True)
     rest = _make_canco(a, al, 901, verificada=True)
     # `rest` has the higher playcount, so only the tiering puts `charting`
     # first.
     today = date.today()
-    SenyalDiari.objects.create(canco=rest, data=today, lastfm_playcount=9999)
-    SenyalDiari.objects.create(canco=charting, data=today, lastfm_playcount=1)
+    SenyalYouTube.objects.create(canco=rest, data=today, views=9999)
+    SenyalYouTube.objects.create(canco=charting, data=today, views=1)
     TopSetmanal.objects.create(
         canco=charting,
         territori="PPCC",
@@ -555,7 +555,7 @@ def test_priority_tier_top_before_rest(auth_present, client_mock):
 
 
 def _make_pending_dated(idx, d):
-    a = Artista.objects.create(nom=f"EXEMPLE Cad{idx}", lastfm_nom=f"EXEMPLE Cad{idx}")
+    a = Artista.objects.create(nom=f"EXEMPLE Cad{idx}")
     al = Album.objects.create(artista=a, nom=f"EXEMPLE CadAl{idx}")
     c = _make_canco(a, al, idx, verificada=False, ml=0.9)
     c.data_llancament = d

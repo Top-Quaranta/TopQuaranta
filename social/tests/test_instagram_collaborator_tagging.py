@@ -35,17 +35,14 @@ def trio(db):
     with handle, one without)."""
     p = Artista.objects.create(
         nom="EXEMPLE Principal",
-        lastfm_nom="EXEMPLE Principal",
         instagram_url="https://instagram.com/exemple_principal",
     )
     c1 = Artista.objects.create(
         nom="EXEMPLE Collab1",
-        lastfm_nom="EXEMPLE Collab1",
         instagram_url="https://instagram.com/exemple_collab1",
     )
     c2 = Artista.objects.create(
         nom="EXEMPLE Collab2",
-        lastfm_nom="EXEMPLE Collab2",
         # No instagram_url -> excluded from the tag list.
     )
     return p, c1, c2
@@ -88,12 +85,10 @@ def test_instagram_urls_for_canco_dedupes():
     not generate a duplicate tag."""
     p = Artista.objects.create(
         nom="EXEMPLE P",
-        lastfm_nom="EXEMPLE P",
         instagram_url="https://instagram.com/duplicate",
     )
     dup_collab = Artista.objects.create(
         nom="EXEMPLE Dup",
-        lastfm_nom="EXEMPLE Dup",
         instagram_url="https://instagram.com/duplicate",
     )
     al = Album.objects.create(artista=p, nom="EXEMPLE Al")

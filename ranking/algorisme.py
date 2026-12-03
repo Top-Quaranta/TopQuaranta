@@ -1,7 +1,7 @@
 """Ranking algorithm v2.0 (2026-04-23).
 
 A Python-first pipeline over the weekly signal. Until 2026-12 the signal
-was Last.fm's cumulative playcount (`SenyalDiari`); Last.fm closed its
+was Last.fm's cumulative playcount; Last.fm closed its
 API and was retired (ADR-0018), so the signal is now YouTube alone.
 For each eligible track we compute:
 

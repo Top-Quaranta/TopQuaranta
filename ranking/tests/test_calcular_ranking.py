@@ -24,7 +24,7 @@ class TestCalcularRankingCommand:
         cat, _ = Territori.objects.get_or_create(
             codi="CAT", defaults={"nom": "Catalunya"}
         )
-        artista = Artista.objects.create(nom="Feliu", lastfm_nom="Feliu", aprovat=True)
+        artista = Artista.objects.create(nom="Feliu", aprovat=True)
         artista.territoris.add(cat)
         # Relative to today: a hardcoded date silently ages out of the
         # 365-day window and takes the whole file down with it.

@@ -19,46 +19,37 @@ def territoris():
 @pytest.mark.django_db
 class TestArtista:
     def test_get_territoris_multiple(self, territoris):
-        a = Artista.objects.create(nom="Marala", lastfm_nom="Marala")
+        a = Artista.objects.create(nom="Marala")
         a.territoris.set([territoris["CAT"], territoris["VAL"], territoris["BAL"]])
         assert set(a.get_territoris()) == {"CAT", "VAL", "BAL"}
 
     def test_get_territoris_single(self, territoris):
-        a = Artista.objects.create(nom="Zoo", lastfm_nom="Zoo")
+        a = Artista.objects.create(nom="Zoo")
         a.territoris.set([territoris["VAL"]])
         assert a.get_territoris() == ["VAL"]
 
     def test_get_territoris_empty(self):
-        a = Artista.objects.create(nom="Nou", lastfm_nom="Nou")
+        a = Artista.objects.create(nom="Nou")
         assert a.get_territoris() == []
 
 
 @pytest.mark.django_db
 class TestCanco:
-    def _make_canco(self, territoris_fixture, lastfm_nom="", col_territoris=None):
-        artista = Artista.objects.create(nom="Zoo", lastfm_nom="Zoo")
+    def _make_canco(self, territoris_fixture, col_territoris=None):
+        artista = Artista.objects.create(nom="Zoo")
         artista.territoris.set([territoris_fixture["VAL"]])
         album = Album.objects.create(nom="Raval", artista=artista)
         canco = Canco.objects.create(
             nom="Estimar-te com la Terra",
-            lastfm_nom=lastfm_nom,
             album=album,
             artista=artista,
         )
         if col_territoris:
             for nom_col, codis in col_territoris:
-                col = Artista.objects.create(nom=nom_col, lastfm_nom=nom_col)
+                col = Artista.objects.create(nom=nom_col)
                 col.territoris.set([territoris_fixture[c] for c in codis])
                 canco.artistes_col.add(col)
         return canco
-
-    def test_lastfm_lookup_nom_uses_lastfm_nom(self, territoris):
-        c = self._make_canco(territoris, lastfm_nom="Estimar-te Com La Terra")
-        assert c.lastfm_lookup_nom == "Estimar-te Com La Terra"
-
-    def test_lastfm_lookup_nom_falls_back_to_nom(self, territoris):
-        c = self._make_canco(territoris, lastfm_nom="")
-        assert c.lastfm_lookup_nom == "Estimar-te com la Terra"
 
     def test_get_territoris_main_artist_only(self, territoris):
         """Track with single artist → only that artist's territories."""

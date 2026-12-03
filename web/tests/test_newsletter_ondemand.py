@@ -34,7 +34,7 @@ def _monday():
 
 def _seed_top(setmana=None):
     setmana = setmana or _monday()
-    a = Artista.objects.create(nom="Art X", lastfm_nom="Art X", aprovat=True)
+    a = Artista.objects.create(nom="Art X", aprovat=True)
     al = Album.objects.create(
         artista=a, nom="Al X", data_llancament=datetime.date(2026, 1, 1)
     )

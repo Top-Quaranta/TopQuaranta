@@ -130,13 +130,6 @@ class Artista(models.Model):
     # R10: `deezer_id` legacy direct field removed 2026-04-16. Use the
     # ArtistaDeezer M2M exclusively (via `deezer_id_principal` property or
     # `deezer_ids` related manager).
-    lastfm_nom = models.CharField(
-        max_length=255,
-        help_text="Exact name for Last.fm API calls (case-sensitive).",
-    )
-    # D2: lastfm_mbid dropped 2026-04-17 — was populated historically from
-    # Last.fm but never consumed by any code path. Regenerate via a
-    # Last.fm artist.getInfo call if ever needed.
     nom = models.CharField(max_length=255)
     # Homonym key: `normalitza_nom_homonim(nom)` (lowercase, no diacritics, no
     # punctuation/spaces). Maintained in `save()` + backfilled by migration.
@@ -187,18 +180,6 @@ class Artista(models.Model):
     deezer_nb_album = models.IntegerField(null=True, blank=True)
     deezer_nom = models.CharField(max_length=255, blank=True)
     deezer_nom_similitud = models.FloatField(null=True, blank=True)
-
-    # Last.fm indexing status. Set True the first time obtenir_senyal
-    # observes a non-zero playcount on ANY of the artist's tracks. Used
-    # by the staff panel to distinguish real Last.fm errors (artist is
-    # indexed but a specific track isn't) from silent tracks (artist
-    # is unknown to Last.fm; errors are expected, not actionable).
-    lastfm_te_scrobbles = models.BooleanField(
-        default=False,
-        db_index=True,
-        help_text="True iff Last.fm returned playcount>0 for at least one "
-        "track by this artist. Maintained by obtenir_senyal.",
-    )
 
     # R11: legacy location fields (localitat, comarca, provincia) dropped
     # 2026-04-16. ArtistaLocalitat is the sole source of truth. Read via
@@ -415,30 +396,21 @@ class Artista(models.Model):
     # on common names.
     mb_auto_match_disabled = models.BooleanField(default=False)
 
-    # ── Last.fm artist metadata ─────────────────────────────────────────
-    # Populated by `obtenir_metadata_lastfm` (daily 05:00 UTC) via
-    # `artist.getInfo` + `artist.getSimilar`. Bio fields keep raw HTML
-    # (Last.fm returns it that way; render with safe-strip downstream).
-    # `lastfm_playcount_total` is the cumulative playcount on Last.fm
-    # for this artist — distinct from the per-track per-day samples in
-    # `SenyalDiari.lastfm_playcount`.
-    lastfm_url = models.URLField(blank=True)
+    # ── Last.fm artist metadata (frozen) ─────────────────────────────────
+    # Last.fm was retired on 2026-12-03 (ADR-0018) and nothing syncs
+    # these any more. What is kept is what something still reads: the bio
+    # (SEO and home fallback), the tags (genre inference, newsletter
+    # brief) and the images. Bio fields keep raw HTML.
     lastfm_bio_summary = models.TextField(blank=True)
     lastfm_bio_content = models.TextField(blank=True)
-    lastfm_bio_published = models.DateTimeField(null=True, blank=True)
-    lastfm_listeners = models.BigIntegerField(null=True, blank=True)
-    lastfm_playcount_total = models.BigIntegerField(null=True, blank=True)
-    lastfm_ontour = models.BooleanField(null=True, blank=True)
     lastfm_tags = models.JSONField(default=list, blank=True)
     lastfm_image_small = models.URLField(blank=True)
     lastfm_image_medium = models.URLField(blank=True)
     lastfm_image_large = models.URLField(blank=True)
     lastfm_image_extralarge = models.URLField(blank=True)
-    lastfm_last_sync = models.DateTimeField(null=True, blank=True, db_index=True)
-    # Symmetric to `mb_auto_match_disabled`: stops the daily Last.fm
-    # sync from touching this artist. Use when the Last.fm name slot
-    # is shared with a homonym (Crim-style collision) so the listeners
-    # / playcount / bio / similars would be a polluted aggregate.
+    # Set when staff cleared this artist's Last.fm data because the name
+    # slot was shared with a homonym (Crim-style collision): genre
+    # inference must not trust whatever tags are left.
     lastfm_auto_match_disabled = models.BooleanField(default=False)
     # Number of times this artist has been surfaced as a similar by
     # `artist.getSimilar` of another aprovat artist. Higher = more
@@ -678,135 +650,6 @@ class ArtistaDeezer(models.Model):
         return f"{self.artista.nom} → {self.deezer_id}"
 
 
-class ArtistaLastfmAlias(models.Model):
-    """Additional Last.fm name(s) for an artist whose scrobbles are
-    fragmented across multiple Last.fm pages (typographic apostrophe
-    vs ASCII, missing diacritics, casing — typical for PPCC artists).
-
-    The signal collector (`obtenir_senyal`) sums playcounts/listeners
-    across the canonical `Artista.lastfm_nom` AND every confirmed
-    alias. A track that scrobbled as 'Boira' (1 681 plays) and
-    'Böira' (21 487 plays) becomes a single 23 168-play signal in
-    our DB.
-
-    Lifecycle:
-      * `detectar_lastfm_aliases` populates rows with confirmat=False
-        for every candidate found via top-tracks overlap (≥50% top-5
-        match). The detector NEVER auto-confirms — homonyms can leak
-        through if their top tracks happen to coincide.
-      * Staff confirms (or rejects) each candidate at
-        /staff/artistes/<pk>. Confirmation flips `confirmat=True`
-        and the alias starts contributing to the signal sum from
-        the next `obtenir_senyal` run.
-      * Rejected aliases stay in the table with `confirmat=False`
-        + `rebutjat=True`, so re-running the detector doesn't
-        re-propose the same homonym.
-
-    Caught 2026-05-01 from the Delên case + audit; see
-    `scripts/lastfm_alias_audit.py` and roadmap entry for context.
-    """
-
-    artista = models.ForeignKey(
-        Artista,
-        on_delete=models.CASCADE,
-        related_name="lastfm_aliases",
-    )
-    nom = models.CharField(
-        max_length=255,
-        help_text=(
-            "Variant Last.fm name (e.g. 'Böira' alongside 'Boira'). "
-            "Stored case-sensitive — Last.fm's URL is case-insensitive "
-            "but the API requires the exact spelling for `autocorrect=0` "
-            "queries."
-        ),
-    )
-    descobert_at = models.DateTimeField(auto_now_add=True)
-    confirmat = models.BooleanField(
-        default=False,
-        help_text="Staff has confirmed this alias is the same artist.",
-    )
-    confirmat_at = models.DateTimeField(null=True, blank=True)
-    confirmat_per = models.ForeignKey(
-        "comptes.Usuari",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="+",
-    )
-    rebutjat = models.BooleanField(
-        default=False,
-        help_text=(
-            "Staff has explicitly rejected this candidate as a homonym. "
-            "Kept in DB so re-running the detector doesn't re-propose it."
-        ),
-    )
-    # Detection-time evidence — useful for staff to evaluate the
-    # candidate without leaving the page.
-    playcount_canonical = models.IntegerField(
-        null=True,
-        blank=True,
-        help_text="Last.fm playcount of the canonical page at detection time.",
-    )
-    playcount_variant = models.IntegerField(
-        null=True,
-        blank=True,
-        help_text="Last.fm playcount of this variant at detection time.",
-    )
-    top_tracks_overlap = models.FloatField(
-        null=True,
-        blank=True,
-        help_text=(
-            "Share of top-5 tracks that match between the two pages "
-            "(0..1). Higher is more confident; the detector requires "
-            "≥0.5."
-        ),
-    )
-
-    # Sprint Portal Artista (2026-05-19): the artist's `lastfm_nom`
-    # used to be the single source of truth for the canonical
-    # Last.fm name. The new convention: one of the artist's aliases
-    # is marked `prioritari=True` and that row drives the canonical
-    # name (mirrored to `Artista.lastfm_nom` via a post_save signal
-    # on this model). Other confirmed aliases continue to contribute
-    # to signal aggregation in `obtenir_senyal`.
-    prioritari = models.BooleanField(
-        default=False,
-        db_index=True,
-        help_text=(
-            "Un sol prioritari per artista. Determina quin nom és "
-            "el principal als CRUD i el mirror a Artista.lastfm_nom."
-        ),
-    )
-
-    class Meta:
-        verbose_name = "Artista Last.fm alias"
-        verbose_name_plural = "Artista Last.fm aliases"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["artista", "nom"],
-                name="uniq_artista_lastfm_alias_nom",
-            ),
-            # At most one prioritari row per artista. Conditional
-            # constraint so rows with prioritari=False can coexist
-            # freely. PostgreSQL supports partial UNIQUE indexes;
-            # Django translates the `condition` into the right CREATE
-            # UNIQUE INDEX ... WHERE prioritari SQL.
-            models.UniqueConstraint(
-                fields=["artista"],
-                condition=models.Q(prioritari=True),
-                name="uniq_artista_lastfm_prioritari",
-            ),
-        ]
-
-    def __str__(self) -> str:
-        state = (
-            "confirmat"
-            if self.confirmat
-            else "rebutjat" if self.rebutjat else "pendent"
-        )
-        return f"{self.artista.nom} ↔ {self.nom} [{state}]"
-
-
 class ArtistaLastfmSimilar(models.Model):
     """One row per (source_artist → target_artist) recommendation
     seen at Last.fm's `artist.getSimilar`.
@@ -830,7 +673,7 @@ class ArtistaLastfmSimilar(models.Model):
          re-pull, so the count stays honest.
 
     Caught 2026-05-01 in the same investigation as
-    `ArtistaLastfmAlias` (Boira/Böira → 14× signal loss for the
+    the old alias table (Boira/Böira → 14× signal loss for the
     canonical, similar inflation on the targets it recommends).
 
     The integer `Artista.nb_similars_lastfm` is kept as a denorm
@@ -1109,20 +952,6 @@ class Canco(models.Model):
     # Prefixed by artist slug gives the SPA `/artista/<a>/<album>/<canco>`
     # style nesting, but the authoritative lookup is this slug alone.
     slug = models.SlugField(max_length=560, unique=True, blank=True)
-    lastfm_nom = models.CharField(
-        max_length=500,
-        blank=True,
-        help_text="Track name as returned by Last.fm (may differ from Spotify).",
-    )
-    # D2: lastfm_mbid + lastfm_verificat dropped 2026-04-17 — both had
-    # zero populated rows and zero consumers. See Canco model above /
-    # docs/history/roadmap.md (sprint A) for context.
-    # R5: "Last.fm's autocorrect of our query IS the correct track".
-    # When True, obtenir_senyal stops flagging SenyalDiari rows for this
-    # track as corrected even when the returned names differ from what
-    # we sent. Flipped by staff from /staff/senyal/ after reviewing a
-    # drift flag and deciding Last.fm was right.
-    lastfm_confirmed = models.BooleanField(default=False)
     durada_ms = models.IntegerField(null=True, blank=True)
     preview_url = models.URLField(max_length=500, blank=True)
     data_llancament = models.DateField(
@@ -1288,11 +1117,6 @@ class Canco(models.Model):
         if self.spotify_id == "":
             self.spotify_id = None
         super().save(*args, **kwargs)
-
-    @property
-    def lastfm_lookup_nom(self) -> str:
-        """Return the best name for Last.fm API calls."""
-        return self.lastfm_nom if self.lastfm_nom else self.nom
 
     def artistes_col_ordered(self):
         """Collaborators ordered by their insertion order in the M2M

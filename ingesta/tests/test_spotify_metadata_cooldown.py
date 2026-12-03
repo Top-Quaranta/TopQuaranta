@@ -174,7 +174,7 @@ def test_playlist_sync_does_not_reference_metadata_cooldown(tmp_path):
     for path in legacy:
         _write(path, far)
 
-    artista = Artista.objects.create(nom="EXEMPLE cd", lastfm_nom="EXEMPLE cd")
+    artista = Artista.objects.create(nom="EXEMPLE cd")
     album = Album.objects.create(artista=artista, nom="EXEMPLE cd Al")
     c = Canco.objects.create(
         artista=artista,

@@ -43,9 +43,19 @@
   kept only so old `config_snapshot`s stay legible. Guarded by:
   `ranking/tests/test_youtube_al_top.py::test_last_fm_readings_put_nothing_on_the_chart`,
   `::test_a_week_of_views_charts_and_more_views_rank_higher`.
-- **A release needs a snapshot 4–10 days old to chart** (`MARGE_DIES`):
-  there is no "fresh release" shortcut any more, so a song first
-  photographed on Wednesday or later misses that Saturday's top.
+- **An Art Track published less than 7 days ago counts its whole
+  counter from the first reading, never rescaled; every other video
+  needs a base snapshot 4–10 days old** (`MARGE_DIES`). Why: all a
+  three-day-old video has, it earned this week — a fact, where the old
+  Last.fm "fresh release" branch was a guess that kept banking
+  re-issues' lifetime counts. The evidence is the video's own
+  publication date (`Canco.youtube_publicat_at`); only the Art Track
+  lane carries one, so an own-channel clip attached this week still
+  brings nothing. Guarded by:
+  `test_youtube_al_top.py::test_an_art_track_born_this_week_counts_from_its_first_reading`,
+  `::test_an_old_video_with_a_single_reading_still_waits`,
+  `::test_a_fresh_art_track_is_counted_once_and_never_rescaled`,
+  `::test_only_the_art_track_is_trusted_to_be_new`.
 - **Weekly views = Σ per-video deltas over videos present in both
   snapshots.** A lane contributes from the day after it appears; a lane
   that vanishes subtracts nothing; a song without a comparable pair is

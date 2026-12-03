@@ -52,10 +52,10 @@ cançons sense Art Track) es buida de la més nova a la més vella, unes
   `ArtistaLastfmSimilar` / `nb_similars_lastfm` (ordre de la cua de
   pendents). El panell de Last.fm de la fitxa d'artista es queda en
   lectura per a poder esborrar les dades d'un homònim.
-- Una estrena necessita una lectura de YouTube de fa 4–10 dies per a
-  entrar al top: la que es fotografia per primera vegada de dimecres en
-  avant es perd el top d'eixe dissabte. Amb Last.fm entrava el primer
-  dia.
+- Les estrenes entren al top la primera setmana si el seu Art Track
+  s'ha publicat fa menys de 7 dies (compta el comptador sencer). Un
+  videoclip del canal propi no té data de publicació guardada i
+  continua esperant els 4 dies de línia base.
 - `netejar_pendents_no_ppcc` descarta els pendents sense cançons,
   municipi ni similars; sense Last.fm cap pendent nou tindrà similars,
   així que tots els que ningú tria en una setmana desapareixen.

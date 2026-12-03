@@ -160,3 +160,88 @@ def test_swapping_a_video_does_not_count_either(cfg):
     )
 
     assert canco.pk not in _ids()
+
+
+# ── A premiere does not wait for a baseline ────────────────────────
+
+
+def _art_track(canco, *, publicat_fa, video="art"):
+    Canco.objects.filter(pk=canco.pk).update(
+        youtube_video_id=video,
+        youtube_publicat_at=AVUI - datetime.timedelta(days=publicat_fa),
+    )
+
+
+def _foto(canco, dies_enrere, detall):
+    SenyalYouTube.objects.create(
+        canco=canco,
+        data=AVUI - datetime.timedelta(days=dies_enrere),
+        views=sum(detall.values()),
+        n_videos=len(detall),
+        views_per_video=detall,
+        error=False,
+    )
+
+
+def _senyal(canco):
+    return {r["canco_id"]: r["weekly_plays"] for r in calcular_top_territori("VAL")}[
+        canco.pk
+    ]
+
+
+@pytest.mark.django_db
+def test_an_art_track_born_this_week_counts_from_its_first_reading(cfg):
+    """Everything a three-day-old video has, it earned this week. Waiting
+    four days for a baseline made every premiere miss its first Saturday."""
+    estrena = _canco("Estrena")
+    _art_track(estrena, publicat_fa=3)
+    _foto(estrena, 0, {"art": 900})
+
+    assert _senyal(estrena) == 900
+
+
+@pytest.mark.django_db
+def test_an_old_video_with_a_single_reading_still_waits(cfg):
+    """The exception is the publication date, not the missing baseline:
+    a first reading of an old video is its lifetime, not its week. This
+    is the re-issue that Last.fm kept letting through."""
+    reedicio = _canco("Reedició")
+    _art_track(reedicio, publicat_fa=400)
+    _foto(reedicio, 0, {"art": 50_000})
+    _youtube(_canco("Mirada"), 500)
+
+    assert reedicio.pk not in _ids()
+
+
+@pytest.mark.django_db
+def test_a_fresh_art_track_is_counted_once_and_never_rescaled(cfg):
+    """With a baseline in hand the delta would rescale five days to
+    seven. The whole counter is the fact; it must not be inflated nor
+    added on top of its own delta."""
+    estrena = _canco("Estrena")
+    _art_track(estrena, publicat_fa=6)
+    _foto(estrena, 5, {"art": 100})
+    _foto(estrena, 0, {"art": 700})
+
+    assert _senyal(estrena) == 700
+
+
+@pytest.mark.django_db
+def test_only_the_art_track_is_trusted_to_be_new(cfg):
+    """We hold no publication date for the artist's own videos, so a clip
+    attached this week brings nothing — it may be years old."""
+    estrena = _canco("Estrena")
+    _art_track(estrena, publicat_fa=2)
+    _foto(estrena, 0, {"art": 300, "clip": 80_000})
+
+    assert _senyal(estrena) == 300
+
+
+@pytest.mark.django_db
+def test_the_other_lanes_of_a_premiere_keep_their_weekly_delta(cfg):
+    estrena = _canco("Estrena")
+    _art_track(estrena, publicat_fa=2)
+    _foto(estrena, 7, {"clip": 1_000})
+    _foto(estrena, 0, {"art": 300, "clip": 1_400})
+
+    assert _senyal(estrena) == 700

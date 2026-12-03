@@ -11,9 +11,11 @@
 
 L'1-12 Last.fm va limitar tota l'API de lectura a claus amb Pro (error
 33). Dos dies de 403 amb l'estat en verd; l'avís va arribar per
-`tq-health` (27.034 errors). Decisió: no pagar. Els tres crons de
-Last.fm queden fora del cron i l'algorisme ignora una font que fa més de
-3 dies que no diu res (ADR-0018, LESSONS).
+`tq-health` (27.034 errors). **Decisió definitiva: Last.fm s'ha acabat.**
+No es paga el Pro, no es demana exempció, no se'ls escriu. Els tres
+crons queden fora i l'algorisme ignora una font que fa més de 3 dies que
+no diu res (ADR-0018, LESSONS, #581). Docs, instruccions i textos
+públics passats a YouTube el mateix dia.
 
 Mesurat amb dades de l'1-12: sense Last.fm, CAT i VAL conserven 35 de 40
 cançons i el número 1; BAL en canvia 12, però el seu pes de Last.fm era
@@ -21,16 +23,19 @@ cançons i el número 1; BAL en canvia 12, però el seu pes de Last.fm era
 compte de l'àlies principal que venia del maig.
 
 **Pendent:**
-- Escriure a partners@last.fm: el Pro «cobreix l'ús personal» i les
-  eines comunitàries poden demanar exempció. Si torna, arreglar abans el
-  doble compte de l'àlies principal i l'eixida 0 d'`obtenir_senyal`.
-- Sense Last.fm no hi ha artistes similars (descobriment de pendents) ni
-  etiquetes de gènere noves.
+- Retirar el codi mort de Last.fm: ordres (`obtenir_senyal`,
+  `obtenir_metadata_lastfm`, `detectar_anomalies_senyal`,
+  `detectar_lastfm_aliases`…), client, panells de staff (`LastfmPanel`,
+  pàgina de senyal), secció d'àlies del portal d'artista, columnes de
+  Last.fm de l'informe de YouTube, el pre-flight de `calcular_top` i
+  `LASTFM_API_KEY` de `production.py`.
+- El desglossament de la puntuació d'una cançó que no és al top
+  (`web/api/canco_views.py::_theoretical_entry`) encara calcula amb
+  Last.fm i dirà sempre «sense senyal»: passar-lo a YouTube.
+- Sense similars de Last.fm, el descobriment de pendents es queda amb
+  Deezer, propostes i Enderrock.
 - Unes 110 cançons de CAT, 17 de VAL i 1 de BAL només tenien senyal de
-  Last.fm: enllaçar-los vídeo és ara l'única manera que compten.
-- Les pàgines públiques i el panell encara mostren els comptadors de
-  Last.fm congelats a l'1-12; el pre-flight de `calcular_top` avisa de
-  «coverage below 50%» cada dia.
+  Last.fm: enllaçar-los vídeo és l'única manera que compten.
 - `senyal.log` del servidor guarda la clau de Last.fm dins les URL dels
   reintents (2 i 3 de desembre).
 

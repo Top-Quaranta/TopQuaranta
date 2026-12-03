@@ -74,7 +74,7 @@
   Guarded by: `music/tests/test_services.py::TestOrphanPendents`,
   `music/tests/test_netejar_cancons_orfes.py`.
 
-### Last.fm identity tables
+### Last.fm identity tables (frozen — Last.fm is retired for good (2026-12-03, ADR-0018))
 - **`ArtistaLastfmAlias` UNIQUE(artista, nom); at most one `prioritari`
   per artist (partial unique); `Artista.lastfm_nom` ⇄ prioritari alias
   mirror both ways** (`music/signals.py`, re-entrancy guard). Only

@@ -203,7 +203,7 @@ export default function TopPage() {
         )}
 
         <p className="rd-method">
-          Calculat a partir d'escoltes reals de Last.fm.{' '}
+          Calculat a partir de visualitzacions reals a YouTube.{' '}
           <Link to="/com-funciona" className="rd-method-link" style={{ color: 'var(--color-tq-yellow)' }}>
             Com es decideix el top →
           </Link>

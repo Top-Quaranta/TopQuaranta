@@ -1,7 +1,7 @@
 # CLAUDE.md — TopQuaranta
 
 > Persistent memory for Claude Code. Read this file first on every session.
-> Last updated: 2026-12-03 — Last.fm off, YouTube is the live signal (ADR-0018).
+> Last updated: 2026-12-03 — Last.fm retired for good; YouTube is the signal (ADR-0018).
 
 ## Docs — where things live
 
@@ -32,10 +32,11 @@ music across 10 territories: `CAT`, `VAL`, `BAL`, `PPCC` (aggregate, shown
 as «Global»), `ALT`, `CNO`, `AND`, `FRA`, `ALG`, `CAR`. Mission: show that
 Catalan-language music is alive and growing.
 
-- **Signal:** YouTube views per video (2026-08). Last.fm (`playcount`
-  + `listeners`) was the first signal and is **off since 2026-12-03**:
-  its API went Pro-only on 2026-12-01 (ADR-0018); crons unscheduled, the
-  algorithm ignores a stale source. **Metadata:** Deezer (public API, ISRC on every track);
+- **Signal:** YouTube views per video (`SenyalYouTube`). **Last.fm is
+  retired (2026-12-03, ADR-0018) and is not coming back:** its API went
+  Pro-only, we do not pay and do not ask for an exemption. Its commands,
+  client, tables and staff panels are dead code awaiting removal — do
+  not build on them, do not reschedule them, do not propose it again. **Metadata:** Deezer (public API, ISRC on every track);
   MusicBrainz as disambiguation oracle. **Playlist output:** Spotify
   (OAuth refresh token, cron sync).
 
@@ -84,7 +85,7 @@ app/
 ├── topquaranta/   # settings (base · production · web_server · local · test)
 ├── music/         # domain: Artista / Album / Canco / Territori / HistorialRevisio / ML
 ├── ranking/       # algorithm + ConfiguracioGlobal + Top* + distribution gates
-├── ingesta/       # Last.fm / Deezer / MusicBrainz / Spotify / YouTube clients + commands
+├── ingesta/       # Deezer / MusicBrainz / Spotify / YouTube clients + commands (Last.fm: dead code)
 ├── comptes/       # Usuari, auth, gestors, community, newsletter
 ├── web/           # DRF API (web/api/), SEO, staff endpoints
 ├── web-react/     # React SPA — public + staff
@@ -110,13 +111,12 @@ is legacy — do not build on it. Territory palette single source:
 
 | Decision | Rationale |
 |---|---|
-| YouTube as signal (Last.fm off since 2026-12), Deezer as metadata | Spotify popularity deprecated 2024-11; Spotify API 403 for new apps; Last.fm API Pro-only since 2026-12-01 (ADR-0018). Deezer: public + 100 % ISRC. |
+| YouTube as signal, Deezer as metadata; Last.fm retired for good | Spotify popularity deprecated 2024-11; Spotify API 403 for new apps; Last.fm API Pro-only since 2026-12-01 (ADR-0018). Deezer: public + 100 % ISRC. |
 | Algorithm ported, not rewritten; PPCC aggregates | Same 14-CTE math in `ranking/algorisme.py`; PPCC = top-40 of each territory + position penalty, deduped. |
 | Territory on artist (M2M), auto-synced from localitats | Legacy duplicated tracks per territory. |
 | Human approval for every auto-discovered artist | False positives (metal "Aion", anime "Animal"). ML pre-classifies; no sub-tier auto-decides today. |
 | **aprovat ⇒ Deezer ID OR MBID** | An artist needs ≥ 1 external anchor (Crim-style Deezer collisions). |
 | MusicBrainz = disambiguation oracle; auto-match by name + PPCC area, never Lucene score | "Casual" bug (US rapper at score 100). Cron re-validates MBIDs against localitats. |
-| Last.fm aliases sum into the signal; similars are row-per-edge | «Delên» case: 35 artists lost up to 99 % of plays. |
 | ISRC on every Canco; 12-month track cutoff (`DIES_CADUCITAT`) | Universal key; current music only. |
 | No Celery — cron + `SingletonLock` (exit 75) + `tq-health` watchdog | A lock-skip that exits 0 hid a 12-day hang. |
 | React SPA + session-cookie auth; 2FA via Django page | Same cookie as Django; axes + django-otp untouched. |
@@ -133,7 +133,7 @@ is legacy — do not build on it. Territory palette single source:
 
 `music/constants.py`: `DIES_CADUCITAT = 365`, `MAX_POSICIONS_TOP = 40`,
 `TERRITORI_NOMS`, `TERRITORIS_VALIDS`, ML thresholds, `DEEZER_RATE_LIMIT`,
-`LASTFM_RATE_LIMIT`, `MAX_API_RETRIES`, `MOTIUS_REBUIG` (3 action-based
+`MAX_API_RETRIES`, `MOTIUS_REBUIG` (3 action-based
 reject codes; semantics in `docs/architecture/web.md`).
 
 ## 8. Environment (.env)
@@ -144,7 +144,7 @@ DJANGO_SETTINGS_MODULE=topquaranta.settings.production
 ALLOWED_HOSTS=topquaranta.cat,www.topquaranta.cat
 DEBUG=False
 DATABASE_URL=postgres://topquaranta:PASSWORD@localhost:5432/topquaranta
-LASTFM_API_KEY=            LASTFM_API_SECRET=
+LASTFM_API_KEY=            # unused (ADR-0018) but production.py still requires it
 SPOTIFY_CLIENT_ID=         SPOTIFY_CLIENT_SECRET=
 SPOTIFY_REDIRECT_URI=https://www.topquaranta.cat/spotify/callback
 ```

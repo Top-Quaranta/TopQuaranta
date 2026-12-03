@@ -27,14 +27,15 @@ This license covers:
 - Weekly rankings (`TopSetmanal`): positions, scores, dates, and the
   tracks / artists referenced.
 - Provisional daily rankings (`TopProvisional`).
-- Daily signal data (`SenyalDiari`): raw playcounts and listeners.
+- Daily signal data: YouTube views per video (`SenyalYouTube`) and, up
+  to 2026-12-01, Last.fm playcounts and listeners (`SenyalDiari`).
 - Ranking algorithm coefficients and their history
   (`ConfiguracioGlobal`, `StaffAuditLog` where published at
   `/com-funciona/historial/`).
 
 It does NOT cover:
 
-- **Upstream data from Last.fm or Deezer** — those remain the property
+- **Upstream data from YouTube, Deezer or (historically) Last.fm** — those remain the property
   of their respective providers under their own terms. Our publication
   of derivatives falls under fair use / TDM exceptions and our own
   attribution of TopQuaranta does not transfer any rights over the

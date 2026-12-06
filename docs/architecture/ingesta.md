@@ -181,9 +181,12 @@
 - **Both lanes are revisited daily, not once at discovery: an artist
   resolved last month still gets their later releases matched.** The
   official channel is re-listed (`_amb_canal_oficial`, units). The Art
-  Track is searched PER SONG inside the artist's Topic channel
-  (`_cancons_sense_art_track` → `search_channel_videos`, 100 units each,
-  newest release first, after the cheap phases). Why per song: since
+  Track is searched inside the artist's Topic channel, one title-less
+  `search_channel_videos` per ARTIST (100 units, the channel's newest
+  50 videos, every pending song of theirs matched at once); only a
+  channel that fills the page is then asked song by song. Queue:
+  `_cancons_sense_art_track`, newest release first, after the cheap
+  phases. Why a search: since
   2026-11 a Topic channel no longer lists its videos (uploads playlist
   "cannot be found", `videoCount` 0) and for a month nothing was
   matched — 0 of 233 new songs — while the run reported OK. A miss is

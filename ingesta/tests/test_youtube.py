@@ -123,15 +123,13 @@ class TestDescobrirYoutube:
         return a
 
     def test_matches_art_tracks_by_normalised_title(self, artista):
-        def _cerca(channel_id, q):
+        def _cerca(channel_id, q=""):
             assert channel_id == "UCabc"
             # Casing differences must not block the match.
-            return {
-                "Tarrinetes al Sol": [
-                    {"video_id": "v1", "title": "Tarrinetes al sol"},
-                    {"video_id": "v2", "title": "Un altre tema"},
-                ]
-            }.get(q, [])
+            return [
+                {"video_id": "v1", "title": "Tarrinetes al sol"},
+                {"video_id": "v2", "title": "Un altre tema"},
+            ]
 
         with (
             patch.object(yt, "find_topic_channel", return_value="UCabc"),
@@ -742,6 +740,41 @@ class TestArtTrackPerCerca:
         self._canco(youtube_revisat=True)
         cerca = self._corre({"return_value": []})
         cerca.assert_not_called()
+
+    def test_an_album_costs_one_search_not_one_per_song(self):
+        """1.261 pending songs of 303 artists at ~75 searches a night:
+        song by song the queue drained by 30 a night (2026-12-06)."""
+        noms = ["El Sopar", "Les Postres", "El Cafè"]
+        cancons = [self._canco(nom=n) for n in noms]
+
+        def _cerca(channel_id, q=""):
+            # A search by title answers for that title only.
+            return [
+                {"video_id": f"v{i}", "title": n}
+                for i, n in enumerate(noms)
+                if not q or n == q
+            ]
+
+        cerca = self._corre({"side_effect": _cerca})
+        assert cerca.call_count == 1
+        for c in cancons:
+            c.refresh_from_db()
+            assert c.youtube_video_id
+
+    def test_a_channel_too_big_for_one_page_is_asked_song_by_song(self):
+        """The listing shows the newest page only: a song not on it has
+        not been answered for, so it gets its own question."""
+        vella = self._canco(nom="La Vella")
+        pagina = [
+            {"video_id": f"n{i}", "title": f"Nova {i}"} for i in range(yt.PAGINA_CERCA)
+        ]
+
+        def _cerca(channel_id, q=""):
+            return [{"video_id": "v0", "title": "La Vella"}] if q else pagina
+
+        self._corre({"side_effect": _cerca})
+        vella.refresh_from_db()
+        assert vella.youtube_video_id == "v0"
 
 
 class TestCercaDinsDelCanal:

@@ -7,9 +7,10 @@ work before expensive work:
   1. artists with in-window tracks and no Topic channel yet (one search
      each; VAL / BAL first, they are the thinnest);
   2. the official channels staff confirmed (a unit or two each);
-  3. one search per song that still has no Art Track, newest release
-     first — the only way to find one since YouTube stopped listing a
-     Topic channel's videos (2026-11).
+  3. one search per ARTIST with songs that still have no Art Track,
+     newest release first — the only way to find one since YouTube
+     stopped listing a Topic channel's videos (2026-11). A channel with
+     more videos than one page is then asked song by song.
 
 Matching is deliberately conservative. An Art Track title comes from
 the distributor's delivery, so an exact match on the normalised title
@@ -172,7 +173,7 @@ def _cancons_sense_art_track() -> list[Canco]:
     ("cannot be found", `videoCount` 0 on every Topic channel) and from
     2026-11-05 not one new song was matched: 0 of the 233 released in
     the following month had an Art Track (2026-12-03). The search index
-    still finds them, one song per `search.list`.
+    still finds them: one `search.list` per artist, see `handle`.
 
     A miss is remembered (`youtube_cercat_at`) so it is not paid for
     again every night: retried after 2 days while the release is fresh,
@@ -306,29 +307,45 @@ class Command(BaseCommand):
                 gastat += self._carril_oficial(artista)
                 aparellades_oficial += self._aparella_oficial_count
             # Third phase: the Art Track of each song that still lacks
-            # one, searched inside its artist's Topic channel. See
-            # `_cancons_sense_art_track` for why this is per song.
+            # one. The queue is per song (newest release first) but the
+            # question is per ARTIST: one title-less search lists the
+            # Topic channel's newest videos and matches every pending
+            # song of theirs at once. Only a channel too big for one
+            # page is then asked song by song.
+            sencer: dict[int, bool] = {}  # artist pk -> the page showed it all
             for canco in _cancons_sense_art_track():
+                if dry:
+                    continue
+                artista = canco.artista
+                if artista.pk not in sencer:
+                    if gastat + yt.COST_SEARCH > budget:
+                        self.stdout.write("Pressupost exhaurit (cerca d'Art Tracks).")
+                        break
+                    videos = yt.search_channel_videos(artista.youtube_channel_id)
+                    gastat += yt.COST_SEARCH
+                    sencer[artista.pk] = len(videos) < yt.PAGINA_CERCA
+                    if sencer[artista.pk]:
+                        # We saw the whole channel, so it answered for
+                        # every pending song. Stamped only after the call
+                        # returned: a quota death raises above and must
+                        # not be recorded as "has none".
+                        Canco.objects.filter(
+                            artista=artista, youtube_video_id=""
+                        ).update(youtube_cercat_at=timezone.now())
+                    repassades += self._aparella(artista, videos)
+                if sencer[artista.pk]:
+                    continue
+                if not Canco.objects.filter(pk=canco.pk, youtube_video_id="").exists():
+                    continue
                 if gastat + yt.COST_SEARCH > budget:
                     self.stdout.write("Pressupost exhaurit (cerca d'Art Tracks).")
                     break
-                if dry:
-                    continue
-                # A previous search in this run may already have matched it.
-                if not Canco.objects.filter(pk=canco.pk, youtube_video_id="").exists():
-                    continue
-                videos = yt.search_channel_videos(
-                    canco.artista.youtube_channel_id, canco.nom
-                )
+                videos = yt.search_channel_videos(artista.youtube_channel_id, canco.nom)
                 gastat += yt.COST_SEARCH
-                # Stamped only after the call returned: a quota death
-                # raises above and must not be recorded as "has none".
                 Canco.objects.filter(pk=canco.pk).update(
                     youtube_cercat_at=timezone.now()
                 )
-                # The results are that channel's videos, so any of the
-                # artist's other unmatched songs among them are free.
-                repassades += self._aparella(canco.artista, videos)
+                repassades += self._aparella(artista, videos)
         except yt.QuotaExhausted as exc:
             self.stdout.write(self.style.WARNING(f"Quota de YouTube exhaurida: {exc}"))
 

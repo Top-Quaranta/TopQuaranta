@@ -3,7 +3,7 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-12-03.
+> Last updated: 2026-12-06.
 
 ---
 
@@ -40,6 +40,13 @@ Art Track (YouTube va deixar de llistar els canals Topic; vegeu LESSONS).
 Ara es busca cançó a cançó dins del canal Topic. La cua (unes 1.400
 cançons sense Art Track) es buida de la més nova a la més vella, unes
 60 per nit.
+
+6-12: a aquell ritme la cua baixava 30 cançons netes per nit (1.261
+pendents, de 303 artistes). Ara la cerca és per artista: una sola cerca
+sense títol llista els 50 vídeos més nous del canal Topic i aparella
+totes les seues cançons pendents; només un canal que omple la pàgina es
+pregunta cançó a cançó. Provat amb 33 cançons d'un artista per 100
+unitats.
 
 **Pendent:**
 - Es continuen usant, congelats: `lastfm_bio_*`, `lastfm_tags` i

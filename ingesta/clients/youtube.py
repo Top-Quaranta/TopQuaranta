@@ -227,8 +227,18 @@ def playlist_videos(playlist_id: str, *, max_pages: int = 6) -> list[dict]:
     return out
 
 
-def search_channel_videos(channel_id: str, q: str) -> list[dict]:
-    """Videos of ONE channel matching `q`: `{video_id, title, published_at}`.
+# The most `search.list` returns per call; a full page means the channel
+# may hold more than we were shown.
+PAGINA_CERCA = 50
+
+
+def search_channel_videos(channel_id: str, q: str = "") -> list[dict]:
+    """Videos of ONE channel: `{video_id, title, published_at}`.
+
+    With `q` the ones matching it; without, the channel's newest
+    `PAGINA_CERCA`. Same price either way, so the title-less listing is
+    how a whole album is matched for one search (33 songs of one artist
+    for 100 units, 2026-12-06).
 
     Costs `COST_SEARCH`. This is how an Art Track is found since
     2026-11: YouTube stopped listing a Topic channel's videos (its
@@ -237,13 +247,14 @@ def search_channel_videos(channel_id: str, q: str) -> list[dict]:
     Titles come back HTML-escaped from this endpoint, unlike
     `playlistItems` — "L&#39;Últim Carrer" must match "L'Últim Carrer".
     """
+    params = {"q": q} if q else {"order": "date"}
     data = _get(
         "search",
         part="snippet",
         channelId=channel_id,
-        q=q,
         type="video",
-        maxResults=10,
+        maxResults=PAGINA_CERCA,
+        **params,
     )
     out: list[dict] = []
     for item in data.get("items", []):

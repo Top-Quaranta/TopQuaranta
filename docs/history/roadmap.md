@@ -3,9 +3,27 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-12-06.
+> Last updated: 2026-12-14.
 
 ---
+
+## Sprint 2026-12-14 — Dues alarmes que no deien la veritat
+
+Repàs d'estat: tot en verd excepte dues coses (#602, vegeu LESSONS).
+`tq-health` cridava «Spotify Premium CRIT» des del 13-12 perquè Spotify
+ja no torna `product` a `/v1/me`; les playlists sincronitzaven bé. I
+l'automerge de dependabot no arrencava des del 3-12 (GitHub bloqueja
+`pull_request_target` als repos públics): 8 PR verds aturats. Ara és un
+sol `sweep` amb `schedule` + `workflow_run`; en fusionar-se va activar
+l'auto-merge dels 7 PR que no són salt major.
+
+**Pendent:**
+- Llegir els termes nous de Spotify for Developers (en vigor el
+  7-01-2027; nivells Personal / Business / Partner) i veure si la
+  sincronització de playlists hi cap.
+- gunicorn 27 (#556, salt major) espera una decisió humana.
+- La cua de cançons creix (3.224 pendents; 0 decidides la setmana del
+  7-12).
 
 ## Sprint 2026-12-03 — Last.fm tanca l'API i el top passa a YouTube
 

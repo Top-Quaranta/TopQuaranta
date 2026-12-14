@@ -495,3 +495,41 @@ def test_estat_target_coverage_picks_latest_setmana(staff_client, fase_d_playlis
     assert tc["total"] == 1
     assert tc["found"] == 1
     assert tc["ratio"] == 1.0
+
+
+@pytest.mark.django_db
+def test_oauth_callback_persists_when_spotify_omits_product(staff_client, settings):
+    """Spotify no longer reports the plan on /me (2026-12). Refusing an
+    absent `product` would make reauthorising impossible the next time
+    the refresh token is revoked."""
+    settings.SPOTIFY_CLIENT_ID = "fake_id"
+    settings.SPOTIFY_CLIENT_SECRET = "fake_secret"
+    r = staff_client.post(
+        "/api/v1/staff/social/spotify/oauth-start/", {}, format="json"
+    )
+    state = r.json()["url"].split("state=")[1].split("&")[0]
+
+    token_response = MagicMock()
+    token_response.status_code = 200
+    token_response.json.return_value = {
+        "access_token": "fake_access",
+        "refresh_token": "fake_refresh",
+        "scope": "playlist-modify-private playlist-modify-public",
+    }
+    me_response = MagicMock()
+    me_response.status_code = 200
+    me_response.json.return_value = {"id": "admin_user", "type": "user"}
+
+    with patch("web.api.staff.social.spotify.requests") as mock_req:
+        mock_req.post.return_value = token_response
+        mock_req.get.return_value = me_response
+        r = staff_client.post(
+            "/api/v1/staff/social/spotify/oauth-callback/",
+            {"code": "fake_code", "state": state},
+            format="json",
+        )
+
+    assert r.status_code == 200, r.content
+    from music.models import SpotifyAuth
+
+    assert SpotifyAuth.objects.get(pk=1).refresh_token == "fake_refresh"

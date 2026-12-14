@@ -437,10 +437,12 @@ def spotify_oauth_callback(request: Request) -> Response:
     me_payload = me_resp.json()
     product = me_payload.get("product") or ""
     spotify_user_id = me_payload.get("id") or ""
-    if product not in _VALID_PRODUCTS:
+    if product and product not in _VALID_PRODUCTS:
         # We deliberately reject Free / Family-only / etc. Without
         # Premium the cron would 403 on the first /v1/search call
-        # (see ADR-0009).
+        # (see ADR-0009). An absent `product` passes: since 2026-12
+        # Spotify no longer reports the plan to our app, and rejecting
+        # it would make reauthorising impossible.
         return Response(
             {
                 "error": (

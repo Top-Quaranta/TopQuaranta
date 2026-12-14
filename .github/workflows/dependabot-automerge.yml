@@ -12,66 +12,64 @@
 # or expired — at the cost of that same silent no-deploy, which
 # tq-health flags within the hour.
 #
-# Trigger is pull_request_target, NOT pull_request: dependabot-triggered
-# pull_request runs read the *Dependabot* secrets store, where
-# AUTOMERGE_PAT does not exist, so the fallback fired and PR #474
-# merged as github-actions with no deploy (DRIFT, 2026-08-31).
-# pull_request_target runs in the base-branch context with Actions
-# secrets. Safe here because nothing checks out PR code — this job only
-# reads PR metadata and presses the merge button.
+# No PR-event trigger at all. `pull_request` runs started by dependabot
+# read the *Dependabot* secrets store, where AUTOMERGE_PAT does not
+# exist, so the fallback fired and PR #474 merged as github-actions with
+# no deploy (DRIFT, 2026-08-31). `pull_request_target` fixed that until
+# GitHub blocked it by default on public repos (2026-12-02): every run
+# died as startup_failure with zero jobs and eight green PRs piled up.
+# So one sweep, in the base-branch context, on two triggers: the
+# schedule picks up new PRs within 6 h, and every finished CI run on
+# main (i.e. every merge) wakes it to bring the next PR up to date, so
+# a Monday batch drains by itself. Nothing checks out PR code.
 #
 # Pressing the button is not enough: branch protection is strict
 # ("require branches to be up to date") and GitHub's auto-merge never
 # updates the branch. Every merge to main leaves the other Dependabot
 # PRs BEHIND, and nothing re-triggers this workflow for them, so four
 # green PRs sat for days (#528–#530, #429, 2026-10-23). Hence the
-# `gh pr update-branch` before the merge, and the scheduled `catch-up`
-# job that updates every open Dependabot PR with auto-merge enabled.
+# `gh pr update-branch` before the merge, on every sweep.
 # The update MUST also use AUTOMERGE_PAT: a branch updated with
 # GITHUB_TOKEN gets no CI run (same rule as the merge), so the merge
 # would wait for checks that never start.
 name: dependabot-automerge
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
   schedule:
     - cron: "17 */6 * * *"
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
 
-jobs:
-  automerge:
-    if: github.event_name == 'pull_request_target' && github.actor == 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    steps:
-      - id: meta
-        uses: dependabot/fetch-metadata@v3
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
-        run: |
-          gh pr update-branch "$PR_URL" || true  # already up to date → exit 1, harmless
-          gh pr merge --auto --squash "$PR_URL"
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.AUTOMERGE_PAT || secrets.GITHUB_TOKEN }}
+concurrency:
+  group: dependabot-automerge
+  cancel-in-progress: false
 
-  catch-up:
-    if: github.event_name != 'pull_request_target'
+jobs:
+  sweep:
     runs-on: ubuntu-latest
     steps:
-      - name: Update every open Dependabot PR that has auto-merge enabled
+      - name: Update and auto-merge every open non-major Dependabot PR
         run: |
           gh pr list --repo "$REPO" --author "app/dependabot" --state open \
-            --json number,autoMergeRequest,mergeStateStatus \
-            -q '.[] | select(.autoMergeRequest != null) | "\(.number) \(.mergeStateStatus)"' \
-          | while read -r num state; do
-              echo "#$num ($state)"
-              gh pr update-branch "$num" --repo "$REPO" || true
+            --json number -q '.[].number' \
+          | while read -r num; do
+              # Dependabot writes `update-type:` per dependency in its
+              # commit message (what fetch-metadata used to parse).
+              if gh pr view "$num" --repo "$REPO" --json commits \
+                   -q '.commits[].messageBody' | grep -q 'semver-major'; then
+                echo "#$num major: waits for a human"
+                continue
+              fi
+              echo "#$num"
+              gh pr update-branch "$num" --repo "$REPO" || true  # already up to date → exit 1, harmless
+              gh pr merge "$num" --repo "$REPO" --auto --squash || true
             done
         env:
           REPO: ${{ github.repository }}

@@ -70,7 +70,7 @@ or superseded, read the full record. Full ADRs live in
 - **Decision:** Transfer the Spotify Developer app to `admin@topquaranta.cat` (same client id/secret), subscribe that account to Premium Individual (11.99 EUR/mo), move redirect URI to `/staff/social/spotify/callback` (`SPOTIFY_REDIRECT_URI`).
 - **Why:** Cron had failed daily since 2026-04-20: no `SpotifyAuth` row ever minted, and the Web API returns 403 unless the app owner has Premium; personal-account ownership is the anti-pattern `identities.md` Rule 1 forbids (GSC incident).
 - **Status/date:** Accepted 2026-05-22.
-- **Guarded by:** `analytics/health_report.py` Premium check (`me().product == "premium"`) on the tq-health report; token row in `docs/policies/identities.md`.
+- **Guarded by:** `analytics/health_report.py` Premium check on the tq-health report (CRIT on a reported non-premium `me().product`; since 2026-12-13 Spotify omits the field, so a lapse surfaces as the playlist cron's FAIL); token row in `docs/policies/identities.md`.
 - **Live caveat:** Premium activation → API acceptance lag of "a few hours"; a trial expiry or downgrade silently re-breaks the cron.
 - Full text: docs/archive/decisions/0009-spotify-identity-migration.md
 

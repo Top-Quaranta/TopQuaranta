@@ -97,6 +97,23 @@ def test_premium_crit_when_product_free():
 
 
 @pytest.mark.django_db
+def test_premium_not_crit_when_spotify_omits_product():
+    """Spotify stopped returning `product` on /me (2026-12-13). A plan
+    Spotify won't report is not a lapsed plan: a working token must not
+    page the operator (three days of false CRIT hid nothing else)."""
+    from music.models import SpotifyAuth
+
+    SpotifyAuth.objects.create(
+        pk=1, refresh_token="dummy", scope="x", spotify_user_id="admin_user"
+    )
+    with patch("ingesta.clients.spotify.UserSpotifyClient") as mock_cls:
+        mock_cls.return_value.me.return_value = {"id": "admin_user", "type": "user"}
+        sev, _msg, payload = check_spotify_premium()
+    assert sev == "OK"
+    assert payload["spotify_user_id"] == "admin_user"
+
+
+@pytest.mark.django_db
 def test_premium_ok_on_premium():
     from music.models import SpotifyAuth
 

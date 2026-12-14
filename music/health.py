@@ -52,8 +52,14 @@ NO_VERIF_AGG_MIN_TRACKS = 100  # don't alert on a tiny / just-seeded set
 
 # `me().product` values we treat as healthy. Spotify returns
 # "premium" for any active paid subscription (Individual, Family,
-# Duo, Student). Anything else fails the gate because the cron
-# would 403 on the next /v1/search call (see ADR-0009).
+# Duo, Student). Any other *reported* plan fails the gate because the
+# cron would 403 on the next /v1/search call (see ADR-0009).
+#
+# Since 2026-12-13 Spotify no longer returns `product` on /v1/me for
+# our app (the field was dropped for development-mode apps). A missing
+# plan is "Spotify won't say", not "Free": it passes. A real lapse is
+# still caught, because the playlist cron exits non-zero when a sync
+# fails (LESSONS 2026-11-19).
 _PREMIUM_OK = {"premium"}
 
 
@@ -112,6 +118,12 @@ def check_spotify_premium() -> tuple[Severity, str, dict]:
         "display_name": me.get("display_name") or "",
         "country": me.get("country") or "",
     }
+    if not product:
+        return (
+            "OK",
+            f"Token OK for {user_id} (Spotify no longer reports the plan)",
+            payload,
+        )
     if product not in _PREMIUM_OK:
         return (
             "CRIT",

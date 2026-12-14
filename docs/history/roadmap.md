@@ -17,11 +17,45 @@ l'automerge de dependabot no arrencava des del 3-12 (GitHub bloqueja
 sol `sweep` amb `schedule` + `workflow_run`; en fusionar-se va activar
 l'auto-merge dels 7 PR que no són salt major.
 
+El mateix dia: `LASTFM_API_KEY` i `LASTFM_API_SECRET` fora del `.env`
+(còpia a `secrets-backup/.env.backup-20261214-151215`; `senyal.log` ja
+havia rotat i la clau no és a cap log). Django 6.0.11 desplegat per
+l'automerge.
+
+**Termes nous de Spotify for Developers** (en vigor el 7-01-2027,
+llegits el 14-12; no és consell legal). L'app cau sola al nivell
+Personal («personal, non-commercial project», propietari amb Premium).
+Tres punts xoquen amb el que fem:
+- Guardar metadades de Spotify de manera permanent (Terms IV.3.1.1:
+  només còpia temporal i imprescindible). `enriquir_spotify*` desa IDs,
+  ISRC i metadades.
+- Fer-les servir en un model (Terms IV.2.1.1, Policy III.14: ni
+  entrenar ni «ingest»). El classificador té features de Spotify
+  (migració 0079).
+- Policy III.13 prohibeix analitzar contingut de Spotify per a «derived
+  listenership metrics»; el top no en llig, però les playlists són el
+  top.
+Les playlists pròpies i els enllaços «escolta a Spotify» (amb atribució)
+semblen dins del nivell Personal; si un lloc públic compta com a
+«personal» no queda clar.
+
 **Pendent:**
-- Llegir els termes nous de Spotify for Developers (en vigor el
-  7-01-2027; nivells Personal / Business / Partner) i veure si la
-  sincronització de playlists hi cap.
-- gunicorn 27 (#556, salt major) espera una decisió humana.
+- **Decidir què es fa amb l'enriquiment de Spotify i les seues features
+  al ML** abans del 7-01-2027. Mentre no es decidisca, no val la pena
+  reprendre els 6 artistes a mitges pel límit de Spotify.
+- gunicorn 27 (#556): el registre de canvis no toca res del nostre
+  desplegament (WSGI sync, sense `--reload`); l'únic canvi visible és
+  que peticions mal formades reben 400/414. `tq-deploy` fa `restart`
+  quan canvia `requirements.txt`. Falta fusionar-lo.
+- Les 5 fusions (Bram's 14122 → 3064, En Rick 3971 → 6463, Güil 2486 →
+  4266, Cecilio G. 6487 → 5025, Dan Peralbo 16296 → 2950) segueixen
+  quadrant, però es fan des del panell amb 2FA. Cecilio G. 6487 porta un
+  Deezer ID distint (13810865): mirar que siga ell abans.
+- Respondre a Jordi Sarrà Moyano (missatge del 7-12): «L'escalf de la
+  gent gran» ja és al catàleg, verificada (pk 45061).
+- «Recalcular un top no buida la memòria cau» (28-11): la del top és de
+  5 minuts (`cache_for_anon(300)`), i les de la portada d'una hora; no
+  cal `reload` si es pot esperar.
 - La cua de cançons creix (3.224 pendents; 0 decidides la setmana del
   7-12).
 

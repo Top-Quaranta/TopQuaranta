@@ -1,7 +1,7 @@
 # CLAUDE.md — TopQuaranta
 
 > Persistent memory for Claude Code. Read this file first on every session.
-> Last updated: 2026-08-19 — docs reduced to invariants (see §"Docs").
+> Last updated: 2026-12-03 — Last.fm retired for good; YouTube is the signal (ADR-0018).
 
 ## Docs — where things live
 
@@ -32,9 +32,12 @@ music across 10 territories: `CAT`, `VAL`, `BAL`, `PPCC` (aggregate, shown
 as «Global»), `ALT`, `CNO`, `AND`, `FRA`, `ALG`, `CAR`. Mission: show that
 Catalan-language music is alive and growing.
 
-- **Signal:** Last.fm (`playcount` + `listeners`, normalised via
-  `percentileofscore`); YouTube views per video as a second signal
-  (2026-08). **Metadata:** Deezer (public API, ISRC on every track);
+- **Signal:** YouTube views per video (`SenyalYouTube`). **Last.fm is
+  retired (2026-12-03, ADR-0018) and is not coming back:** its API went
+  Pro-only, we do not pay and do not ask for an exemption. Its commands
+  and client are deleted and its signal tables dropped (archive:
+  runbook, retention table); only bios, tags, images and similars remain
+  on `Artista` as frozen data. Do not propose it again. **Metadata:** Deezer (public API, ISRC on every track);
   MusicBrainz as disambiguation oracle. **Playlist output:** Spotify
   (OAuth refresh token, cron sync).
 
@@ -83,7 +86,7 @@ app/
 ├── topquaranta/   # settings (base · production · web_server · local · test)
 ├── music/         # domain: Artista / Album / Canco / Territori / HistorialRevisio / ML
 ├── ranking/       # algorithm + ConfiguracioGlobal + Top* + distribution gates
-├── ingesta/       # Last.fm / Deezer / MusicBrainz / Spotify / YouTube clients + commands
+├── ingesta/       # Deezer / MusicBrainz / Spotify / YouTube clients + commands
 ├── comptes/       # Usuari, auth, gestors, community, newsletter
 ├── web/           # DRF API (web/api/), SEO, staff endpoints
 ├── web-react/     # React SPA — public + staff
@@ -109,13 +112,12 @@ is legacy — do not build on it. Territory palette single source:
 
 | Decision | Rationale |
 |---|---|
-| Last.fm as signal, Deezer as metadata | Spotify popularity deprecated 2024-11; Spotify API 403 for new apps. Deezer: public + 100 % ISRC. |
+| YouTube as signal, Deezer as metadata; Last.fm retired for good | Spotify popularity deprecated 2024-11; Spotify API 403 for new apps; Last.fm API Pro-only since 2026-12-01 (ADR-0018). Deezer: public + 100 % ISRC. |
 | Algorithm ported, not rewritten; PPCC aggregates | Same 14-CTE math in `ranking/algorisme.py`; PPCC = top-40 of each territory + position penalty, deduped. |
 | Territory on artist (M2M), auto-synced from localitats | Legacy duplicated tracks per territory. |
 | Human approval for every auto-discovered artist | False positives (metal "Aion", anime "Animal"). ML pre-classifies; no sub-tier auto-decides today. |
 | **aprovat ⇒ Deezer ID OR MBID** | An artist needs ≥ 1 external anchor (Crim-style Deezer collisions). |
 | MusicBrainz = disambiguation oracle; auto-match by name + PPCC area, never Lucene score | "Casual" bug (US rapper at score 100). Cron re-validates MBIDs against localitats. |
-| Last.fm aliases sum into the signal; similars are row-per-edge | «Delên» case: 35 artists lost up to 99 % of plays. |
 | ISRC on every Canco; 12-month track cutoff (`DIES_CADUCITAT`) | Universal key; current music only. |
 | No Celery — cron + `SingletonLock` (exit 75) + `tq-health` watchdog | A lock-skip that exits 0 hid a 12-day hang. |
 | React SPA + session-cookie auth; 2FA via Django page | Same cookie as Django; axes + django-otp untouched. |
@@ -132,7 +134,7 @@ is legacy — do not build on it. Territory palette single source:
 
 `music/constants.py`: `DIES_CADUCITAT = 365`, `MAX_POSICIONS_TOP = 40`,
 `TERRITORI_NOMS`, `TERRITORIS_VALIDS`, ML thresholds, `DEEZER_RATE_LIMIT`,
-`LASTFM_RATE_LIMIT`, `MAX_API_RETRIES`, `MOTIUS_REBUIG` (3 action-based
+`MAX_API_RETRIES`, `MOTIUS_REBUIG` (3 action-based
 reject codes; semantics in `docs/architecture/web.md`).
 
 ## 8. Environment (.env)
@@ -143,7 +145,6 @@ DJANGO_SETTINGS_MODULE=topquaranta.settings.production
 ALLOWED_HOSTS=topquaranta.cat,www.topquaranta.cat
 DEBUG=False
 DATABASE_URL=postgres://topquaranta:PASSWORD@localhost:5432/topquaranta
-LASTFM_API_KEY=            LASTFM_API_SECRET=
 SPOTIFY_CLIENT_ID=         SPOTIFY_CLIENT_SECRET=
 SPOTIFY_REDIRECT_URI=https://www.topquaranta.cat/spotify/callback
 ```
@@ -154,7 +155,7 @@ Loaded via `python-decouple`; always `from django.conf import settings`.
 
 `pytest.ini`: `addopts = --ds=topquaranta.settings.test -n 4` (the `--ds`
 pin blocks env-var overrides, ADR-0003; `-n 4` fixed, ADR-0017 — pass
-`-n 0` for a single test). Mock all external HTTP. Suite: **1805 passed,
+`-n 0` for a single test). Mock all external HTTP. Suite: **1788 passed,
 5 skipped**, ~75 s. Run: `.venv/bin/python -m pytest -q`. React: Vitest
 runs in CI (`frontend-tests`).
 

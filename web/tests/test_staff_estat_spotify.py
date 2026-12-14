@@ -49,7 +49,7 @@ def _fixture_catalog(db):
     # regardless of fixtures the test session has accumulated.
     Canco.objects.all().delete()
     SpotifyMetadata.objects.all().delete()
-    a = Artista.objects.create(nom="EXEMPLE A", lastfm_nom="EXEMPLE A")
+    a = Artista.objects.create(nom="EXEMPLE A")
     al = Album.objects.create(artista=a, nom="EXEMPLE Al")
 
     def mk(idx, *, verificada, sm_status=None, with_row=True):

@@ -15,7 +15,7 @@
 #
 # Retry behaviour (R7): on non-zero exit the wrapper retries up to
 # MAX_ATTEMPTS times with a fixed backoff schedule between attempts. This
-# absorbs transient upstream failures (Last.fm 502, network blips) without
+# absorbs transient upstream failures (an upstream 502, network blips) without
 # waiting for the next cron tick or for tq-recover to step in.
 #   - obtenir_novetats: 1 attempt (it runs hourly anyway — no point retrying
 #     within the hour and burning the rate limit).

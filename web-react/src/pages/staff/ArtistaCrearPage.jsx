@@ -12,7 +12,6 @@ import { Btn, Input, PageHeader, TableCard } from '../../components/rd/surface'
 export default function ArtistaCrearPage() {
   const navigate = useNavigate()
   const [nom, setNom] = useState('')
-  const [lastfmNom, setLastfmNom] = useState('')
   const [deezerId, setDeezerId] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -24,7 +23,6 @@ export default function ArtistaCrearPage() {
     try {
       const out = await api.post('/staff/artistes/crear/', {
         nom,
-        lastfm_nom: lastfmNom,
         deezer_id: deezerId,
       })
       navigate(`/staff/artistes/${out.pk}`)
@@ -46,15 +44,6 @@ export default function ArtistaCrearPage() {
               required
               value={nom}
               onChange={e => setNom(e.target.value)}
-              className="w-full mt-1 font-normal"
-            />
-          </label>
-          <label className="text-xs font-semibold">
-            Nom a Last.fm
-            <Input
-              value={lastfmNom}
-              onChange={e => setLastfmNom(e.target.value)}
-              placeholder="(per defecte igual al nom)"
               className="w-full mt-1 font-normal"
             />
           </label>

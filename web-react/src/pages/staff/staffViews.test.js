@@ -74,7 +74,6 @@ describe("STAFF_VIEWS registry", () => {
       "/staff/social/telegram",
       "/staff/social/newsletter",
       "/staff/social/spotify",
-      "/staff/senyal",
       "/staff/historial",
       "/staff/auditlog",
       "/staff/configuracio",

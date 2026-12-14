@@ -99,9 +99,9 @@ describe('portadaFallbackChain', () => {
   })
 
   it('drops the Deezer step when no usable image URL is given', () => {
-    expect(portadaFallbackChain('canco', 7, null)).toEqual([
-      '/portades/canco/7-500.jpg',
-      '/portades/canco/7-250.jpg',
+    expect(portadaFallbackChain('artista', 7, null)).toEqual([
+      '/portades/artista/7-500.jpg',
+      '/portades/artista/7-250.jpg',
     ])
   })
 })

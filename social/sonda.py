@@ -234,9 +234,7 @@ def tria_canco(cand: Candidat, avui: datetime.date) -> Canco | None:
     )
     playcounts = {
         c.id: (
-            c.senyals.order_by("-data")
-            .values_list("lastfm_playcount", flat=True)
-            .first()
+            c.senyals_youtube.order_by("-data").values_list("views", flat=True).first()
         )
         for c in cancons
     }

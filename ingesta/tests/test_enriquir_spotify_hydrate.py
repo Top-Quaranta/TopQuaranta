@@ -63,7 +63,7 @@ def _track_payload(spotify_id, artist_id):
 
 
 def _make_manual_canco(spotify_id=MANUAL_ID):
-    a = Artista.objects.create(nom="EXEMPLE H", lastfm_nom="EXEMPLE H")
+    a = Artista.objects.create(nom="EXEMPLE H")
     al = Album.objects.create(artista=a, nom="EXEMPLE H Al")
     c = Canco.objects.create(
         artista=a, album=al, nom="EXEMPLE H C", isrc="ZZHY0000001", verificada=True

@@ -41,7 +41,6 @@ def staff_client(db, django_user_model):
 def test_cancons_list_includes_spotify_payload_when_found(staff_client):
     a = Artista.objects.create(
         nom="EXEMPLE A",
-        lastfm_nom="EXEMPLE A",
         spotify_artist_dispersio=2,
         spotify_artist_ids_distints=["ART1", "ART2"],
     )
@@ -76,7 +75,7 @@ def test_cancons_list_includes_spotify_payload_when_found(staff_client):
 
 @pytest.mark.django_db
 def test_cancons_list_spotify_null_when_not_enriched(staff_client):
-    a = Artista.objects.create(nom="EXEMPLE Z", lastfm_nom="EXEMPLE Z")
+    a = Artista.objects.create(nom="EXEMPLE Z")
     al = Album.objects.create(artista=a, nom="EXEMPLE Z")
     c = Canco.objects.create(
         artista=a,

@@ -31,7 +31,7 @@ def staff_client(db, django_user_model):
 
 @pytest.fixture
 def artista():
-    return Artista.objects.create(nom="Malifeta", lastfm_nom="Malifeta", aprovat=True)
+    return Artista.objects.create(nom="Malifeta", aprovat=True)
 
 
 @pytest.mark.django_db

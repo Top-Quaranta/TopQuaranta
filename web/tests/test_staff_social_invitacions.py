@@ -37,7 +37,7 @@ def staff_client(db, django_user_model):
 
 
 def _invite(nom, username, *, dies=1, estat=Inv.ESTAT_PENDENT):
-    artista = Artista.objects.create(nom=nom, lastfm_nom=nom, aprovat=True)
+    artista = Artista.objects.create(nom=nom, aprovat=True)
     return Inv.objects.create(
         artista=artista,
         username_snapshot=username,

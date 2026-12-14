@@ -27,7 +27,7 @@ export default function AvisLegalPage() {
       <p>
         TopQuaranta és un projecte cultural sense ànim de lucre que
         publica un top setmanal de música en català mesurat a partir
-        d'escoltes públiques de Last.fm. No venem cap producte ni
+        de visualitzacions públiques de YouTube. No venem cap producte ni
         servei. No fem publicitat de tercers.
       </p>
 

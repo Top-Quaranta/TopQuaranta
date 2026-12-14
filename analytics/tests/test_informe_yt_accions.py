@@ -20,7 +20,6 @@ import datetime
 import pytest
 
 from music.models import Album, Artista, Canco, CancoYouTubeVideo, Territori
-from ranking.models import SenyalDiari
 
 AVUI = datetime.date(2026, 8, 19)
 
@@ -29,7 +28,6 @@ def _artista(nom, *, canal_topic="UC" + "x" * 22, revisat=False, terr="VAL"):
     t, _ = Territori.objects.get_or_create(codi=terr, defaults={"nom": terr})
     a = Artista.objects.create(
         nom=nom,
-        lastfm_nom=nom,
         aprovat=True,
         youtube_channel_id=canal_topic,
         youtube_canal_revisat=revisat,
@@ -53,13 +51,6 @@ def _canco(artista, nom, *, video="", dies=30, revisat=False):
         activa=True,
         youtube_video_id=video,
         youtube_revisat=revisat,
-    )
-
-
-def _veu_lastfm(canco):
-    """Last.fm la veu: queda fora del punt cec."""
-    SenyalDiari.objects.create(
-        canco=canco, data=AVUI, lastfm_playcount=500, error=False
     )
 
 
@@ -181,23 +172,6 @@ def test_the_list_says_how_much_is_left_so_ten_rows_are_not_read_as_done():
 
 
 @pytest.mark.django_db
-def test_songs_only_lastfm_sees_still_get_asked_about_last():
-    """El farciment existeix, però va darrere del punt cec.
-
-    Una cançó que Last.fm ja veu pot entrar al top avui; una cega, no.
-    L'ordre entre elles és tota la diferència entre una llista útil i
-    una llista de catàleg.
-    """
-    a = _artista("Barreja")
-    vista = _canco(a, "Last.fm la veu", dies=1)
-    _veu_lastfm(vista)
-    _canco(a, "Ningú la veu", dies=300)
-
-    titols = [f["titol"] for f in _accions()["files"]]
-    assert titols.index("Ningú la veu") < titols.index("Last.fm la veu")
-
-
-@pytest.mark.django_db
 def test_no_demana_el_canal_dun_artista_encara_pendent():
     """Un artista sense decidir no genera feina de canal.
 
@@ -208,9 +182,7 @@ def test_no_demana_el_canal_dun_artista_encara_pendent():
     `aprovat=1`: l'artista no hi apareixia i la fila tornava cada matí
     sense poder-se contestar. La cançó sí que és feina d'avui.
     """
-    pendent = Artista.objects.create(
-        nom="Sr. À", lastfm_nom="Sr. À", aprovat=False, pendent_review=True
-    )
+    pendent = Artista.objects.create(nom="Sr. À", aprovat=False, pendent_review=True)
     _canco(pendent, "Hores Extres")
 
     ac = _accions()

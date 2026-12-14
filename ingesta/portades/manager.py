@@ -5,7 +5,7 @@ Layout (state lives entirely on disk — no DB column):
     <PORTADES_ROOT>/<entitat>/<deezer_id>-<mida>.<format>
     e.g. /var/topquaranta/portades/album/12345-500.webp
 
-`entitat` ∈ {album, canco, artista}; `mida` ∈ settings.PORTADES_VARIANTS;
+`entitat` ∈ {album, artista} (a song uses its album's cover); `mida` ∈ settings.PORTADES_VARIANTS;
 `format` ∈ settings.PORTADES_FORMATS.
 
 A cover is considered present when its 500 px webp variant exists
@@ -40,7 +40,10 @@ except Exception:  # noqa: BLE001
 
 from PIL import Image, ImageOps
 
-ENTITATS = ("album", "canco", "artista")
+# No song-level covers: a song shows its ALBUM's cover everywhere (web,
+# newsletter, social renders), so a per-song copy was the same image
+# stored twice — 942 MB that nothing ever read (2026-12-03).
+ENTITATS = ("album", "artista")
 
 # Quality per format. AVIF/WebP are perceptually fine well below JPEG's
 # bitrate for these flat album-art images.

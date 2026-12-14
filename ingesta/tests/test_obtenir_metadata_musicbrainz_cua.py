@@ -26,7 +26,7 @@ from music.models import Artista
 
 
 def _artista(nom, **estat):
-    return Artista.objects.create(nom=nom, lastfm_nom=nom, **estat)
+    return Artista.objects.create(nom=nom, **estat)
 
 
 @pytest.mark.django_db

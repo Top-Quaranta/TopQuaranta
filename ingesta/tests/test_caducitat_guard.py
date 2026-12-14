@@ -77,7 +77,7 @@ def test_exclude_caducats_queryset_mirrors_purge(db):
     `netejar_caducades`: drops strictly-older-than-cutoff, keeps recent,
     keeps equal-to-cutoff (strict `<`), and keeps NULL (unknown date,
     same as the purge's `__lt` filter)."""
-    a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+    a = Artista.objects.create(nom="A", aprovat=True)
     album = Album.objects.create(artista=a, nom="Al", deezer_id=30)
     cutoff = caducitat_cutoff()
 
@@ -109,7 +109,7 @@ def test_exclude_caducats_queryset_mirrors_purge(db):
 
 
 def _make_artista() -> Artista:
-    a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+    a = Artista.objects.create(nom="A", aprovat=True)
     ArtistaDeezer.objects.create(artista=a, deezer_id=1)
     return a
 

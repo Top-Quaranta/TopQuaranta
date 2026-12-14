@@ -44,7 +44,7 @@ def staff_client(db, django_user_model):
 
 
 def _make_canco(**kw):
-    a = Artista.objects.create(nom="EXEMPLE YT", lastfm_nom="EXEMPLE YT")
+    a = Artista.objects.create(nom="EXEMPLE YT")
     al = Album.objects.create(artista=a, nom="EXEMPLE YT Al")
     return Canco.objects.create(
         artista=a, album=al, nom="EXEMPLE YT C", verificada=True, activa=True, **kw

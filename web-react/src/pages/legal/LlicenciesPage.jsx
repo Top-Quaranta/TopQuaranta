@@ -53,9 +53,14 @@ export default function LlicenciesPage() {
       </p>
       <ul>
         <li>
+          <strong>YouTube</strong> — visualitzacions públiques de
+          cada vídeo, llegides amb la YouTube Data API.
+        </li>
+        <li>
           <strong>Last.fm</strong> — estadístiques d'escolta
-          (playcounts, listeners). API pública oberta a usos no
-          comercials.
+          (playcounts, listeners) dels tops publicats fins al
+          novembre de 2026. Des del desembre de 2026 ja no en
+          consumim cap dada.
         </li>
         <li>
           <strong>Deezer</strong> — metadades d'àlbums, ISRC, links

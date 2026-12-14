@@ -28,7 +28,7 @@ def _monday():
 
 
 def _seed_top():
-    a = Artista.objects.create(nom="Art X", lastfm_nom="Art X", aprovat=True)
+    a = Artista.objects.create(nom="Art X", aprovat=True)
     al = Album.objects.create(
         artista=a, nom="Al X", data_llancament=datetime.date(2026, 1, 1)
     )
@@ -136,7 +136,7 @@ def _seed_topN(n, *, with_collab=False, prev=False):
     monday = _monday()
     cancons = []
     for i in range(1, n + 1):
-        a = Artista.objects.create(nom=f"Art {i}", lastfm_nom=f"Art {i}", aprovat=True)
+        a = Artista.objects.create(nom=f"Art {i}", aprovat=True)
         ArtistaLocalitat.objects.create(artista=a, municipi=muni)
         al = Album.objects.create(
             artista=a, nom=f"Al {i}", data_llancament=datetime.date(2026, 1, 1)
@@ -150,7 +150,7 @@ def _seed_topN(n, *, with_collab=False, prev=False):
             data_llancament=datetime.date(2026, 1, 1),
         )
         if with_collab and i == 3:
-            col = Artista.objects.create(nom="Col", lastfm_nom="Col", aprovat=True)
+            col = Artista.objects.create(nom="Col", aprovat=True)
             ArtistaLocalitat.objects.create(artista=col, municipi=muni)
             c.artistes_col.add(col)
         TopSetmanal.objects.create(
@@ -279,8 +279,8 @@ def test_collaborator_order_matches_legacy_method(client_with_token):
     from comptes.newsletter_brief import _collaborators_by_canco
 
     c = _seed_top()  # main artist "Art X" at posició 1
-    z = Artista.objects.create(nom="Zeta", lastfm_nom="Zeta", aprovat=True)
-    a = Artista.objects.create(nom="Alfa", lastfm_nom="Alfa", aprovat=True)
+    z = Artista.objects.create(nom="Zeta", aprovat=True)
+    a = Artista.objects.create(nom="Alfa", aprovat=True)
     c.artistes_col.add(z)  # inserted first
     c.artistes_col.add(a)  # inserted second
     expected = ["Zeta", "Alfa"]  # insertion order, NOT alphabetical

@@ -41,15 +41,9 @@ def test_n_top_sums_principal_and_collaborator_appearances(staff_client):
     Artist B is principal on 0 cançons but collaborator on 3.
     With the new logic, B's n_top = 3, A's = 1, so B ranks higher."""
     Artista.objects.all().delete()  # tests own the universe
-    a = Artista.objects.create(
-        nom="EXEMPLE Solo A", lastfm_nom="EXEMPLE Solo A", aprovat=True
-    )
-    b = Artista.objects.create(
-        nom="EXEMPLE Featured B", lastfm_nom="EXEMPLE Featured B", aprovat=True
-    )
-    other_principal = Artista.objects.create(
-        nom="EXEMPLE Lead", lastfm_nom="EXEMPLE Lead", aprovat=True
-    )
+    a = Artista.objects.create(nom="EXEMPLE Solo A", aprovat=True)
+    b = Artista.objects.create(nom="EXEMPLE Featured B", aprovat=True)
+    other_principal = Artista.objects.create(nom="EXEMPLE Lead", aprovat=True)
 
     # A as principal on 1 cançó with one chart row.
     al_a = Album.objects.create(artista=a, nom="EXEMPLE Al A")
@@ -106,9 +100,7 @@ def test_n_top_no_double_counting_when_principal_and_collab(staff_client):
     the same chart row should count once per path (so 2 here, NOT
     a Cartesian inflation of N*M)."""
     Artista.objects.all().delete()
-    a = Artista.objects.create(
-        nom="EXEMPLE Both", lastfm_nom="EXEMPLE Both", aprovat=True
-    )
+    a = Artista.objects.create(nom="EXEMPLE Both", aprovat=True)
 
     # As principal on its own track (chart row).
     al = Album.objects.create(artista=a, nom="EXEMPLE Both Al")
@@ -129,9 +121,7 @@ def test_n_top_no_double_counting_when_principal_and_collab(staff_client):
     )
 
     # Collab on a different artist's track (chart row).
-    other = Artista.objects.create(
-        nom="EXEMPLE Other", lastfm_nom="EXEMPLE Other", aprovat=True
-    )
+    other = Artista.objects.create(nom="EXEMPLE Other", aprovat=True)
     al2 = Album.objects.create(artista=other, nom="EXEMPLE Other Al")
     feat = Canco.objects.create(
         artista=other,

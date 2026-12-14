@@ -18,7 +18,7 @@ from music.models import Album, Artista, Canco
 
 
 def _artista(nom, *, aprovat):
-    return Artista.objects.create(nom=nom, lastfm_nom=nom, aprovat=aprovat)
+    return Artista.objects.create(nom=nom, aprovat=aprovat)
 
 
 def _canco(nom, main, *, collabs=(), contributors_raw=None, age_days=30):

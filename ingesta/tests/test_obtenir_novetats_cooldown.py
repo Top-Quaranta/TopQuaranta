@@ -78,7 +78,7 @@ def test_p3_cooldown_skips_recently_checked(db, deezer_quota_clean, stub_deezer_
     Property asserted now: the artist's `last_checked_deezer` stamp is
     left untouched by the run (it was not re-processed). The
     "Total crides" summary text is not pinned."""
-    a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+    a = Artista.objects.create(nom="A", aprovat=True)
     ArtistaDeezer.objects.create(artista=a, deezer_id=1)
     recent = timezone.now() - timedelta(hours=1)
     a.last_checked_deezer = recent
@@ -93,7 +93,7 @@ def test_p3_cooldown_skips_recently_checked(db, deezer_quota_clean, stub_deezer_
 @pytest.mark.django_db
 def test_p3_cooldown_processes_stale_check(db, deezer_quota_clean, stub_deezer_calls):
     """An artist checked >24h ago is eligible and gets refreshed."""
-    a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+    a = Artista.objects.create(nom="A", aprovat=True)
     ArtistaDeezer.objects.create(artista=a, deezer_id=1)
     a.last_checked_deezer = timezone.now() - timedelta(hours=25)
     a.save(update_fields=["last_checked_deezer"])
@@ -111,7 +111,7 @@ def test_p3_cooldown_processes_stale_check(db, deezer_quota_clean, stub_deezer_c
 def test_p3_cooldown_picks_never_checked(db, deezer_quota_clean, stub_deezer_calls):
     """An artist with last_checked_deezer=NULL is eligible (priority
     nulls-first). New approvals must be picked up immediately."""
-    a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+    a = Artista.objects.create(nom="A", aprovat=True)
     ArtistaDeezer.objects.create(artista=a, deezer_id=1)
     # last_checked_deezer is NULL by default.
     assert a.last_checked_deezer is None
@@ -128,12 +128,12 @@ def test_p3_cooldown_exits_when_all_recent(db, deezer_quota_clean, stub_deezer_c
     """Mixed queue: some artists eligible, some not. The eligible
     ones get processed; once they all fall above the cooldown
     threshold (because they were just refreshed), the run exits."""
-    fresh = Artista.objects.create(nom="Fresh", lastfm_nom="Fresh", aprovat=True)
+    fresh = Artista.objects.create(nom="Fresh", aprovat=True)
     ArtistaDeezer.objects.create(artista=fresh, deezer_id=1)
     fresh.last_checked_deezer = timezone.now() - timedelta(hours=2)
     fresh.save(update_fields=["last_checked_deezer"])
 
-    stale = Artista.objects.create(nom="Stale", lastfm_nom="Stale", aprovat=True)
+    stale = Artista.objects.create(nom="Stale", aprovat=True)
     ArtistaDeezer.objects.create(artista=stale, deezer_id=2)
     stale.last_checked_deezer = timezone.now() - timedelta(hours=48)
     stale.save(update_fields=["last_checked_deezer"])
@@ -159,7 +159,6 @@ def test_p3_refreshes_deezer_cache_from_current_principal(db, deezer_quota_clean
     reads as a penalty."""
     a = Artista.objects.create(
         nom="Benitozz",
-        lastfm_nom="Benitozz",
         aprovat=True,
         deezer_nom="BENITO",
         deezer_nb_album=126,

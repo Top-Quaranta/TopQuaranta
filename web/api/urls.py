@@ -101,21 +101,6 @@ urlpatterns = [
         name="compte_gestor_artista_deezer_delete",
     ),
     path(
-        "compte/artista/<slug:slug>/lastfm-aliases/",
-        compte_views.gestor_artista.lastfm_alias_add,
-        name="compte_gestor_artista_lastfm_add",
-    ),
-    path(
-        "compte/artista/<slug:slug>/lastfm-aliases/<int:alias_id>/",
-        compte_views.gestor_artista.lastfm_alias_delete,
-        name="compte_gestor_artista_lastfm_delete",
-    ),
-    path(
-        "compte/artista/<slug:slug>/lastfm-aliases/<int:alias_id>/prioritari/",
-        compte_views.gestor_artista.lastfm_alias_set_prioritari,
-        name="compte_gestor_artista_lastfm_prioritari",
-    ),
-    path(
         "compte/artista/<slug:slug>/localitats/",
         compte_views.gestor_artista.localitat_add,
         name="compte_gestor_artista_localitat_add",
@@ -253,16 +238,6 @@ urlpatterns = [
         name="staff_artista_lastfm_clear",
     ),
     path(
-        "staff/artistes/<int:pk>/lastfm-aliases/",
-        staff_views.artista_lastfm_alias_create,
-        name="staff_artista_lastfm_alias_create",
-    ),
-    path(
-        "staff/artistes/<int:pk>/lastfm-aliases/<int:alias_pk>/",
-        staff_views.artista_lastfm_alias_action,
-        name="staff_artista_lastfm_alias_action",
-    ),
-    path(
         "staff/artistes/<int:pk>/sync-mb/",
         staff_views.artista_sync_mb,
         name="staff_artista_sync_mb",
@@ -274,11 +249,6 @@ urlpatterns = [
         "staff/cancons/<int:pk>/",
         staff_views.canco_detail,
         name="staff_canco_detail",
-    ),
-    path(
-        "staff/cancons/<int:pk>/refetch-senyal/",
-        staff_views.canco_refetch_senyal,
-        name="staff_canco_refetch_senyal",
     ),
     path(
         "staff/cancons/<int:pk>/top/",
@@ -377,13 +347,6 @@ urlpatterns = [
         "staff/usuaris/<int:pk>/conversa/",
         staff_conversa.conversa,
         name="staff_usuari_conversa",
-    ),
-    # Senyal diari
-    path("staff/senyal/", staff_views.senyal_list, name="staff_senyal_list"),
-    path(
-        "staff/senyal/<int:canco_pk>/acceptar-correccio/",
-        staff_views.senyal_acceptar_correccio,
-        name="staff_senyal_acceptar_correccio",
     ),
     # Historial
     path("staff/historial/", staff_views.historial_list, name="staff_historial_list"),

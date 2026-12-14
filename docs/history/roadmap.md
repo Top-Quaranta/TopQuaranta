@@ -3,9 +3,68 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-11-28.
+> Last updated: 2026-12-06.
 
 ---
+
+## Sprint 2026-12-03 — Last.fm tanca l'API i el top passa a YouTube
+
+L'1-12 Last.fm va limitar tota l'API de lectura a claus amb Pro (error
+33). Dos dies de 403 amb l'estat en verd; l'avís va arribar per
+`tq-health` (27.034 errors). **Decisió definitiva: Last.fm s'ha acabat.**
+No es paga el Pro, no es demana exempció, no se'ls escriu. Els tres
+crons queden fora i l'algorisme ignora una font que fa més de 3 dies que
+no diu res (ADR-0018, LESSONS, #581). Docs, instruccions i textos
+públics passats a YouTube el mateix dia.
+
+Mesurat amb dades de l'1-12: sense Last.fm, CAT i VAL conserven 35 de 40
+cançons i el número 1; BAL en canvia 12, però el seu pes de Last.fm era
+«Khimera» (4 oients, 576 escoltes/setmana, 8 visualitzacions) i un doble
+compte de l'àlies principal que venia del maig.
+
+El mateix dia es va retirar el codi (#583–#586): l'algorisme llig només
+YouTube (comprovat en producció: mateix top, puntuació idèntica, abans
+i després), fora les set ordres, el client, la pàgina `/staff/senyal`,
+la gestió d'àlies a staff i al portal d'artista, i les seccions de
+comparació amb Last.fm de l'informe diari. El mapa, l'ordenació per
+popularitat i la sonda social passen a visualitzacions de YouTube.
+
+I s'esborren les dades que ja no llegia ningú (#590, #591): la taula
+`SenyalDiari` (652.091 lectures, 165 MB), la d'àlies, `lastfm_nom`, les
+estadístiques d'oients i tres camps de configuració. Abans, tot arxivat
+al servidor: `/home/topquaranta/archive/senyaldiari-lastfm-2026.csv.gz`
+i `/home/topquaranta/backups/lastfm-retirat-20261203/`.
+
+També el 3-12: des del 5-11 no s'aparellava cap cançó nova amb el seu
+Art Track (YouTube va deixar de llistar els canals Topic; vegeu LESSONS).
+Ara es busca cançó a cançó dins del canal Topic. La cua (unes 1.400
+cançons sense Art Track) es buida de la més nova a la més vella, unes
+60 per nit.
+
+6-12: a aquell ritme la cua baixava 30 cançons netes per nit (1.261
+pendents, de 303 artistes). Ara la cerca és per artista: una sola cerca
+sense títol llista els 50 vídeos més nous del canal Topic i aparella
+totes les seues cançons pendents; només un canal que omple la pàgina es
+pregunta cançó a cançó. Provat amb 33 cançons d'un artista per 100
+unitats.
+
+**Pendent:**
+- Es continuen usant, congelats: `lastfm_bio_*`, `lastfm_tags` i
+  `lastfm_image_*` (bio i imatge de reserva, gènere) i
+  `ArtistaLastfmSimilar` / `nb_similars_lastfm` (ordre de la cua de
+  pendents). El panell de Last.fm de la fitxa d'artista es queda en
+  lectura per a poder esborrar les dades d'un homònim.
+- Les estrenes entren al top la primera setmana si el seu Art Track
+  s'ha publicat fa menys de 7 dies (compta el comptador sencer). Un
+  videoclip del canal propi no té data de publicació guardada i
+  continua esperant els 4 dies de línia base.
+- `netejar_pendents_no_ppcc` descarta els pendents sense cançons,
+  municipi ni similars; sense Last.fm cap pendent nou tindrà similars,
+  així que tots els que ningú tria en una setmana desapareixen.
+- Unes 110 cançons de CAT, 17 de VAL i 1 de BAL només tenien senyal de
+  Last.fm: enllaçar-los vídeo és l'única manera que compten.
+- `senyal.log` del servidor guarda la clau de Last.fm dins les URL dels
+  reintents (2 i 3 de desembre), i `LASTFM_API_KEY` segueix al `.env`.
 
 ## Sprint 2026-11-28 — Una reedició del 2003 als llocs 1, 2, 3 i 5
 

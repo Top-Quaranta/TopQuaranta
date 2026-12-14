@@ -160,7 +160,7 @@ def artistes_list(request: Request) -> Response:
         )
 
     # Sort. Default is alphabetical (`nom`); `popularitat` orders by
-    # cumulative Last.fm playcount across all the artiste's verified
+    # cumulative YouTube views across all the artiste's verified
     # cançons (the same metric the mapa uses to rank). Annotated as
     # `_plays` so it doesn't conflict with any existing field.
     sort = (request.GET.get("sort") or "nom").strip().lower()
@@ -170,7 +170,7 @@ def artistes_list(request: Request) -> Response:
         qs = (
             qs.annotate(
                 _plays=Sum(
-                    "cancons__senyals__lastfm_playcount",
+                    "cancons__senyals_youtube__views",
                     default=0,
                 )
             )

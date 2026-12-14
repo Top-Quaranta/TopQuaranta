@@ -24,13 +24,11 @@ from django.db.models import (
 )
 from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from comptes.models import UserArtista
-from ingesta.clients.lastfm import to_noredirect_url
 from music.audit import log_staff_action
 from music.models import (
     Album,
@@ -63,7 +61,7 @@ from web.api.staff.pendents import _artista_card
 @permission_classes([IsStaff])
 def artistes_list(request: Request) -> Response:
     qs = Artista.objects.prefetch_related(
-        "territoris", "localitats__municipi", "deezer_ids", "lastfm_aliases"
+        "territoris", "localitats__municipi", "deezer_ids"
     )
     aprovat = request.GET.get("aprovat", "1")
     if aprovat == "1":
@@ -181,22 +179,6 @@ def artistes_list(request: Request) -> Response:
                 ).exclude(usuari__email="")
             )
         )
-
-    # Last.fm alias state — surfaces the 35 candidates the detector
-    # produced (or any future runs). `pendents` = ≥1 candidate
-    # awaiting staff review; `confirmats` = ≥1 alias actively summing
-    # into the signal; `rebutjats` = ≥1 candidate explicitly rejected
-    # (kept in DB so the detector doesn't re-propose homonyms).
-    lastfm_alias = request.GET.get("lastfm_alias", "")
-    if lastfm_alias == "pendents":
-        qs = qs.filter(
-            lastfm_aliases__confirmat=False,
-            lastfm_aliases__rebutjat=False,
-        )
-    elif lastfm_alias == "confirmats":
-        qs = qs.filter(lastfm_aliases__confirmat=True)
-    elif lastfm_alias == "rebutjats":
-        qs = qs.filter(lastfm_aliases__rebutjat=True)
 
     cerca = (request.GET.get("q") or "").strip()
     if cerca:
@@ -514,7 +496,6 @@ def artista_crear(request: Request) -> Response:
     nom = (data.get("nom") or "").strip()
     if not nom:
         return Response({"error": "El nom és obligatori."}, status=400)
-    lastfm_nom = (data.get("lastfm_nom") or "").strip() or nom
     deezer_raw = (data.get("deezer_id") or "").strip() if data.get("deezer_id") else ""
     deezer_id = None
     if deezer_raw:
@@ -527,7 +508,6 @@ def artista_crear(request: Request) -> Response:
     with transaction.atomic():
         artista = Artista.objects.create(
             nom=nom,
-            lastfm_nom=lastfm_nom,
             aprovat=True,
             auto_descobert=False,
             font_descoberta="manual",
@@ -633,7 +613,6 @@ def artista_detail(request: Request, pk: int) -> Response:
                 data = {**data, "youtube_canal_oficial": resolt}
         simple_fields = [
             "nom",
-            "lastfm_nom",
             "genere",
             "genere_canonical",
             "percentatge_femeni",
@@ -821,7 +800,6 @@ def artista_detail(request: Request, pk: int) -> Response:
     row.update(
         {
             "homonims": _homonims_payload(artista),
-            "lastfm_nom": artista.lastfm_nom or "",
             "percentatge_femeni": artista.percentatge_femeni or "",
             "genere_canonical": artista.genere_canonical or "",
             "genere_locked": artista.genere_locked,
@@ -870,244 +848,21 @@ def artista_detail(request: Request, pk: int) -> Response:
                 "auto_match_disabled": artista.mb_auto_match_disabled,
             },
             "lastfm": {
-                # Force +noredirect on the public link so a click
-                # never bounces to a homonym (Fades → The Fades).
-                # Defence in depth — the cron writes already include
-                # this transform, but legacy rows haven't been
-                # re-synced yet and we don't want them to point
-                # wrong in the meantime.
-                "url": to_noredirect_url(artista.lastfm_url or ""),
                 "bio_summary": artista.lastfm_bio_summary or "",
                 "bio_content": artista.lastfm_bio_content or "",
-                "bio_published": (
-                    artista.lastfm_bio_published.isoformat()
-                    if artista.lastfm_bio_published
-                    else None
-                ),
-                "listeners": artista.lastfm_listeners,
-                "playcount_total": artista.lastfm_playcount_total,
-                "ontour": artista.lastfm_ontour,
                 "tags": artista.lastfm_tags or [],
                 "image_small": artista.lastfm_image_small or "",
                 "image_medium": artista.lastfm_image_medium or "",
                 "image_large": artista.lastfm_image_large or "",
                 "image_extralarge": artista.lastfm_image_extralarge or "",
-                "last_sync": (
-                    artista.lastfm_last_sync.isoformat()
-                    if artista.lastfm_last_sync
-                    else None
-                ),
                 "nb_similars": artista.nb_similars_lastfm or 0,
                 "auto_match_disabled": artista.lastfm_auto_match_disabled,
-                "aliases": [
-                    {
-                        "pk": a.pk,
-                        "nom": a.nom,
-                        "confirmat": a.confirmat,
-                        "rebutjat": a.rebutjat,
-                        "descobert_at": a.descobert_at.isoformat(),
-                        "playcount_canonical": a.playcount_canonical,
-                        "playcount_variant": a.playcount_variant,
-                        "top_tracks_overlap": a.top_tracks_overlap,
-                    }
-                    for a in artista.lastfm_aliases.all().order_by(
-                        "-confirmat", "rebutjat", "-descobert_at"
-                    )
-                ],
             },
         }
     )
     if avis_tema:
         row["avis"] = avis_tema
     return Response(row)
-
-
-def _absorb_lastfm_duplicate_pendents(artista: Artista, alias_nom: str) -> int:
-    """When an alias is confirmed (or manually added), look for
-    pendent Artistes that the Last.fm-similars cron previously
-    created at the same literal name, and absorb them into the
-    canonical row.
-
-    Caught 2026-05-01 with Anna Roig and Sabor de Gràcia: the
-    pre-alias-era cron auto-created pendents for typographic-
-    apostrophe / case-only spellings, and they kept reappearing in
-    the staff queue forever. Confirming an alias is the staff's
-    explicit signal that the variant belongs to the canonical, so
-    that's the moment to clean up.
-
-    Safety rules — only delete if ALL of the following hold:
-      * `aprovat=False` (never touch approved data).
-      * `font_descoberta == 'lastfm_similar'` (created by the
-        similars cron, not via a UserPropostaArtista or manual
-        add — those carry user intent and need staff review).
-      * 0 Cançons.
-      * 0 Deezer IDs.
-      * 0 territoris.
-      * No verified Cançons referencing it via collab.
-
-    Before deletion, redirect any `ArtistaLastfmSimilar` rows
-    pointing at the duplicate to the canonical (skipping any that
-    would violate the source/target unique constraint), then drop
-    the duplicate. Recompute the canonical's `nb_similars_lastfm`
-    cache.
-
-    Returns the count of duplicates absorbed.
-    """
-    from music.models import ArtistaLastfmSimilar
-
-    name = (alias_nom or "").strip()
-    if not name:
-        return 0
-    candidates = (
-        Artista.objects.filter(aprovat=False)
-        .filter(font_descoberta="lastfm_similar")
-        .filter(Q(lastfm_nom__iexact=name) | Q(nom__iexact=name))
-        .exclude(pk=artista.pk)
-    )
-    absorbed = 0
-    for dup in candidates:
-        # Safety gates: anything with non-trivial data stays put
-        # for human review.
-        has_cancons = dup.cancons.exists()
-        has_deezer = dup.deezer_ids.exists()
-        has_terr = dup.territoris.exists()
-        # Check collaborations — if anything still references this
-        # pendent as a guest, don't delete or we'll lose the link.
-        has_collab = dup.participacions.exists()
-        if has_cancons or has_deezer or has_terr or has_collab:
-            continue
-
-        # Redirect similar rows. The unique(source, target) means
-        # we can't blindly UPDATE if a pair (source, canonical)
-        # already exists — drop those duplicates instead.
-        existing_canon_sources = set(
-            ArtistaLastfmSimilar.objects.filter(target=artista).values_list(
-                "source_id", flat=True
-            )
-        )
-        for row in ArtistaLastfmSimilar.objects.filter(target=dup):
-            if row.source_id in existing_canon_sources:
-                row.delete()
-            else:
-                row.target = artista
-                row.save(update_fields=["target"])
-                existing_canon_sources.add(row.source_id)
-        # Same for outgoing rows from the duplicate (it shouldn't
-        # have any — pendents aren't a similars source — but be
-        # defensive).
-        ArtistaLastfmSimilar.objects.filter(source=dup).delete()
-
-        dup.delete()
-        absorbed += 1
-
-    if absorbed:
-        # Recompute the cached count from the now-correct table.
-        new_count = ArtistaLastfmSimilar.objects.filter(target=artista).count()
-        Artista.objects.filter(pk=artista.pk).update(nb_similars_lastfm=new_count)
-    return absorbed
-
-
-@api_view(["POST"])
-@permission_classes([IsStaff])
-def artista_lastfm_alias_action(request: Request, pk: int, alias_pk: int) -> Response:
-    """Confirm or reject a Last.fm alias candidate.
-
-    Body: {"action": "confirm" | "reject" | "delete"}.
-
-    Confirmed aliases start contributing to the signal sum on the
-    next `obtenir_senyal` run. Rejected aliases stay in the DB so
-    `detectar_lastfm_aliases` doesn't re-propose the same homonym.
-    Delete is for outright removal (e.g. the alias was confirmed by
-    mistake and we want to start over).
-    """
-    from music.models import ArtistaLastfmAlias
-
-    artista = get_object_or_404(Artista, pk=pk)
-    alias = get_object_or_404(ArtistaLastfmAlias, pk=alias_pk, artista=artista)
-    action = (request.data or {}).get("action", "")
-    if action == "confirm":
-        alias.confirmat = True
-        alias.rebutjat = False
-        alias.confirmat_at = timezone.now()
-        alias.confirmat_per = request.user if request.user.is_authenticated else None
-        alias.save()
-        # Sweep pre-existing Last.fm-cron-created pendents at the
-        # same literal name into the canonical artist. See
-        # `_absorb_lastfm_duplicate_pendents` docstring for safety
-        # rules. Audit-log if anything actually got absorbed.
-        absorbed = _absorb_lastfm_duplicate_pendents(artista, alias.nom)
-        log_staff_action(
-            request,
-            "lastfm_alias_confirm",
-            target=artista,
-            alias_pk=alias.pk,
-            alias_nom=alias.nom,
-            absorbed_pendents=absorbed,
-        )
-    elif action == "reject":
-        alias.confirmat = False
-        alias.rebutjat = True
-        alias.save()
-        log_staff_action(
-            request,
-            "lastfm_alias_reject",
-            target=artista,
-            alias_pk=alias.pk,
-            alias_nom=alias.nom,
-        )
-    elif action == "delete":
-        alias_nom = alias.nom
-        alias.delete()
-        log_staff_action(
-            request,
-            "lastfm_alias_delete",
-            target=artista,
-            alias_nom=alias_nom,
-        )
-    else:
-        return Response({"error": "action must be confirm/reject/delete"}, status=400)
-    return Response({"ok": True})
-
-
-@api_view(["POST"])
-@permission_classes([IsStaff])
-def artista_lastfm_alias_create(request: Request, pk: int) -> Response:
-    """Manually add a Last.fm alias (already confirmed) for cases
-    where staff knows about a variant the auto-detector missed."""
-    from music.models import ArtistaLastfmAlias
-
-    artista = get_object_or_404(Artista, pk=pk)
-    nom = ((request.data or {}).get("nom") or "").strip()
-    if not nom:
-        return Response({"error": "nom required"}, status=400)
-    alias, created = ArtistaLastfmAlias.objects.get_or_create(
-        artista=artista,
-        nom=nom,
-        defaults={
-            "confirmat": True,
-            "confirmat_at": timezone.now(),
-            "confirmat_per": (request.user if request.user.is_authenticated else None),
-        },
-    )
-    if not created and not alias.confirmat:
-        alias.confirmat = True
-        alias.rebutjat = False
-        alias.confirmat_at = timezone.now()
-        alias.confirmat_per = request.user if request.user.is_authenticated else None
-        alias.save()
-    # Manual additions are confirmed by definition (staff knew the
-    # variant), so absorb any pre-existing pendent at that name too.
-    absorbed = _absorb_lastfm_duplicate_pendents(artista, nom)
-    log_staff_action(
-        request,
-        "lastfm_alias_manual_add",
-        target=artista,
-        alias_nom=nom,
-        absorbed_pendents=absorbed,
-    )
-    return Response(
-        {"ok": True, "pk": alias.pk, "created": created, "absorbed": absorbed}
-    )
 
 
 @api_view(["POST"])
@@ -1348,25 +1103,17 @@ def artista_mb_clear(request: Request, pk: int) -> Response:
 @api_view(["POST"])
 @permission_classes([IsStaff])
 def artista_lastfm_clear(request: Request, pk: int) -> Response:
-    """Disconnect an artiste from Last.fm to stop ingesting wrong
-    data when Last.fm has the canonical name colliding with another
-    artist (e.g. our Mallorcan LGBT band "Fades" silently
-    redirected to the English punk band "The Fades").
+    """Clear the Last.fm data stored for an artiste whose name slot was
+    shared with a homonym (our Mallorcan band "Fades" carried the bio
+    and tags of the English punk band "The Fades").
 
-    Body (JSON): {"disable_auto": true|false} — default true.
+    Last.fm is retired (ADR-0018) and nothing re-syncs these fields, so
+    this is a one-way cleanup of frozen data.
 
-    Side effects:
-      * Clears all `lastfm_*` fields on the Artista (tags, listeners,
-        playcount, image, bio, similars). Subsequent passes of
-        `obtenir_metadata_lastfm` would normally repopulate them; the
-        `lastfm_auto_match_disabled` flag stops that.
-      * `disable_auto=True` (default): sets
-        `lastfm_auto_match_disabled=True`. The cron skips the artiste
-        forever until staff manually re-enables (no UI for that yet —
-        edit via Django shell if needed).
-      * Re-runs `inferir_genere` immediately on this artiste so the
-        canonical genre falls back to MB-tags-only (or empties if MB
-        is also empty).
+    Body (JSON): {"disable_auto": true|false} — default true. Sets
+    `lastfm_auto_match_disabled`, which tells genre inference not to
+    trust this artist's Last.fm tags. The canonical genre is re-inferred
+    from MusicBrainz tags right away.
     """
     artista = get_object_or_404(Artista, pk=pk)
     disable_auto = bool((request.data or {}).get("disable_auto", True))
@@ -1374,22 +1121,13 @@ def artista_lastfm_clear(request: Request, pk: int) -> Response:
     with transaction.atomic():
         if disable_auto:
             artista.lastfm_auto_match_disabled = True
-        # Clear Last.fm-derived fields. lastfm_url + lastfm_nom stay
-        # so staff can paste a corrected URL later if MB or another
-        # source eventually identifies the right artist.
         artista.lastfm_tags = []
-        artista.lastfm_listeners = None
-        artista.lastfm_playcount_total = None
-        artista.lastfm_te_scrobbles = None
         artista.lastfm_image_small = ""
         artista.lastfm_image_medium = ""
         artista.lastfm_image_large = ""
         artista.lastfm_image_extralarge = ""
         artista.lastfm_bio_summary = ""
         artista.lastfm_bio_content = ""
-        artista.lastfm_bio_published = None
-        artista.lastfm_ontour = None
-        artista.lastfm_last_sync = None
         artista.save()
 
         # Re-infer genre now that the bad tags are gone (only takes

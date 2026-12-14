@@ -24,8 +24,6 @@ from web.api.staff.analytics import (  # noqa: F401
 from web.api.staff.artistes import (  # noqa: F401
     artista_crear,
     artista_detail,
-    artista_lastfm_alias_action,
-    artista_lastfm_alias_create,
     artista_lastfm_clear,
     artista_mb_clear,
     artista_sync_mb,
@@ -88,11 +86,6 @@ from web.api.staff.propostes import (  # noqa: F401
     proposta_fusionar,
     proposta_rebutjar,
     propostes_list,
-)
-from web.api.staff.senyal import (  # noqa: F401
-    canco_refetch_senyal,
-    senyal_acceptar_correccio,
-    senyal_list,
 )
 from web.api.staff.social import (  # noqa: F401
     social_bluesky_clear,

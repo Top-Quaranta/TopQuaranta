@@ -35,7 +35,7 @@ def test_get_exposes_field_type(staff_client):
     # editorial_veu is a TextField → the SPA renders it as a textarea.
     assert fields["editorial_veu"]["type"] == "TextField"
     # A numeric coefficient is NOT a TextField (stays a one-line input).
-    assert fields["min_escoltes_top"]["type"] != "TextField"
+    assert fields["min_senyal_combinat"]["type"] != "TextField"
 
 
 @pytest.mark.django_db
@@ -70,7 +70,7 @@ def test_distribution_section_hidden_from_config_view(staff_client):
         assert hidden not in fields, f"{hidden} should be hidden from Config"
     assert "Distribució i canals" not in r.data["sections"]
     # Ranking/soft-cap/editorial stay visible.
-    assert "min_escoltes_top" in fields
+    assert "min_senyal_combinat" in fields
     assert "soft_cap_actiu" in fields
     assert "editorial_veu" in fields
 

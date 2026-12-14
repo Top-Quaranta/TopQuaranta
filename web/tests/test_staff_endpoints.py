@@ -71,7 +71,6 @@ def test_staff_estat_returns_full_payload(staff_client):
         "musicbrainz",
         "homonimia",
         "ranking",
-        "senyal",
         "comunitat",
         "ml",
         "crons",
@@ -148,7 +147,7 @@ def top_with_softcap(db):
     from ranking.models import TopProvisional
 
     Territori.objects.get_or_create(codi="CAT", defaults={"nom": "Catalunya"})
-    artista = Artista.objects.create(nom="Cap Outlier", lastfm_nom="Cap Outlier")
+    artista = Artista.objects.create(nom="Cap Outlier")
     album = Album.objects.create(artista=artista, nom="Album")
     capped = Canco.objects.create(
         artista=artista,

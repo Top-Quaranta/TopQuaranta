@@ -414,7 +414,7 @@ export default function EstatPage() {
     )
   }
 
-  const { bd, whisper, ranking, senyal, comunitat, crons, ml, flux, musicbrainz: mb, homonimia, spotify_enrichment: sp } = data
+  const { bd, whisper, ranking, comunitat, crons, ml, flux, musicbrainz: mb, homonimia, spotify_enrichment: sp } = data
 
   // Biggest importance for scaling bars.
   const maxImp = ml?.importances?.[0]?.value || 1
@@ -631,12 +631,6 @@ export default function EstatPage() {
             value={bd.albums.actius}
             sub={bd.albums.descartats ? `${bd.albums.descartats} descartats` : undefined}
             to="/staff/albums?descartat=0"
-          />
-          <BigNumber
-            label="Senyal diari"
-            value={senyal.total}
-            sub={senyal.data_recent ? `últim: ${senyal.data_recent}` : undefined}
-            to="/staff/senyal"
           />
         </div>
 

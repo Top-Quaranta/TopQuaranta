@@ -25,13 +25,9 @@ from music.models import (
 @pytest.mark.django_db
 class TestArtistaQuerySetPublic:
     def test_public_returns_only_approved(self):
-        Artista.objects.create(nom="Aprovat", lastfm_nom="A", aprovat=True)
-        Artista.objects.create(
-            nom="Pendent", lastfm_nom="P", aprovat=False, pendent_review=True
-        )
-        Artista.objects.create(
-            nom="Descartat", lastfm_nom="D", aprovat=False, pendent_review=False
-        )
+        Artista.objects.create(nom="Aprovat", aprovat=True)
+        Artista.objects.create(nom="Pendent", aprovat=False, pendent_review=True)
+        Artista.objects.create(nom="Descartat", aprovat=False, pendent_review=False)
 
         public = list(Artista.objects.public().values_list("nom", flat=True))
         assert public == ["Aprovat"]
@@ -40,14 +36,10 @@ class TestArtistaQuerySetPublic:
 @pytest.mark.django_db
 class TestArtistaQuerySetPendents:
     def test_pendents_only_in_review_queue(self):
-        Artista.objects.create(nom="Aprovat", lastfm_nom="A", aprovat=True)
-        Artista.objects.create(
-            nom="Pendent", lastfm_nom="P", aprovat=False, pendent_review=True
-        )
+        Artista.objects.create(nom="Aprovat", aprovat=True)
+        Artista.objects.create(nom="Pendent", aprovat=False, pendent_review=True)
         # Descartat: kept for FK integrity but not in queue.
-        Artista.objects.create(
-            nom="Descartat", lastfm_nom="D", aprovat=False, pendent_review=False
-        )
+        Artista.objects.create(nom="Descartat", aprovat=False, pendent_review=False)
 
         pendents = list(Artista.objects.pendents().values_list("nom", flat=True))
         assert pendents == ["Pendent"]
@@ -58,11 +50,10 @@ class TestArtistaQuerySetWithMbid:
     def test_with_mbid_includes_only_set(self):
         Artista.objects.create(
             nom="A",
-            lastfm_nom="A",
             musicbrainz_id="11111111-1111-1111-1111-111111111111",
         )
-        Artista.objects.create(nom="B", lastfm_nom="B", musicbrainz_id="")
-        Artista.objects.create(nom="C", lastfm_nom="C")  # default ""
+        Artista.objects.create(nom="B", musicbrainz_id="")
+        Artista.objects.create(nom="C")  # default ""
 
         names = sorted(Artista.objects.with_mbid().values_list("nom", flat=True))
         assert names == ["A"]
@@ -76,15 +67,15 @@ class TestArtistaQuerySetWithPpcc:
         )
         muni = Municipi.objects.create(nom="Lloret", comarca="Selva", territori=terr)
 
-        ppcc = Artista.objects.create(nom="PPCC", lastfm_nom="P", aprovat=True)
+        ppcc = Artista.objects.create(nom="PPCC", aprovat=True)
         ArtistaLocalitat.objects.create(artista=ppcc, municipi=muni)
 
-        non_ppcc = Artista.objects.create(nom="NonPPCC", lastfm_nom="N", aprovat=True)
+        non_ppcc = Artista.objects.create(nom="NonPPCC", aprovat=True)
         ArtistaLocalitat.objects.create(
             artista=non_ppcc, municipi=None, localitat_manual="London"
         )
 
-        no_loc = Artista.objects.create(nom="NoLoc", lastfm_nom="X", aprovat=True)
+        no_loc = Artista.objects.create(nom="NoLoc", aprovat=True)
 
         names = sorted(Artista.objects.with_ppcc().values_list("nom", flat=True))
         assert names == ["PPCC"]
@@ -99,7 +90,7 @@ class TestArtistaQuerySetWithPpcc:
         m1 = Municipi.objects.create(nom="Lloret", comarca="Selva", territori=terr)
         m2 = Municipi.objects.create(nom="Tossa", comarca="Selva", territori=terr)
 
-        a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+        a = Artista.objects.create(nom="A", aprovat=True)
         ArtistaLocalitat.objects.create(artista=a, municipi=m1)
         ArtistaLocalitat.objects.create(artista=a, municipi=m2)
 

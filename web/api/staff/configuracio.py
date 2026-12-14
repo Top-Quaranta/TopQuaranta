@@ -73,7 +73,7 @@ _SECTION_MAP = {
     "penalitzacio_artista_per_canco": SECTION_RANKINGS,
     "coeficient_penalitzacio_top": SECTION_RANKINGS,
     "min_cancons_ranking_propi": SECTION_RANKINGS,
-    "min_escoltes_top": SECTION_RANKINGS,
+    "min_senyal_combinat": SECTION_RANKINGS,
     "ppcc_penalitzacio_per_posicio": SECTION_RANKINGS,
     # soft-cap scoring (all tunables together)
     "soft_cap_actiu": SECTION_SOFTCAP,

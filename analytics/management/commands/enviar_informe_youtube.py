@@ -1,11 +1,10 @@
-"""Daily report for the YouTube integration — active phase.
+"""Daily report for the YouTube integration.
 
-YouTube counts in the top since 2026-08-26, so the bootstrap questions
-this mail was built around — can the two signals be merged, what is the
-conversion factor — are answered and gone: the weight is editorial
-(`youtube_pes_escolta`), not measured. What the mail answers now, every
-morning: what does YouTube decide in today's top, what manual work is
-left (the 10 recerques), and is the signal still flowing.
+YouTube is the only signal of the top since 2026-12 (Last.fm retired,
+ADR-0018), so the questions this mail was built around — what does
+YouTube add next to Last.fm — are gone with the comparison. What it
+answers now, every morning: what manual work is left (the 10 recerques,
+the pending queues), and is the signal still flowing.
 
 **Still temporary.** The off switch is one line in
 `deploy/cron.topquaranta` — delete it when the recerques queue drains
@@ -25,7 +24,6 @@ from __future__ import annotations
 import datetime
 import logging
 import math
-from collections import defaultdict
 from urllib.parse import quote_plus, urlencode
 
 from django.conf import settings
@@ -40,7 +38,7 @@ from ingesta.clients import youtube as yt
 from ingesta.management.commands.descobrir_youtube import DEFAULT_BUDGET
 from music.constants import DIES_CADUCITAT
 from music.models import Artista, Canco, CancoYouTubeVideo
-from ranking.models import SenyalDiari, SenyalYouTube
+from ranking.models import SenyalYouTube
 from web.api.staff.correu import enllac_accio
 from web.api.staff.dashboard import comptadors
 from web.api.staff.estat import flux_cancons
@@ -49,144 +47,6 @@ from web.api.staff.pendents import cua_pendents
 logger = logging.getLogger(__name__)
 
 DASHBOARD_URL = "https://www.topquaranta.cat/staff/estat"
-
-
-# Marge al voltant de «fa set dies» per a buscar la foto de referència,
-# el mateix que fa `ranking.algorisme` amb SenyalDiari. Exigir la data
-# exacta és fràgil: un sol dia de cron perdut buidaria la comparació
-# sencera, i el correu diria «cap cançó» quan el que passa és que falta
-# una foto.
-_MARGE_DIES = 3
-
-
-def _increments(model, camp, fi, *, dies=7):
-    """`{canco_id: delta setmanal}` reescalat a set dies.
-
-    Agafa la foto més pròxima a `fi - dies` dins de `±_MARGE_DIES` i
-    divideix pel nombre real de dies transcorreguts, així una referència
-    de fa 5 o de fa 9 dies continua donant una xifra setmanal comparable.
-
-    Només serveix la sèrie de Last.fm: la de YouTube demana el detall per
-    vídeo i viu a `ranking.senyal_youtube.visualitzacions_setmanals`, que
-    és qui llig `SenyalYouTube` per al rànquing i per a este correu — dues
-    implementacions del mateix delta és com es desvien.
-    """
-    objectiu = fi - datetime.timedelta(days=dies)
-    des_de = objectiu - datetime.timedelta(days=_MARGE_DIES)
-    fins_a = objectiu + datetime.timedelta(days=_MARGE_DIES)
-
-    per = defaultdict(dict)
-    for s in model.objects.filter(error=False, data__gte=des_de, data__lte=fi):
-        v = getattr(s, camp)
-        if v is not None:
-            per[s.canco_id][s.data] = v
-
-    out = {}
-    for canco_id, fotos in per.items():
-        if fi not in fotos:
-            continue
-        candidates = [d for d in fotos if des_de <= d <= fins_a]
-        if not candidates:
-            continue
-        base = min(candidates, key=lambda d: abs((d - objectiu).days))
-        span = (fi - base).days
-        if span <= 0 or fotos[fi] < fotos[base]:
-            continue
-        out[canco_id] = (fotos[fi] - fotos[base]) * dies / span
-    return out
-
-
-def _efecte_al_top(today):
-    """Què decideix YouTube al top d'avui: quantes files i qui les mana.
-
-    Activa des del 2026-08-26, la pregunta ja no és «es poden juntar?»
-    sinó si la segona font continua fent el que es va decidir que fera:
-    omplir els buits que Last.fm no veu sense reordenar el que sí que
-    veu. Es calcula amb la configuració real, així que si el Miquel mou
-    el pes o el terra al panell, l'endemà el correu li conta l'efecte
-    del número nou.
-
-    Recalcula sense tocar res: llegeix els mateixos senyals que el
-    rànquing i compara el conjunt de candidates amb i sense la segona
-    font.
-    """
-    from ranking import senyal_youtube
-    from ranking.models import ConfiguracioGlobal
-    from ranking.senyal_youtube import visualitzacions_setmanals
-
-    cfg = ConfiguracioGlobal.load()
-    pes = int(getattr(cfg, "youtube_pes_escolta", 1000) or 1000)
-    terra_lfm = int(cfg.min_escoltes_top or 0)
-    terra_comb = int(getattr(cfg, "min_senyal_combinat", 200) or 0)
-
-    vives = Canco.objects.filter(
-        verificada=True,
-        activa=True,
-        data_llancament__gte=today - datetime.timedelta(days=DIES_CADUCITAT),
-    )
-    lfm = _increments(SenyalDiari, "lastfm_playcount", today)
-    yt = visualitzacions_setmanals(list(vives.values_list("id", flat=True)), today)
-
-    files = []
-    for codi in ("CAT", "VAL", "BAL", "ALT"):
-        ids = set(
-            vives.filter(
-                Q(artista__territoris__codi=codi)
-                | Q(artistes_col__territoris__codi=codi)
-            )
-            .distinct()
-            .values_list("id", flat=True)
-        )
-        ara = sorted(
-            (c for c in ids if lfm.get(c, 0) >= terra_lfm),
-            key=lambda c: -lfm.get(c, 0),
-        )[:40]
-        combinat = sorted(
-            (c for c in ids if lfm.get(c, 0) * pes + yt.get(c, 0) >= terra_comb),
-            key=lambda c: -(lfm.get(c, 0) * pes + yt.get(c, 0)),
-        )[:40]
-        # Per què entra cada fila nova. Sense separar-ho, «+11 noves»
-        # es llig com «YouTube n'ha portat onze», i pot no haver-ne
-        # portat cap: el terra combinat també deixa entrar cançons que
-        # el terra en escoltes deixava fora. Són tres causes distintes
-        # i excloents, i només la primera és mèrit de la segona font.
-        noves = set(combinat) - set(ara)
-        per_yt = sum(1 for c in noves if lfm.get(c, 0) * pes < terra_comb)
-        per_terra = sum(
-            1
-            for c in noves
-            if lfm.get(c, 0) * pes >= terra_comb and lfm.get(c, 0) < terra_lfm
-        )
-        files.append(
-            {
-                "codi": codi,
-                "ara": len(ara),
-                "amb_yt": len(combinat),
-                # Files que entren al top 40 i abans no hi eren.
-                "noves": len(noves),
-                # …que no hi entrarien sense les visualitzacions.
-                "noves_yt": per_yt,
-                # …que hi entren perquè el terra combinat és més baix.
-                "noves_terra": per_terra,
-                # …i la resta, que ja passaven els dos terres i pugen
-                # per reordenació.
-                "noves_ordre": len(noves) - per_yt - per_terra,
-                # …i en quantes mana YouTube per damunt de Last.fm.
-                "mana_yt": sum(
-                    1 for c in combinat if yt.get(c, 0) > lfm.get(c, 0) * pes
-                ),
-            }
-        )
-    # `actiu` hauria de ser sempre cert des del 26/08: si un dia no ho
-    # és, la història per vídeo s'ha perdut i el correu ho ha de dir en
-    # roig, no amagar el bloc.
-    dies_minims = int(getattr(cfg, "youtube_dies_minims", 7) or 0)
-    return {
-        "actiu": senyal_youtube.actiu(today, dies_minims),
-        "pes": pes,
-        "terra": terra_comb,
-        "territoris": files,
-    }
 
 
 def _sense_video(qs):
@@ -233,7 +93,7 @@ def _cerca_yt(*parts) -> str:
     )
 
 
-def _accions(en_finestra, cegues, n=_ACCIONS_DIA):
+def _accions(en_finestra, n=_ACCIONS_DIA):
     """Les recerques del dia: què buscar, per què, i on es desa la resposta.
 
     Tot el que hi ha ací és feina que **només** pot fer una persona: el
@@ -246,9 +106,9 @@ def _accions(en_finestra, cegues, n=_ACCIONS_DIA):
     1. **Artista sense cap canal** — ni Topic ni propi, i ningú ho ha
        mirat. Cap cançó seua es pot mesurar per YouTube. Un sol canal
        en desbloqueja totes de colp.
-    2. **Cançó del punt cec sense vídeo** — Last.fm no la veu i YouTube
-       tampoc: avui no pot entrar al top per cap via. Enganxar un
-       enllaç la connecta eixa mateixa nit.
+    2. **Cançó sense vídeo** — YouTube és l'únic senyal del top: sense
+       vídeo enllaçat no hi pot entrar. Enganxar un enllaç la connecta
+       eixa mateixa nit.
     3. **Canal propi de l'artista** — ja el mesurem per l'Art Track,
        però el videoclip té molt més públic. Primer els que ja surten
        al top, que és on el senyal que falta pesa més.
@@ -260,10 +120,6 @@ def _accions(en_finestra, cegues, n=_ACCIONS_DIA):
     """
     accions: list[dict] = []
     sense_video = _sense_video(en_finestra).filter(youtube_revisat=False)
-    cegues_ids = set(
-        _sense_video(cegues).filter(youtube_revisat=False).values_list("id", flat=True)
-    )
-
     # ── 1. Artistes totalment invisibles ────────────────────────────
     # Només aprovats. Una cançó pot ser vàlida amb l'artista principal
     # encara pendent —«Hores Extres» de Sr. À hi és pels col·laboradors
@@ -297,22 +153,19 @@ def _accions(en_finestra, cegues, n=_ACCIONS_DIA):
             }
         )
 
-    # ── 2. Cançons del punt cec sense cap carril ────────────────────
+    # ── 2. Cançons sense cap carril ─────────────────────────────────
     # Les més recents primer: una novetat sense senyal és una absència
     # que es nota esta setmana, no d'ací a un any.
-    cegues_files = (
-        sense_video.filter(id__in=cegues_ids)
-        .select_related("artista")
-        .order_by("-data_llancament", "pk")[:_QUOTA_CEGUES]
-    )
+    cegues_files = sense_video.select_related("artista").order_by(
+        "-data_llancament", "pk"
+    )[:_QUOTA_CEGUES]
     for c in cegues_files:
         accions.append(
             {
                 "tipus": "canco",
                 "titol": c.nom,
                 "sub": c.artista.nom if c.artista else "",
-                "motiu": "Last.fm no la veu i no té vídeo: avui no pot "
-                "entrar al top per cap via",
+                "motiu": "No té vídeo: avui no pot entrar al top",
                 "cerca": _cerca_yt(c.artista.nom if c.artista else "", c.nom),
                 "on": f"/staff/cancons/{c.pk}",
             }
@@ -378,11 +231,7 @@ def _accions(en_finestra, cegues, n=_ACCIONS_DIA):
                     "tipus": "canco",
                     "titol": c.nom,
                     "sub": c.artista.nom if c.artista else "",
-                    "motiu": (
-                        "Last.fm no la veu i no té vídeo"
-                        if c.pk in cegues_ids
-                        else "sense vídeo: només la veu Last.fm"
-                    ),
+                    "motiu": "No té vídeo: avui no pot entrar al top",
                     "cerca": _cerca_yt(c.artista.nom if c.artista else "", c.nom),
                     "on": f"/staff/cancons/{c.pk}",
                 }
@@ -740,22 +589,10 @@ def build_context(today: datetime.date) -> dict:
         ).distinct()
         per_territori.append({"codi": codi, **_cobertura(qs)})
 
-    # ── El punt cec: cançons sense senyal de Last.fm ─────────────────
-    amb_lastfm = set(
-        SenyalDiari.objects.filter(
-            canco__in=en_finestra,
-            data__gte=today - datetime.timedelta(days=14),
-            error=False,
-            lastfm_playcount__isnull=False,
-        ).values_list("canco_id", flat=True)
-    )
-    cegues = en_finestra.exclude(id__in=amb_lastfm)
-    punt_cec = _cobertura(cegues)
-
     # ── Senyal recollit ─────────────────────────────────────────────
     snap_avui = SenyalYouTube.objects.filter(data=today)
     # Amb quantes n'hi ha prou per a produir un increment setmanal: cal
-    # una línia base d'almenys 4 dies enrere, igual que a Last.fm.
+    # una línia base d'almenys 4 dies enrere.
     base = today - datetime.timedelta(days=4)
     amb_historial = (
         SenyalYouTube.objects.filter(data__lte=base, error=False)
@@ -793,11 +630,9 @@ def build_context(today: datetime.date) -> dict:
             "elegibles": en_finestra.count(),
             "territoris": per_territori,
         },
-        "punt_cec": punt_cec,
-        "accions": _accions(en_finestra, cegues),
+        "accions": _accions(en_finestra),
         "pendents": _pendents(today),
         "artistes_pendents": _artistes_pendents(),
-        "efecte_top": _efecte_al_top(today),
         "senyal": {
             "avui": snap_avui.filter(error=False).count(),
             "errors": snap_avui.filter(error=True).count(),
@@ -826,7 +661,6 @@ def render_text(ctx: dict) -> str:
     a = ctx["aparellament"]
     s = ctx["senyal"]
     ac = ctx["accions"]
-    e = ctx["efecte_top"]
     lines = [f"TOPQUARANTA · BRIEF DIARI · {ctx['avui']}"]
     if ctx["tasques"]:
         lines += ["", "TASQUES PENDENTS"]
@@ -846,17 +680,6 @@ def render_text(ctx: dict) -> str:
                 ", onboarding fet" if u["onboarding"] else ", onboarding pendent"
             )
             lines += [f"  {u['dia']:%d/%m} {u['email']} · {estat}"]
-    lines += [
-        "",
-        f"EL TOP AMB YOUTUBE · {'actiu' if e['actiu'] else 'INACTIU!'} · "
-        f"pes {e['pes']} · terra {e['terra']}",
-    ]
-    lines += [
-        f"  {t['codi']:<5} {t['ara']}/40 → {t['amb_yt']}/40 · "
-        f"+{t['noves']} noves ({t['noves_yt']} per YT, {t['noves_terra']} "
-        f"pel terra, {t['noves_ordre']} per ordre) · mana YT: {t['mana_yt']}"
-        for t in e["territoris"]
-    ]
     lines += [
         "",
         f"LES {len(ac['files'])} RECERQUES D'AVUI",
@@ -936,10 +759,6 @@ def render_text(ctx: dict) -> str:
         for t in a["territoris"]
     ]
     lines += [
-        "",
-        "PUNT CEC (cançons sense senyal de Last.fm)",
-        f"  Ja tenen YouTube          {ctx['punt_cec']['fetes']}/"
-        f"{ctx['punt_cec']['total']} ({ctx['punt_cec']['pct']}%)",
         "",
         "SENYAL",
         f"  Snapshots d'avui          {s['avui']} correctes, {s['errors']} amb error",

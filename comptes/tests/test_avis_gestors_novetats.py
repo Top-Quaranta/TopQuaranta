@@ -26,7 +26,7 @@ def _gestor_amb_artista():
     u = Usuari.objects.create_user(
         email="samu@example.test", password="x", username="samu"
     )
-    a = Artista.objects.create(nom="SAMU", lastfm_nom="SAMU", aprovat=True)
+    a = Artista.objects.create(nom="SAMU", aprovat=True)
     ua = UserArtista.objects.create(
         usuari=u, artista=a, verificat=True, estat=UserArtista.ESTAT_APROVAT
     )

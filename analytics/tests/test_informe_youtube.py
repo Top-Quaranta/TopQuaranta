@@ -32,9 +32,7 @@ def _canco(nom, *, artista, video="", dies=10):
 
 @pytest.mark.django_db
 def test_report_counts_coverage_and_the_blind_spot():
-    a = Artista.objects.create(
-        nom="A", lastfm_nom="A", aprovat=True, youtube_channel_id="UC1"
-    )
+    a = Artista.objects.create(nom="A", aprovat=True, youtube_channel_id="UC1")
     a.youtube_checked_at = timezone.now()
     a.save()
     _canco("amb video", artista=a, video="v1")
@@ -49,8 +47,6 @@ def test_report_counts_coverage_and_the_blind_spot():
     # promise.
     assert "DESCOBRIMENT" in body
     assert re.search(r"Cançons connectades\s+1/2\b", body)
-    # Neither track has Last.fm signal, so both are blind spot; one covered.
-    assert re.search(r"Ja tenen YouTube\s+1/2\b.*50%", body)
 
 
 @pytest.mark.django_db
@@ -65,7 +61,7 @@ def test_report_sends_html_and_survives_an_empty_catalogue():
 
 @pytest.mark.django_db
 def test_snapshot_errors_surface_as_incidents():
-    a = Artista.objects.create(nom="A", lastfm_nom="A", aprovat=True)
+    a = Artista.objects.create(nom="A", aprovat=True)
     c = _canco("t", artista=a, video="v1")
     SenyalYouTube.objects.create(
         canco=c,
@@ -88,7 +84,7 @@ def test_eta_uses_capacity_until_there_is_real_history():
     budget actually covers it in a week. Projecting from capacity — and
     saying so — beats a precise-looking wrong number."""
     for i in range(30):
-        a = Artista.objects.create(nom=f"a{i}", lastfm_nom=f"a{i}", aprovat=True)
+        a = Artista.objects.create(nom=f"a{i}", aprovat=True)
         _canco(f"t{i}", artista=a)
         if i < 3:
             a.youtube_checked_at = timezone.now()

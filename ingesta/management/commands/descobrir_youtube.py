@@ -1,19 +1,16 @@
 """Resolve artists to their YouTube Topic channel and match their tracks.
 
 The expensive half of the YouTube integration: `search.list` costs 100
-of the 10.000 daily quota units, so this can only ever resolve ~90
-artists a day. Everything else (`channels.list`, `playlistItems.list`)
-costs 1 unit and is noise by comparison.
+of the 10.000 daily quota units. Three phases share the budget, cheap
+work before expensive work:
 
-**Order matters more than speed.** Resolving alphabetically would spend
-three weeks before touching the artists we actually care about, so the
-queue is:
-
-  1. artists with in-window tracks that have NO valid Last.fm signal —
-     the blind spot the whole exercise exists to fill (~600 tracks over
-     a few hundred artists, so covered in the first days);
-  2. the rest of VAL / BAL;
-  3. CAT and everything else, which already has usable Last.fm data.
+  1. artists with in-window tracks and no Topic channel yet (one search
+     each; VAL / BAL first, they are the thinnest);
+  2. the official channels staff confirmed (a unit or two each);
+  3. one search per ARTIST with songs that still have no Art Track,
+     newest release first — the only way to find one since YouTube
+     stopped listing a Topic channel's videos (2026-11). A channel with
+     more videos than one page is then asked song by song.
 
 Matching is deliberately conservative. An Art Track title comes from
 the distributor's delivery, so an exact match on the normalised title
@@ -41,10 +38,9 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from ingesta.clients import youtube as yt
-from ingesta.clients.lastfm import _normalize_track
+from ingesta.titols import normalize_track
 from music.constants import DIES_CADUCITAT
 from music.models import Artista, Canco, CancoYouTubeVideo
-from ranking.models import SenyalDiari
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +55,7 @@ REINTENT_DIES = 30
 
 
 def _norm(s: str) -> str:
-    return _normalize_track(s or "").lower().strip()
+    return normalize_track(s or "").lower().strip()
 
 
 # What may legitimately trail a song title on a band's own channel.
@@ -121,7 +117,7 @@ def _conte_titol(titol_video: str, titol_canco: str, artista: str) -> bool:
 
 
 def _cua(limit: int | None) -> list[Artista]:
-    """Artists still needing a Topic channel, blind spot first."""
+    """Artists still needing a Topic channel, VAL / BAL first."""
     today = timezone.localdate()
     cutoff = today - datetime.timedelta(days=DIES_CADUCITAT)
     reintent = timezone.now() - datetime.timedelta(days=REINTENT_DIES)
@@ -133,15 +129,6 @@ def _cua(limit: int | None) -> list[Artista]:
     en_finestra = Canco.objects.filter(
         verificada=True, activa=True, data_llancament__gte=cutoff
     )
-    senyal_ok = set(
-        SenyalDiari.objects.filter(
-            canco__in=en_finestra,
-            data__gte=today - datetime.timedelta(days=14),
-            error=False,
-            lastfm_playcount__isnull=False,
-        ).values_list("canco_id", flat=True)
-    )
-    cegues = en_finestra.exclude(id__in=senyal_ok)
 
     def _ordena(qs):
         return list(
@@ -153,7 +140,6 @@ def _cua(limit: int | None) -> list[Artista]:
     vist: set[int] = set()
     cua: list[Artista] = []
     for tram in (
-        pendents.filter(cancons__in=cegues),
         pendents.filter(territoris__codi__in=["VAL", "BAL"], cancons__in=en_finestra),
         pendents.filter(cancons__in=en_finestra),
     ):
@@ -167,36 +153,60 @@ def _cua(limit: int | None) -> list[Artista]:
     return cua
 
 
-def _amb_topic_pendent() -> list[Artista]:
-    """Artists already discovered whose in-window songs still lack an Art Track.
+# An Art Track is generated a day or two after release, so a fresh song
+# that misses is worth asking about again soon; an older one that misses
+# probably has none, and each question costs 100 units.
+CANCO_FRESCA_DIES = 14
+REINTENT_CANCO_FRESCA_DIES = 2
+# Past this age a miss is final: an Art Track that has not appeared in
+# three months will not, and ~1.000 old songs re-asked monthly would cost
+# a third of the daily quota for ever. Staff can still paste a link.
+CANCO_RECENT_DIES = 90
 
-    `_cua` only ever yields artists with NO channel, so an artist is
-    resolved once and never returns — and every release after that day
-    goes unmatched. It is the same hole `_amb_canal_oficial` closed for
-    the official lane, and on the Topic lane it was doing the real
-    damage: of the 101 songs released since YouTube became a signal and
-    still without a lane, 98 belong to artists whose channel was already
-    resolved, and 0 of the 181 rows published in the top-40 lacked one
-    (audit 2026-09-26). A song without a lane is measured on Last.fm
-    alone against rivals measured mostly on views, so it charts the one
-    week the fresh-release branch inflates it and then drops out.
 
-    The uploads playlist is already stored, so this costs `COST_LIST` per
-    page and never a `search.list`. Least-covered artists first, so a
-    short budget spends on the ones missing the most.
+def _cancons_sense_art_track() -> list[Canco]:
+    """In-window songs with no Art Track whose artist has a Topic channel.
+
+    Newest release first: they are the ones the chart is missing. Until
+    2026-11 this was done per ARTIST for one unit, by listing the Topic
+    channel's uploads playlist. YouTube stopped serving that playlist
+    ("cannot be found", `videoCount` 0 on every Topic channel) and from
+    2026-11-05 not one new song was matched: 0 of the 233 released in
+    the following month had an Art Track (2026-12-03). The search index
+    still finds them: one `search.list` per artist, see `handle`.
+
+    A miss is remembered (`youtube_cercat_at`) so it is not paid for
+    again every night: retried after 2 days while the release is fresh,
+    monthly up to 90 days, never after. Songs staff marked as reviewed
+    are left alone.
     """
-    cutoff = timezone.localdate() - datetime.timedelta(days=DIES_CADUCITAT)
+    ara = timezone.now()
+    avui = timezone.localdate()
+    cutoff = avui - datetime.timedelta(days=DIES_CADUCITAT)
+    fresca = avui - datetime.timedelta(days=CANCO_FRESCA_DIES)
     return list(
-        Artista.objects.exclude(youtube_uploads_playlist="")
-        .filter(
-            cancons__verificada=True,
-            cancons__activa=True,
-            cancons__data_llancament__gte=cutoff,
-            cancons__youtube_video_id="",
+        Canco.objects.filter(
+            verificada=True,
+            activa=True,
+            data_llancament__gte=cutoff,
+            youtube_video_id="",
+            youtube_revisat=False,
         )
-        .annotate(n_orfes=Count("cancons", distinct=True))
-        .order_by("-n_orfes", "pk")
-        .distinct()
+        .exclude(artista__youtube_channel_id="")
+        .filter(
+            Q(youtube_cercat_at__isnull=True)
+            | Q(
+                data_llancament__gte=fresca,
+                youtube_cercat_at__lt=ara
+                - datetime.timedelta(days=REINTENT_CANCO_FRESCA_DIES),
+            )
+            | Q(
+                data_llancament__gte=avui - datetime.timedelta(days=CANCO_RECENT_DIES),
+                youtube_cercat_at__lt=ara - datetime.timedelta(days=REINTENT_DIES),
+            )
+        )
+        .select_related("artista")
+        .order_by("-data_llancament", "pk")
     )
 
 
@@ -245,7 +255,6 @@ class Command(BaseCommand):
         gastat = 0
         trobats = 0
         sense = 0
-        aparellades = 0
         repassades = 0
         aparellades_oficial = 0
         try:
@@ -266,46 +275,21 @@ class Command(BaseCommand):
                     artista.save(update_fields=["youtube_checked_at"])
                     continue
 
-                playlist = yt.uploads_playlist(channel)
-                gastat += yt.COST_LIST
                 artista.youtube_channel_id = channel
-                artista.youtube_uploads_playlist = playlist or ""
-                artista.save(
-                    update_fields=[
-                        "youtube_channel_id",
-                        "youtube_uploads_playlist",
-                        "youtube_checked_at",
-                    ]
-                )
+                artista.save(update_fields=["youtube_channel_id", "youtube_checked_at"])
                 trobats += 1
-                if not playlist:
-                    continue
-
-                videos = yt.playlist_videos(playlist)
-                gastat += yt.COST_LIST * max(1, (len(videos) + 49) // 50)
-                aparellades += self._aparella(artista, videos)
+                # Its songs get their Art Track in the per-song phase
+                # below: a Topic channel no longer lists its videos.
 
                 # Second lane: the artist's OWN channel, but only when a
                 # human has designated it. Never guessed — see the field
                 # comment on `Artista.youtube_canal_oficial`.
                 if artista.youtube_canal_oficial:
                     gastat += self._carril_oficial(artista)
-            # Second phase: re-enumerate the TOPIC channel of artists
-            # already discovered, so their later releases get an Art
-            # Track. See `_amb_topic_pendent` for why this is where the
-            # catalogue was losing its dominant signal.
-            for artista in _amb_topic_pendent():
-                cost_estimat = yt.COST_LIST * 8
-                if gastat + cost_estimat > budget:
-                    self.stdout.write("Pressupost exhaurit (repàs del Topic).")
-                    break
-                if dry:
-                    continue
-                videos = yt.playlist_videos(artista.youtube_uploads_playlist)
-                gastat += yt.COST_LIST * max(1, (len(videos) + 49) // 50)
-                repassades += self._aparella(artista, videos)
-
-            # Third phase: enumerate OFFICIAL channels. Decoupled from
+            # Second phase: enumerate OFFICIAL channels. Before the
+            # per-song searches on purpose: it costs units, they cost
+            # hundreds, and whatever runs last is what a short budget
+            # starves. Decoupled from
             # discovery on purpose — a channel confirmed from the staff
             # queue (or the seeder) lands AFTER the artist's Topic pass,
             # and without this loop it would never be scanned: the day the
@@ -322,22 +306,60 @@ class Command(BaseCommand):
                     continue
                 gastat += self._carril_oficial(artista)
                 aparellades_oficial += self._aparella_oficial_count
+            # Third phase: the Art Track of each song that still lacks
+            # one. The queue is per song (newest release first) but the
+            # question is per ARTIST: one title-less search lists the
+            # Topic channel's newest videos and matches every pending
+            # song of theirs at once. Only a channel too big for one
+            # page is then asked song by song.
+            sencer: dict[int, bool] = {}  # artist pk -> the page showed it all
+            for canco in _cancons_sense_art_track():
+                if dry:
+                    continue
+                artista = canco.artista
+                if artista.pk not in sencer:
+                    if gastat + yt.COST_SEARCH > budget:
+                        self.stdout.write("Pressupost exhaurit (cerca d'Art Tracks).")
+                        break
+                    videos = yt.search_channel_videos(artista.youtube_channel_id)
+                    gastat += yt.COST_SEARCH
+                    sencer[artista.pk] = len(videos) < yt.PAGINA_CERCA
+                    if sencer[artista.pk]:
+                        # We saw the whole channel, so it answered for
+                        # every pending song. Stamped only after the call
+                        # returned: a quota death raises above and must
+                        # not be recorded as "has none".
+                        Canco.objects.filter(
+                            artista=artista, youtube_video_id=""
+                        ).update(youtube_cercat_at=timezone.now())
+                    repassades += self._aparella(artista, videos)
+                if sencer[artista.pk]:
+                    continue
+                if not Canco.objects.filter(pk=canco.pk, youtube_video_id="").exists():
+                    continue
+                if gastat + yt.COST_SEARCH > budget:
+                    self.stdout.write("Pressupost exhaurit (cerca d'Art Tracks).")
+                    break
+                videos = yt.search_channel_videos(artista.youtube_channel_id, canco.nom)
+                gastat += yt.COST_SEARCH
+                Canco.objects.filter(pk=canco.pk).update(
+                    youtube_cercat_at=timezone.now()
+                )
+                repassades += self._aparella(artista, videos)
         except yt.QuotaExhausted as exc:
             self.stdout.write(self.style.WARNING(f"Quota de YouTube exhaurida: {exc}"))
 
         self.stdout.write(
             self.style.SUCCESS(
                 f"Canals trobats: {trobats} · sense canal: {sense} · "
-                f"cançons aparellades: {aparellades} · repassant el Topic: "
-                f"{repassades} · vídeos del carril oficial: "
+                f"cançons aparellades per cerca: {repassades} · "
+                f"vídeos del carril oficial: "
                 f"{aparellades_oficial} · quota gastada: {gastat}"
             )
         )
         # WORK_DONE protocol: tq-run surfaces this so a run that resolves
         # nothing several days running is visible instead of silently OK.
-        self.stdout.write(
-            f"WORK_DONE={trobats + aparellades + repassades + aparellades_oficial}"
-        )
+        self.stdout.write(f"WORK_DONE={trobats + repassades + aparellades_oficial}")
 
     def _carril_oficial(self, artista: Artista) -> int:
         """Enumerate the official channel and attach its videos.

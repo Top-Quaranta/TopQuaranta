@@ -149,7 +149,6 @@ def proposta_aprovar(request: Request, pk: int) -> Response:
     with transaction.atomic():
         artista = Artista.objects.create(
             nom=p.nom,
-            lastfm_nom=p.nom,
             aprovat=True,
             auto_descobert=False,
             font_descoberta="proposta_usuari",

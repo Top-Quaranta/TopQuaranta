@@ -4,7 +4,7 @@ from io import StringIO
 import pytest
 from django.core.management import call_command
 
-from ranking.models import ConfiguracioGlobal, SenyalDiari, TopProvisional
+from ranking.models import ConfiguracioGlobal, SenyalYouTube, TopProvisional
 
 # These used to be gated on PostgreSQL, from the days the algorithm was
 # raw SQL (DISTINCT ON, ::text casts). v2.0 is pure ORM, the test settings
@@ -24,7 +24,7 @@ class TestCalcularRankingCommand:
         cat, _ = Territori.objects.get_or_create(
             codi="CAT", defaults={"nom": "Catalunya"}
         )
-        artista = Artista.objects.create(nom="Feliu", lastfm_nom="Feliu", aprovat=True)
+        artista = Artista.objects.create(nom="Feliu", aprovat=True)
         artista.territoris.add(cat)
         # Relative to today: a hardcoded date silently ages out of the
         # 365-day window and takes the whole file down with it.
@@ -47,20 +47,17 @@ class TestCalcularRankingCommand:
             )
             cancons.append(c)
 
-        # 7 days of signal that GROWS. `lastfm_playcount` is cumulative,
-        # so a flat series means zero plays this week and the song is
-        # filtered out by `min_escoltes_top` — which is exactly what the
-        # old fixture did, and why these tests failed the moment they
-        # were allowed to run.
+        # Two snapshots a week apart, growing: a flat counter is zero
+        # views this week and the song is filtered out by the floor.
         today = date.today()
-        for day_offset in range(7):
-            d = today - timedelta(days=day_offset)
-            for j, c in enumerate(cancons):
-                SenyalDiari.objects.create(
+        for j, c in enumerate(cancons):
+            for dies, views in ((7, (j + 1) * 1000), (0, (j + 1) * 1000 + 600)):
+                SenyalYouTube.objects.create(
                     canco=c,
-                    data=d,
-                    lastfm_playcount=(j + 1) * 1000 + (6 - day_offset) * 100,
-                    lastfm_listeners=(j + 1) * 100,
+                    data=today - timedelta(days=dies),
+                    views=views,
+                    n_videos=1,
+                    views_per_video={"v1": views},
                     error=False,
                 )
 

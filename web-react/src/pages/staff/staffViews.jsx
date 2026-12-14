@@ -215,12 +215,6 @@ export const STAFF_GROUPS = [
     label: "Diagnòstic",
     items: [
       {
-        to: "/staff/senyal",
-        label: "Senyal",
-        title: "Senyal diari",
-        desc: "Dades brutes Last.fm (playcount + listeners) per dia.",
-      },
-      {
         to: "/staff/historial",
         label: "Historial",
         title: "Historial de decisions",

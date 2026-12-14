@@ -8,7 +8,7 @@ in Catalan is alive and growing.
 Not as an opinion. As data.
 
 Every Saturday a single number becomes visible: the top 40 songs, per
-territory, computed from real listening on Last.fm. The number is
+territory, computed from real views on YouTube. The number is
 reproducible (every coefficient is logged publicly). The code is open.
 The data license is CC BY.
 
@@ -64,11 +64,12 @@ commitments are.
 
 TopQuaranta measures what plays. It does not host music, does not
 stream, does not link-out aggressively to a specific platform. We
-count Last.fm scrobbles; Last.fm is the instrument, not the subject.
+count YouTube views; YouTube is the instrument, not the subject.
 
-If a new platform displaces Last.fm as the dominant listening
-signal, we switch to it. The project is platform-agnostic by
-construction.
+If a platform stops being a usable listening signal, we switch. We
+already did once: Last.fm was the instrument until December 2026, when
+it closed its API to free accounts. The project is platform-agnostic
+by construction.
 
 ### No surveillance
 

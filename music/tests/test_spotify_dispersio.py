@@ -44,7 +44,7 @@ def _enrich(canco, principal_id: str, all_ids: list[str], status="found"):
 
 @pytest.mark.django_db
 def test_clean_mapping_dispersion_1():
-    a = Artista.objects.create(nom="EXEMPLE Clean", lastfm_nom="EXEMPLE Clean")
+    a = Artista.objects.create(nom="EXEMPLE Clean")
     al = Album.objects.create(artista=a, nom="EXEMPLE A")
     for i in range(3):
         c = _canco(a, al, i)
@@ -59,7 +59,7 @@ def test_clean_mapping_dispersion_1():
 
 @pytest.mark.django_db
 def test_mixed_mapping_dispersion_n():
-    a = Artista.objects.create(nom="EXEMPLE Mixed", lastfm_nom="EXEMPLE Mixed")
+    a = Artista.objects.create(nom="EXEMPLE Mixed")
     al = Album.objects.create(artista=a, nom="EXEMPLE M")
     for i, pid in enumerate(["ARTA", "ARTB", "ARTC", "ARTA"]):
         c = _canco(a, al, 100 + i)
@@ -75,7 +75,7 @@ def test_mixed_mapping_dispersion_n():
 def test_collaborators_do_not_inflate_dispersion():
     """The full artists[] list might include guests; only the principal
     artist counts toward dispersion."""
-    a = Artista.objects.create(nom="EXEMPLE Coll", lastfm_nom="EXEMPLE Coll")
+    a = Artista.objects.create(nom="EXEMPLE Coll")
     al = Album.objects.create(artista=a, nom="EXEMPLE C")
     c1 = _canco(a, al, 200)
     c2 = _canco(a, al, 201)
@@ -93,7 +93,7 @@ def test_collaborators_do_not_inflate_dispersion():
 @pytest.mark.django_db
 def test_not_found_cancons_excluded():
     """Status != found contributes nothing to dispersion."""
-    a = Artista.objects.create(nom="EXEMPLE NF", lastfm_nom="EXEMPLE NF")
+    a = Artista.objects.create(nom="EXEMPLE NF")
     al = Album.objects.create(artista=a, nom="EXEMPLE N")
     c1 = _canco(a, al, 300)
     c2 = _canco(a, al, 301)
@@ -109,8 +109,8 @@ def test_not_found_cancons_excluded():
 
 @pytest.mark.django_db
 def test_subset_filter_only_updates_those_artistas():
-    a1 = Artista.objects.create(nom="EXEMPLE S1", lastfm_nom="EXEMPLE S1")
-    a2 = Artista.objects.create(nom="EXEMPLE S2", lastfm_nom="EXEMPLE S2")
+    a1 = Artista.objects.create(nom="EXEMPLE S1")
+    a2 = Artista.objects.create(nom="EXEMPLE S2")
     al1 = Album.objects.create(artista=a1, nom="EXEMPLE Al1")
     al2 = Album.objects.create(artista=a2, nom="EXEMPLE Al2")
     _enrich(_canco(a1, al1, 400), "ART1", ["ART1"])
@@ -127,7 +127,7 @@ def test_subset_filter_only_updates_those_artistas():
 
 @pytest.mark.django_db
 def test_artist_with_no_enriched_cancons_keeps_null():
-    a = Artista.objects.create(nom="EXEMPLE Z", lastfm_nom="EXEMPLE Z")
+    a = Artista.objects.create(nom="EXEMPLE Z")
     al = Album.objects.create(artista=a, nom="EXEMPLE Z")
     _canco(a, al, 500)
     # Stays not_attempted -> no signal.

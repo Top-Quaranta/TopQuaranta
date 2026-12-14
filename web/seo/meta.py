@@ -117,7 +117,7 @@ def for_homepage() -> Meta:
         title="TopQuaranta — Rànquing setmanal de música en català",
         description=_trim(
             "El rànquing setmanal de música en català als Països Catalans. "
-            "Mesurem què sona a Last.fm cada setmana per demostrar que la "
+            "Mesurem què sona a YouTube cada setmana per demostrar que la "
             "nostra música no para de créixer."
         ),
         canonical_url=f"{CANONICAL_HOST}/",
@@ -135,7 +135,7 @@ def for_top(territori: str | None = None) -> Meta:
         description=_trim(
             f"Les 40 cançons en català més escoltades de {nom} aquesta setmana, "
             "actualitzat cada dissabte. Top setmanal mesurat amb dades reals "
-            "de Last.fm i Deezer."
+            "de YouTube i Deezer."
         ),
         canonical_url=f"{CANONICAL_HOST}/top",
         og_image=f"{CANONICAL_HOST}/og/top/{territori}.png",
@@ -297,7 +297,7 @@ def for_com_funciona() -> Meta:
         title="Com funciona TopQuaranta · El rànquing de música en català",
         description=_trim(
             "Com mesurem el top setmanal de música en català: dades reals "
-            "d'escoltes a Last.fm, fórmula pública i revisió humana. Reproduïble."
+            "de visualitzacions a YouTube, fórmula pública i revisió humana. Reproduïble."
         ),
         canonical_url=f"{CANONICAL_HOST}/com-funciona",
         og_image=f"{CANONICAL_HOST}/og/home.png",

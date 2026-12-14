@@ -48,9 +48,7 @@ def _amb_canco_viva(a):
 
 @pytest.fixture
 def artista():
-    return _amb_canco_viva(
-        Artista.objects.create(nom="Sense IG", lastfm_nom="Sense IG", aprovat=True)
-    )
+    return _amb_canco_viva(Artista.objects.create(nom="Sense IG", aprovat=True))
 
 
 def _noms(res):
@@ -113,7 +111,6 @@ def test_a_refused_handle_comes_back_to_the_queue(staff_client):
     a = _amb_canco_viva(
         Artista.objects.create(
             nom="Suu",
-            lastfm_nom="Suu",
             aprovat=True,
             instagram_url="https://www.instagram.com/tontaca13/",
             instagram_revisat=True,
@@ -137,7 +134,6 @@ def test_a_refused_handle_comes_back_to_the_queue(staff_client):
 def test_setting_a_new_url_clears_the_refusal(staff_client):
     a = Artista.objects.create(
         nom="Suu2",
-        lastfm_nom="Suu2",
         aprovat=True,
         instagram_rebutjat_url="https://www.instagram.com/tontaca13/",
     )
@@ -165,7 +161,6 @@ def test_accepting_a_url_consumes_the_suggestion(staff_client):
     that is already made."""
     a = Artista.objects.create(
         nom="Sobre Mi Gata",
-        lastfm_nom="Sobre Mi Gata",
         aprovat=True,
         instagram_suggerit="sobremigata",
     )
@@ -190,7 +185,6 @@ def test_dismissing_a_suggestion_keeps_the_artist_pending(staff_client):
     a = _amb_canco_viva(
         Artista.objects.create(
             nom="Sellen",
-            lastfm_nom="Sellen",
             aprovat=True,
             instagram_suggerit="john_sellen",
         )
@@ -219,8 +213,8 @@ def test_the_queue_hides_artists_with_no_live_song(staff_client):
 
     from music.models import Album, Canco
 
-    sense_res = Artista.objects.create(nom="Fòssil", lastfm_nom="Fòssil", aprovat=True)
-    amb_viva = Artista.objects.create(nom="Actiu", lastfm_nom="Actiu", aprovat=True)
+    sense_res = Artista.objects.create(nom="Fòssil", aprovat=True)
+    amb_viva = Artista.objects.create(nom="Actiu", aprovat=True)
     alb = Album.objects.create(
         artista=amb_viva, nom="X", data_llancament=date.today() - timedelta(days=3)
     )
@@ -254,7 +248,7 @@ def test_ties_break_by_newest_song(staff_client):
     from music.models import Album, Canco
 
     def _mk(nom, dies):
-        a = Artista.objects.create(nom=nom, lastfm_nom=nom, aprovat=True)
+        a = Artista.objects.create(nom=nom, aprovat=True)
         alb = Album.objects.create(
             artista=a, nom="X", data_llancament=date.today() - timedelta(days=dies)
         )
@@ -286,7 +280,6 @@ def test_a_dismissed_suggestion_is_remembered(staff_client):
     a = _amb_canco_viva(
         Artista.objects.create(
             nom="Repetit",
-            lastfm_nom="Repetit",
             aprovat=True,
             instagram_suggerit="compte_dolent",
         )
@@ -310,7 +303,6 @@ def test_accepting_is_not_dismissing(staff_client):
     a = _amb_canco_viva(
         Artista.objects.create(
             nom="Acceptat",
-            lastfm_nom="Acceptat",
             aprovat=True,
             instagram_suggerit="compte_bo",
         )

@@ -38,7 +38,6 @@ def test_descartar_songless_placeholder_tombstones_not_deletes(staff_client):
     deleted: the row survives with aprovat=False, pendent_review=False."""
     a = Artista.objects.create(
         nom="Tremenda Jauría",
-        lastfm_nom="Tremenda Jauría",
         aprovat=False,
         pendent_review=True,
         auto_descobert=True,
@@ -58,9 +57,7 @@ def test_descartar_songless_placeholder_tombstones_not_deletes(staff_client):
 def test_descartar_keeps_artist_with_verified_tracks(staff_client):
     """(c) Discarding a pendent that has verified tracks still works:
     pendent_review drops to False, the row (and its songs) stay."""
-    a = Artista.objects.create(
-        nom="Amb Cançons", lastfm_nom="Amb Cançons", aprovat=False, pendent_review=True
-    )
+    a = Artista.objects.create(nom="Amb Cançons", aprovat=False, pendent_review=True)
     alb = Album.objects.create(artista=a, nom="Disc", slug="disc-desc")
     Canco.objects.create(
         artista=a, album=alb, nom="Tema", slug="tema-desc", verificada=True, activa=True
@@ -78,7 +75,6 @@ def test_descartar_drops_from_pendents_list(staff_client):
     """The tombstoned artist no longer appears in the pendents queue."""
     a = Artista.objects.create(
         nom="The Fades",
-        lastfm_nom="The Fades",
         aprovat=False,
         pendent_review=True,
         font_descoberta="lastfm_similar",

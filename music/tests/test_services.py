@@ -34,7 +34,7 @@ from music.services import (
 
 
 def _mk_artista(nom="Test", **kwargs):
-    return Artista.objects.create(nom=nom, lastfm_nom=nom, aprovat=True, **kwargs)
+    return Artista.objects.create(nom=nom, aprovat=True, **kwargs)
 
 
 def _mk_album(artista, source_deezer_id=None, **kwargs):
@@ -257,7 +257,7 @@ class TestAutoAprovarPerWhisper:
 
     @patch("web.seo.indexnow.notify_canco")
     def test_skips_orphan_without_approved_artist(self, _ix):
-        a = Artista.objects.create(nom="Orfe", lastfm_nom="Orfe", aprovat=False)
+        a = Artista.objects.create(nom="Orfe", aprovat=False)
         c = _mk_canco(a, verificada=False, whisper_all_probs={"ca": 0.99})
         assert auto_aprovar_per_whisper(c) is False
         c.refresh_from_db()
@@ -413,7 +413,7 @@ class TestOrphanPendents:
 
     @staticmethod
     def _mk(nom, *, aprovat):
-        return Artista.objects.create(nom=nom, lastfm_nom=nom, aprovat=aprovat)
+        return Artista.objects.create(nom=nom, aprovat=aprovat)
 
     def _pendent_song(self, main, collabs=(), contributors_raw=None):
         c = _mk_canco(main, verificada=False, activa=True)

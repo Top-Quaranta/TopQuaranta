@@ -6,7 +6,7 @@
  *
  *   #estat   (default) — qualitat dashboard: 9 indicators + score.
  *   #editar  — extended editor: text fields, image, Deezer IDs,
- *              Last.fm aliases, localitats.
+ *              localitats.
  *   #cancons — unverified tracks + "demanar revisió" ping (7d cooldown).
  *
  * Permission: every endpoint runs `_gestor_check` server-side. We
@@ -54,11 +54,11 @@ const INDICATOR_HELP = {
       Una cançó nova pot trigar fins a una hora a aparèixer mapejada.
     </>
   ),
-  lastfm_senyal: (
+  youtube_senyal: (
     <>
-      <strong>Procés asíncron:</strong> el senyal Last.fm es recull a
-      diari. Una cançó tot just verificada apareixerà sense senyal
-      fins a la nit següent.
+      <strong>Per què importa:</strong> el top es calcula amb les
+      visualitzacions de YouTube. L'enllaç del vídeo es busca sol cada
+      nit; una cançó tot just verificada pot trigar uns dies a tenir-lo.
     </>
   ),
 }
@@ -475,151 +475,6 @@ function DeezerSection({ slug, items, onChange }) {
   )
 }
 
-function LastfmAliasSection({ slug, items, onChange }) {
-  const [adding, setAdding] = useState(false)
-  const [newNom, setNewNom] = useState('')
-  const [confirmDelete, setConfirmDelete] = useState(null)
-  const [err, setErr] = useState(null)
-
-  async function handleAdd(e) {
-    e.preventDefault()
-    setErr(null)
-    try {
-      await api.post(`/compte/artista/${slug}/lastfm-aliases/`, {
-        nom: newNom,
-      })
-      setNewNom('')
-      setAdding(false)
-      onChange()
-    } catch (ex) {
-      setErr(ex.payload?.error || ex.message || 'Error')
-    }
-  }
-
-  async function handlePromote(aliasId) {
-    setErr(null)
-    try {
-      await api.post(
-        `/compte/artista/${slug}/lastfm-aliases/${aliasId}/prioritari/`
-      )
-      onChange()
-    } catch (ex) {
-      setErr(ex.payload?.error || ex.message || 'Error')
-    }
-  }
-
-  async function handleDelete(aliasId) {
-    setErr(null)
-    try {
-      await api.delete(`/compte/artista/${slug}/lastfm-aliases/${aliasId}/`)
-      onChange()
-    } catch (ex) {
-      setErr(ex.payload?.error || ex.message || 'Error')
-    }
-  }
-
-  return (
-    <section id="lastfm-aliases" className="space-y-3">
-      <h3 className="font-semibold text-sm">Last.fm aliases</h3>
-      <p className="text-xs text-gray-500">
-        El <em>prioritari</em> és el nom canònic que apareix al públic;
-        la resta d'aliases es continuen sumant al senyal de scrobbles.
-      </p>
-      <ul className="space-y-1">
-        {items.map(al => (
-          <li
-            key={al.pk}
-            className="flex items-center gap-3 text-sm bg-gray-50 px-3 py-2 rounded"
-          >
-            <span>{al.nom}</span>
-            {al.prioritari ? (
-              <Badge variant="yellow">prioritari</Badge>
-            ) : al.confirmat ? (
-              <Badge variant="success">confirmat</Badge>
-            ) : (
-              <Badge variant="warning">pendent</Badge>
-            )}
-            <div className="ml-auto flex gap-3 text-xs">
-              {!al.prioritari && al.confirmat && (
-                <button
-                  type="button"
-                  onClick={() => handlePromote(al.pk)}
-                  className="font-semibold text-tq-yellow-deep hover:underline"
-                >
-                  Marcar prioritari
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(al)}
-                className="text-red-600 hover:underline"
-              >
-                Esborrar
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {adding ? (
-        <form onSubmit={handleAdd} className="flex gap-2 items-center">
-          <input
-            type="text"
-            value={newNom}
-            onChange={e => setNewNom(e.target.value)}
-            placeholder="Nom alternatiu (ex. Böira)"
-            className={inputClass + ' flex-1 mt-0'}
-            autoFocus
-          />
-          <button
-            type="submit"
-            className="px-3 py-2 bg-tq-yellow text-tq-ink rounded-md text-sm font-semibold"
-          >
-            Afegir
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setAdding(false)
-              setErr(null)
-            }}
-            className="text-sm text-gray-500"
-          >
-            Cancel·lar
-          </button>
-        </form>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="text-xs font-semibold text-tq-yellow-deep hover:underline"
-        >
-          + Afegir alias
-        </button>
-      )}
-      {err && <p className="text-xs text-red-600">{err}</p>}
-      <ConfirmDialog
-        open={!!confirmDelete}
-        title="Esborrar alias"
-        body={
-          <>
-            Esborraràs l'alias <strong>{confirmDelete?.nom}</strong>.
-            Si era el prioritari de l'únic alias confirmat, l'artista
-            es quedarà sense nom canònic a Last.fm fins que n'afegeixis
-            un altre.
-          </>
-        }
-        confirmLabel="Esborrar"
-        severity="warning"
-        onConfirm={async () => {
-          await handleDelete(confirmDelete.pk)
-          setConfirmDelete(null)
-        }}
-        onCancel={() => setConfirmDelete(null)}
-      />
-    </section>
-  )
-}
-
 function LocalitatSection({ slug, items, onChange }) {
   const [adding, setAdding] = useState(false)
   const [municipiPk, setMunicipiPk] = useState('')
@@ -911,12 +766,6 @@ function EditarTab({ slug, data, onReload }) {
         <DeezerSection
           slug={slug}
           items={data.deezer_ids}
-          onChange={onReload}
-        />
-        <hr className="border-gray-200" />
-        <LastfmAliasSection
-          slug={slug}
-          items={data.lastfm_aliases}
           onChange={onReload}
         />
         <hr className="border-gray-200" />
@@ -1258,7 +1107,7 @@ function CanconsTab({ slug, onSollicitudCreated }) {
 
       {/* ── Verificades (informatiu, sense acció) ──
           Native `<details>` per consistència amb altres collapsibles
-          del SPA (TopBreakdownPanel, LastfmPanel, StaffSocialPage,
+          del SPA (TopBreakdownPanel, StaffSocialPage,
           ArtistaEditPage). Tancat per defecte: és la secció més
           llarga i menys actionable. */}
       <details className="group">

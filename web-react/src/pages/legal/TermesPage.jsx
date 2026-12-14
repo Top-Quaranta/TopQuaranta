@@ -9,8 +9,8 @@ export default function TermesPage() {
       <h2>Què és el servei</h2>
       <p>
         TopQuaranta publica un top setmanal de música en català per als
-        Països Catalans, calculat a partir d'escoltes públiques de
-        Last.fm i metadades de Deezer i MusicBrainz. El lloc és
+        Països Catalans, calculat a partir de visualitzacions públiques de
+        YouTube i metadades de Deezer i MusicBrainz. El lloc és
         gratuït, no té anuncis i no requereix registre per a llegir-lo.
       </p>
       <p>
@@ -107,7 +107,7 @@ export default function TermesPage() {
       <ul>
         <li>
           Errors o inexactituds als tops causats per dades
-          incorrectes a Last.fm, Deezer o MusicBrainz (corregibles
+          incorrectes a YouTube, Deezer o MusicBrainz (corregibles
           via el botó "Corregir" de cada pàgina).
         </li>
         <li>

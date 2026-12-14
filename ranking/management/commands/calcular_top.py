@@ -16,7 +16,7 @@ from ranking.algorisme import (
 )
 from ranking.models import (
     ConfiguracioGlobal,
-    SenyalDiari,
+    SenyalYouTube,
     TopProvisional,
     TopSetmanal,
 )
@@ -48,15 +48,12 @@ _CONFIG_SNAPSHOT_FIELDS = [
     "penalitzacio_artista_per_canco",
     "coeficient_penalitzacio_top",
     "min_cancons_ranking_propi",
-    "min_escoltes_top",
     "ppcc_penalitzacio_per_posicio",
     "soft_cap_actiu",
     "soft_cap_multiplicador",
     "soft_cap_floor_escoltes",
     "soft_cap_base_top_n",
-    # Les dues que decideixen en quines unitats està `weekly_plays`.
-    "youtube_dies_minims",
-    "youtube_pes_escolta",
+    # El terra, en visualitzacions.
     "min_senyal_combinat",
 ]
 
@@ -148,10 +145,10 @@ class Command(BaseCommand):
             data_llancament__gte=date.today() - timedelta(days=DIES_CADUCITAT),
         ).count()
         with_plays = (
-            SenyalDiari.objects.filter(
+            SenyalYouTube.objects.filter(
                 data__gte=date.today() - timedelta(days=7),
                 error=False,
-                lastfm_playcount__isnull=False,
+                views__isnull=False,
             )
             .values("canco_id")
             .distinct()
@@ -161,7 +158,7 @@ class Command(BaseCommand):
         coverage = (with_plays / total_verified * 100) if total_verified > 0 else 0
         self.stdout.write(
             f"Pre-flight: {with_plays}/{total_verified} verified tracks "
-            f"have Last.fm playcount in last 7 days ({coverage:.0f}%)"
+            f"have YouTube views in last 7 days ({coverage:.0f}%)"
         )
         if coverage < 50:
             self.stdout.write(
@@ -172,10 +169,10 @@ class Command(BaseCommand):
 
         # Distinct dates with data
         distinct_dates = (
-            SenyalDiari.objects.filter(
+            SenyalYouTube.objects.filter(
                 data__gte=date.today() - timedelta(days=7),
                 error=False,
-                lastfm_playcount__isnull=False,
+                views__isnull=False,
             )
             .values_list("data", flat=True)
             .distinct()

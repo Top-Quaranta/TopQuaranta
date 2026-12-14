@@ -142,6 +142,14 @@ if [[ -n "$SP_DIR" && -x "$SP_DIR/tls_certs.sh" ]]; then
     [[ "$sc" == 0 ]] && TLSCERT_OK=1 || TLSCERT_OK=0
 fi
 
+# ── YouTube Art Track matching (searches made vs songs matched) ───────
+YTMATCH_SEV="?"; YTMATCH_MSG="(check no disponible)"; YTMATCH_OK=1
+if [[ -n "$SP_DIR" && -x "$SP_DIR/youtube_matching.sh" ]]; then
+    out=$("$SP_DIR/youtube_matching.sh" 2>&1); sc=$?
+    YTMATCH_SEV=$(_sev "$sc"); YTMATCH_MSG=$(printf '%s' "$out" | _msg)
+    [[ "$sc" == 0 ]] && YTMATCH_OK=1 || YTMATCH_OK=0
+fi
+
 # ── Pending Django migrations ──────────────────────────────────────────
 if (cd "$APP_DIR" && DJANGO_SETTINGS_MODULE=topquaranta.settings.production \
     "$PY" manage.py migrate --check >/dev/null 2>&1); then
@@ -188,6 +196,7 @@ EXTRAS=$(
     IGTOKEN_SEV="$IGTOKEN_SEV" IGTOKEN_MSG="$IGTOKEN_MSG" IGTOKEN_OK="$IGTOKEN_OK" \
     GHPAT_SEV="$GHPAT_SEV" GHPAT_MSG="$GHPAT_MSG" GHPAT_OK="$GHPAT_OK" \
     TLSCERT_SEV="$TLSCERT_SEV" TLSCERT_MSG="$TLSCERT_MSG" TLSCERT_OK="$TLSCERT_OK" \
+    YTMATCH_SEV="$YTMATCH_SEV" YTMATCH_MSG="$YTMATCH_MSG" YTMATCH_OK="$YTMATCH_OK" \
     MIGRATIONS_OK="$MIGRATIONS_OK" ERRORS_COUNT="$ERRORS_COUNT" ERRORS_LAST="$ERRORS_LAST" \
     GIT_OK="$GIT_OK" GIT_DETAIL="$GIT_DETAIL" \
     "$PY" -c '
@@ -212,6 +221,9 @@ print(json.dumps({
     },
     "tls": {
         "certs": {"severity": os.environ.get("TLSCERT_SEV", ""), "message": os.environ.get("TLSCERT_MSG", ""), "ok": b("TLSCERT_OK")},
+    },
+    "youtube": {
+        "matching": {"severity": os.environ.get("YTMATCH_SEV", ""), "message": os.environ.get("YTMATCH_MSG", ""), "ok": b("YTMATCH_OK")},
     },
     "migrations_ok": b("MIGRATIONS_OK"),
     "errors": {"count": int(os.environ.get("ERRORS_COUNT") or 0),

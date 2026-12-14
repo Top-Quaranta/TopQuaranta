@@ -71,7 +71,7 @@ export function portadaSrcset(entitat, deezerId, fmt) {
  * so the chain never ends on a guaranteed-failing step. With a
  * `deezerId` the chain is never empty (it always has the -500 entry).
  *
- * @param {string} entitat - 'album' | 'canco' | 'artista'
+ * @param {string} entitat - 'album' | 'artista' (a song uses its album's cover)
  * @param {string|number} deezerId - the entity's Deezer id
  * @param {string|null|undefined} imatgeUrl - stored Deezer cover URL
  * @param {number} size - target square side for the Deezer fallback

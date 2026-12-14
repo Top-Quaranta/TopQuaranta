@@ -85,7 +85,6 @@ if [[ "$DOM" == "01" ]]; then
         --exclude-table-data='comptes_*' \
         --exclude-table-data='auth_user*' \
         --exclude-table-data='music_staffauditlog' \
-        --exclude-table-data='music_artistalastfmalias' \
         --exclude-table-data='social_*auth' \
         --exclude-table-data='django_session' \
         --exclude-table-data='axes_*' \

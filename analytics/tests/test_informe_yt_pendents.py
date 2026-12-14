@@ -21,9 +21,7 @@ AVUI = datetime.date(2026, 10, 15)
 
 
 def _canco(nom, *, confianca, verificada=False, activa=True, classe="A"):
-    a, _ = Artista.objects.get_or_create(
-        nom="Pendent", defaults={"lastfm_nom": "Pendent", "aprovat": True}
-    )
+    a, _ = Artista.objects.get_or_create(nom="Pendent", defaults={"aprovat": True})
     album, _ = Album.objects.get_or_create(
         artista=a, nom="Disc", defaults={"data_llancament": AVUI}
     )

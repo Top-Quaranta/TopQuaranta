@@ -156,45 +156,6 @@
 </td></tr>
 {% endif %}
 
-{% comment %} EL TOP — el que de veres canvia {% endcomment %}
-<tr><td class="px" style="padding:24px 28px 0;background:#060608;">
-  <div class="crit" style="font-family:'Anton','Arial Black',Arial,sans-serif;font-size:15px;color:{% if efecte_top.actiu %}#7bbf7b{% else %}#f87171{% endif %};text-transform:uppercase;letter-spacing:1.5px;margin:0 0 4px;">El top amb YouTube</div>
-  <div class="whisper" style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;color:#9aa0a6;font-size:13px;margin-bottom:10px;">
-    {% if efecte_top.actiu %}Actiu · pes {{ efecte_top.pes|milers }} · terra {{ efecte_top.terra|milers }}{% else %}<span style="color:#f87171;">Inactiu: la història per vídeo s'ha perdut i YouTube no compta al top. Mira el cron d'obtenir_senyal_youtube.</span>{% endif %}
-  </div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="card" style="background:#141319;border:1px solid rgba(255,255,255,0.08);border-radius:12px;"><tr><td style="padding:14px 16px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:13px;">
-      <tr class="muted" style="color:#9aa0a6;font-size:11.5px;text-transform:uppercase;letter-spacing:1px;">
-        <td style="padding-bottom:6px;">&nbsp;</td>
-        <td align="right" style="padding-bottom:6px;">sense YT</td>
-        <td align="right" style="padding-bottom:6px;">amb YouTube</td>
-        <td align="right" style="padding-bottom:6px;">per YT</td>
-        <td align="right" style="padding-bottom:6px;">pel terra</td>
-        <td align="right" style="padding-bottom:6px;">per ordre</td>
-        <td align="right" style="padding-bottom:6px;">mana YT</td>
-      </tr>
-      {% for t in efecte_top.territoris %}
-      <tr>
-        <td class="crit" style="font-family:'Anton',Arial,sans-serif;font-size:15px;color:#facc15;padding:3px 0;">{{ t.codi }}</td>
-        <td align="right" class="muted" style="color:#b7b7be;padding:3px 0;">{{ t.ara }}/40</td>
-        <td align="right" class="crit" style="font-family:'Anton',Arial,sans-serif;font-size:15px;color:{% if t.amb_yt > t.ara %}#7bbf7b{% else %}#ffffff{% endif %};padding:3px 0;">{{ t.amb_yt }}/40</td>
-        <td align="right" style="color:{% if t.noves_yt %}#7bbf7b{% else %}#9aa0a6{% endif %};padding:3px 0;">{% if t.noves_yt %}+{{ t.noves_yt }}{% else %}—{% endif %}</td>
-        <td align="right" class="muted" style="color:#b7b7be;padding:3px 0;">{% if t.noves_terra %}+{{ t.noves_terra }}{% else %}—{% endif %}</td>
-        <td align="right" class="muted" style="color:#9aa0a6;padding:3px 0;">{% if t.noves_ordre %}+{{ t.noves_ordre }}{% else %}—{% endif %}</td>
-        <td align="right" class="muted" style="color:{% if t.mana_yt %}#facc15{% else %}#9aa0a6{% endif %};padding:3px 0;">{{ t.mana_yt }}</td>
-      </tr>
-      {% endfor %}
-    </table>
-    <div class="muted" style="font-size:12.5px;color:#9aa0a6;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);line-height:1.7;">
-      <strong style="color:#ffffff;">Sense YT</strong> = com quedaria el top si YouTube no comptara. <strong style="color:#ffffff;">Noves</strong> = files que hi entren gràcies al canvi, separades per causa, perquè no totes són mèrit de YouTube:
-      <strong style="color:#7bbf7b;">per YT</strong> = no hi entrarien sense les visualitzacions;
-      <strong style="color:#ffffff;">pel terra</strong> = ja tenien prou escoltes per al terra combinat, però no per al de només-escoltes;
-      <strong style="color:#ffffff;">per ordre</strong> = ja passaven els dos terres i pugen de posició.
-      <strong style="color:#ffffff;">Mana YT</strong> = files on les visualitzacions pesen més que les escoltes; si es queda a zero, YouTube només omple buits i no reordena res.
-    </div>
-  </td></tr></table>
-</td></tr>
-
 {% comment %} LES RECERQUES DEL DIA — l'única part del correu que demana
    res. Va ací dalt, just davall del top, perquè és el que fa moure els
    números de baix; la resta del correu és estat, això és feina. Cada
@@ -276,16 +237,6 @@
       <td width="96" align="right" class="muted" style="font-size:12px;color:#b7b7be;white-space:nowrap;"><strong style="color:#ffffff;">{{ t.fetes }}</strong>/{{ t.total }} &middot; {{ t.pct }}%</td>
     </tr></table>
     {% endfor %}
-  </td></tr></table>
-</td></tr>
-
-{% comment %} C. EL PUNT CEC {% endcomment %}
-<tr><td class="px" style="padding:24px 28px 0;background:#060608;">
-  <div class="crit" style="font-family:'Anton','Arial Black',Arial,sans-serif;font-size:15px;color:#facc15;text-transform:uppercase;letter-spacing:1.5px;margin:0 0 4px;">El punt cec</div>
-  <div class="whisper" style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;color:#9aa0a6;font-size:13px;margin-bottom:10px;">Cançons que Last.fm no veu — la raó de tot això</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="card" style="background:#141319;border:1px solid #facc15;border-radius:12px;"><tr><td style="padding:16px;">
-    <div class="crit" style="font-family:'Anton',Arial,sans-serif;font-size:32px;color:#facc15;line-height:1;">{{ punt_cec.fetes|milers }}<span style="font-size:17px;color:#9aa0a6;">&nbsp;/&nbsp;{{ punt_cec.total|milers }}</span></div>
-    <div class="muted" style="font-size:13px;color:#b7b7be;margin-top:6px;">ja tenen vídeo de YouTube &middot; <strong style="color:#ffffff;">{{ punt_cec.pct }}%</strong> del punt cec cobert</div>
   </td></tr></table>
 </td></tr>
 

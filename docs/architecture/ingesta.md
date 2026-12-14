@@ -1,7 +1,7 @@
 # ingesta — invariants
 
 <!-- Every management command that talks to an external API (Deezer,
-     Last.fm, MusicBrainz, Spotify, YouTube, Viasona) plus the API
+     MusicBrainz, Spotify, YouTube, Viasona; Last.fm is retired) plus the API
      clients, the caducitat helper and the self-hosted cover pipeline.
      Schedule: `deploy/cron.topquaranta` (+ `deploy/cron-meta.json` for
      thresholds). Command flags: `--help`. "Untested" = rule in code,
@@ -12,8 +12,8 @@
 ### Cross-cutting
 - **Clients never raise on transport/API failure — they return `None`
   / empty**, retry `MAX_API_RETRIES` (3) with backoff and honour
-  `DEEZER_RATE_LIMIT` (1 s) / `LASTFM_RATE_LIMIT` (0.2 s) / MB 1 req/s.
-  Guarded by: `ingesta/tests/test_deezer_client.py`, `test_lastfm_client.py`.
+  `DEEZER_RATE_LIMIT` (1 s) / MB 1 req/s.
+  Guarded by: `ingesta/tests/test_deezer_client.py`.
 - **A run whose per-item failure rate exceeds 50 % must exit non-zero**
   (`CommandError` at the end; per-item fail-open stays). Why: a dead
   upstream otherwise reports `status=OK` forever. Guarded by:
@@ -83,54 +83,11 @@
   `test_obtenir_metadata.py::test_secondary_contributor_*`,
   `music/tests/test_services.py::TestProcessarCollaboradorsPendents`.
 
-### Last.fm signal (`obtenir_senyal` 06:00)
-- **Eligibility is the canço, not who signs it:** `Canco.objects.public()`
-  within `DIES_CADUCITAT`; no `artista.aprovat` gate. Idempotent per
-  `(canco, data)`. Guarded by:
-  `test_obtenir_senyal.py::test_verified_track_of_an_unapproved_artist_is_processed`,
-  `::test_already_ingested_track_is_skipped`.
-- **`get_track_info` asks with `autocorrect=0` (trust `lastfm_nom`); on
-  error 6 it retries (a) without the recording MBID, (b) with the
-  normalised title and `autocorrect=1`, (c) via the artist's top-tracks;
-  the command then tries up to `MAX_COL_FALLBACK` (3) collaborator
-  names.** Why: Last.fm resolves `mbid` *instead of* names — an unindexed
-  MBID answered "not found" and a successful MB match silently killed the
-  signal; the autocorrect=1 retry's homonym risk is bounded by drift
-  detection. Guarded by: `test_lastfm_client.py::TestMbidFallback`,
-  `::TestGetTrackInfoTopTracksFallback`,
-  `test_obtenir_senyal.py::TestCollaboratorFallback`.
-- **A title carrying a version marker (remix / live / en directe /
-  acústica / instrumental / demo / extended / versió) only matches a
-  Last.fm title carrying one too — `_mateixa_gravacio`, applied to the
-  normalised retry and to the top-tracks fallback.** Why: `_normalize_track`
-  strips `(Remix)` exactly like it strips `(Remaster)`, so the recovery
-  chain answered a remix with the original's page. «DIUMENGE SENSE DRAMA
-  (Remix)» (Mon DJ) took Els Catarres' 705 plays and entered PPCC at #2
-  two days old; «El Boig de la Ciutat (En Directe al Palau Sant Jordi)»
-  was carrying the studio version's 25.033. ~60 rows a day, mostly live
-  albums. A remaster or a `(feat. X)` is the same tape and still
-  recovers. A trailing parenthetical with a year and no
-  remaster/reedició counts as a marker too (`_PARENTESI_DATAT`):
-  «Tinc fam de tu (Mercat de Música Viva Vic 1991)» carried the studio
-  original's 10.953 to #1 on 2026-11-14. Guarded by:
-  `test_lastfm_client.py::TestVersionsNoHeretenLOriginal`.
-- **The name that answered (`asked_artist`) drives drift detection and
-  alias summing; aliases are never summed onto a collaborator.** Drift
-  (`_detect_drift`: artist ratio <0.90 or track <0.80 after stripping
-  decoration; skipped when `lastfm_confirmed`) sets `corregit=True` and
-  the ranking drops the row.
-  Guarded by: `test_obtenir_senyal.py::test_aliases_are_not_summed_onto_a_collaborator`,
-  `::test_drift_flag_persisted`.
-- **Alias summing uses `get_track_info_literal(canonical_artist=…)`:
-  `autocorrect=0` + URL guard against Last.fm's silent case-fold
-  collapse; only `confirmat` aliases count.** Guarded by:
-  `music/tests/test_lastfm_aliases.py`.
-
-### Last.fm artist metadata (`obtenir_metadata_lastfm` 05:00)
-- **Similars are resolved through confirmed aliases (alias-of-approved
-  beats a stale pendent), deduped per source, replaced wholesale per
-  source; a tombstoned name is matched, never re-created or re-queued;
-  pendents are never sources.** Guarded by: `ingesta/tests/test_lastfm_similars.py`.
+### Pending-queue hygiene
+- **Nothing creates pendents from "similar artists" any more.** Last.fm
+  was retired on 2026-12-03 (ADR-0018) and its commands and client are
+  gone; `ArtistaLastfmSimilar` / `nb_similars_lastfm` are frozen data.
+  New pendents come from Deezer collaborators, user proposals and staff.
 - **`netejar_pendents_no_ppcc` only sweeps `nb_similars_lastfm = 0`, and
   never a pendent with any `StaffAuditLog` row** (`target_type` is the
   lowercase model name, `"artista"`). Guarded by:
@@ -221,17 +178,22 @@
   a search and stops at `--budget` (4 000); discovery keeps 9 000 and
   remembers a miss 30 days. Guarded by: `test_youtube.py::TestSembrarCanals`,
   `::TestDescobrirYoutube`.
-- **Both lanes are re-enumerated daily, not once at discovery: an artist
-  resolved last month still gets their later releases matched.** `_cua`
-  only ever yields artists WITHOUT a channel, so the Topic re-scan
-  (`_amb_topic_pendent` — the uploads playlist is already stored, so
-  `COST_LIST` per page and never a search) and the official one
-  (`_amb_canal_oficial`) are separate cheap passes. Without the Topic
-  pass, 98 of the 101 unmatched releases since YouTube became a signal
-  belonged to already-resolved artists, and a song with no lane is
-  measured on plays alone against rivals measured on views (2026-09-26).
-  Guarded by: `test_youtube.py::TestTopicRepassat`,
-  `::TestCarrilOficialDesacoblat`.
+- **Both lanes are revisited daily, not once at discovery: an artist
+  resolved last month still gets their later releases matched.** The
+  official channel is re-listed (`_amb_canal_oficial`, units). The Art
+  Track is searched inside the artist's Topic channel, one title-less
+  `search_channel_videos` per ARTIST (100 units, the channel's newest
+  50 videos, every pending song of theirs matched at once); only a
+  channel that fills the page is then asked song by song. Queue:
+  `_cancons_sense_art_track`, newest release first, after the cheap
+  phases. Why a search: since
+  2026-11 a Topic channel no longer lists its videos (uploads playlist
+  "cannot be found", `videoCount` 0) and for a month nothing was
+  matched — 0 of 233 new songs — while the run reported OK. A miss is
+  stamped (`Canco.youtube_cercat_at`): retried after 2 days while the
+  release is ≤14 days old, monthly up to 90 days, never after; a quota
+  death stamps nothing. Guarded by: `test_youtube.py::TestArtTrackPerCerca`,
+  `::TestCercaDinsDelCanal`, `::TestCarrilOficialDesacoblat`.
 - **A song's signal is the SUM of its lanes (Art Track + official
   videos); each snapshot stores `views_per_video`; a lane with no data
   (dead id, hidden `viewCount`) is not counted and does not raise
@@ -259,9 +221,13 @@
   sentinel exists** at `<PORTADES_ROOT>/<entitat>/<deezer_id>-<mida>.<fmt>`.
   Writes are atomic (`*.tmp` + rename) and all-or-nothing per entity.
   Guarded by: `ingesta/tests/test_portades.py`.
+- **Covers exist for albums and artists only; a song shows its album's
+  cover.** Why: a per-song copy was the same image stored twice — 942 MB
+  that no page, e-mail or render ever read (2026-12-03). Guarded by:
+  `test_portades.py::test_a_song_never_gets_a_cover_of_its_own`.
 - **`--limit` counts new downloads only; present covers cost nothing;
-  `--entitat all` splits `limit // 3` with fall-through; ranking entities
-  first; candidates are the public catalogue only.** Guarded by:
+  `--entitat all` splits the limit evenly with fall-through; ranking
+  entities first; candidates are the public catalogue only.** Guarded by:
   `test_portades.py::test_all_*`, `::test_album_ranking_priority_first`,
   `::test_candidates_exclude_non_public_catalogue`.
 - **`netejar_portades` KEEP-set = public catalogue ∪ everything ever in
@@ -269,6 +235,9 @@
   `test_portades.py::test_netejar_prunes_stale_keeps_public_and_ranked`.
 
 ## Traps
+- The archived Last.fm readings (`/home/topquaranta/archive/senyaldiari-lastfm-2026.csv.gz`)
+  are ~2× the real count from 2026-05 to 2026-12-01 (the primary alias
+  was summed onto itself). Do not compare numbers across that date.
 - Deezer `/artist/{id}/albums` lists albums the artist merely *appears*
   on; without the alien guard a guest feature drags a whole foreign LP in.
 - A Deezer album delisting leaves `/track/{id}` returning stale 200 —

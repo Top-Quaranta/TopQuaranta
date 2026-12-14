@@ -70,7 +70,7 @@ or superseded, read the full record. Full ADRs live in
 - **Decision:** Transfer the Spotify Developer app to `admin@topquaranta.cat` (same client id/secret), subscribe that account to Premium Individual (11.99 EUR/mo), move redirect URI to `/staff/social/spotify/callback` (`SPOTIFY_REDIRECT_URI`).
 - **Why:** Cron had failed daily since 2026-04-20: no `SpotifyAuth` row ever minted, and the Web API returns 403 unless the app owner has Premium; personal-account ownership is the anti-pattern `identities.md` Rule 1 forbids (GSC incident).
 - **Status/date:** Accepted 2026-05-22.
-- **Guarded by:** `analytics/health_report.py` Premium check (`me().product == "premium"`) on the tq-health report; token row in `docs/policies/identities.md`.
+- **Guarded by:** `analytics/health_report.py` Premium check on the tq-health report (CRIT on a reported non-premium `me().product`; since 2026-12-13 Spotify omits the field, so a lapse surfaces as the playlist cron's FAIL); token row in `docs/policies/identities.md`.
 - **Live caveat:** Premium activation → API acceptance lag of "a few hours"; a trial expiry or downgrade silently re-breaks the cron.
 - Full text: docs/archive/decisions/0009-spotify-identity-migration.md
 
@@ -136,3 +136,10 @@ or superseded, read the full record. Full ADRs live in
 - **Guarded by:** `pytest.ini` inline comment; `-n 0` documented as the single-test opt-out.
 - **Live caveat:** Cross-module state leaks now fail nondeterministically under xdist — by design.
 - Full text: docs/archive/decisions/0017-pytest-xdist-n4.md
+
+## ADR-0018 — Last.fm retired for good; YouTube is the signal
+- **Decision:** Last.fm is out, permanently. No Pro subscription, no exemption request, no contact with Last.fm. The three Last.fm crons are unscheduled and `ranking/algorisme.py` ignores `SenyalDiari` when the pool has no reading newer than `_LASTFM_DIES_VIU` (3 days), which from 2026-12-05 is always. The Last.fm code, tables and staff panels are dead and to be removed; history stays in the DB.
+- **Why:** On 2026-12-01 Last.fm restricted every non-scrobbling API method to keys whose owner pays Pro (error 33); Pro buys nothing else we use. Measured on 2026-12-01 data: without Last.fm the top-40 keeps 35/40 songs and the same #1 in CAT and VAL; BAL changes 12 songs, but its Last.fm weight was one song scrobbled by 4 listeners («Khimera», #1 BAL on 8 YouTube views) plus a double count of the primary alias. ListenBrainz holds 27.388 lifetime listens for the pool against 1.479.330; Deezer `rank` is an opaque index, not a counter.
+- **Status/date:** Accepted 2026-12-03 (final the same day: "oblidem Last.fm").
+- **Guarded by:** `ranking/tests/test_youtube_al_top.py::test_un_last_fm_parat_no_s_extrapola`, `::test_un_forat_curt_de_last_fm_no_l_apaga`.
+- **Live caveat:** Lost with it: similar-artist discovery and genre tags, and the only signal of songs with no linked video (~110 CAT, 17 VAL, 1 BAL had plays and zero views). The Last.fm commands, client, alias management and report sections were deleted the same day (#583–#586); the signal table, the alias table and every `lastfm_*` field nothing read were dropped too (archive and dump: runbook, retention table). What stays on `Artista`: bios, tags, images, similars.

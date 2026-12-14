@@ -148,13 +148,22 @@ Also watched: disk, SPA shell + hashed assets by content-type
 (`scripts/health/spa_assets.sh`), TLS on the wire for
 `ConfiguracioGlobal.tls_endpoints_vigilats` (`scripts/health/tls_certs.sh`,
 list ships empty), Spotify Premium + coverage, Instagram token expiry
-(WARN ≤10 d / CRIT ≤5 d on the stored expiry only).
+(WARN ≤10 d / CRIT ≤5 d on the stored expiry only), and YouTube Art
+Track matching (`scripts/health/youtube_matching.sh`: CRIT when ≥20
+songs were searched in 3 days and none matched — the search stopped
+finding them, read `youtube.log`; WARN when premieres wait and nothing
+was searched — quota or cron).
 
 `tq-recover` (every 30 min) re-launches missed/failed commands via
 `tq-run`, max 5/day per command. Common FAIL causes: upstream 429/5xx
 (wait 1 h, re-run); code error from a deploy (§3); Whisper
 `SKIPPED_BY_LOCK` at 04:00 UTC = an MB run still holds `ram_heavy.lock`
 (kill the MB python; the next tick resumes idempotently).
+A relaunch does not wait for the run it replaces: on 2026-12-03 six
+`obtenir_senyal` ran at once (cron + 5 relaunches), each retrying the
+same permanent 403 — `pgrep -af manage.py` before trusting a FAIL count.
+To stop a cron run, kill the `tq-run` wrapper first: killing only the
+python child makes `tq-run` start attempt 2 of 3 within seconds.
 
 Weekly top missing: `sudo -u topquaranta tq-run calcular_top [--setmana YYYY-MM-DD]`.
 
@@ -232,7 +241,6 @@ pick up `.env` on next tick) → verify one call → revoke old.
 |---|---|---|
 | `DJANGO_SECRET_KEY` | `.env` | `python -c "import secrets;print(secrets.token_urlsafe(50))"`; reload. Invalidates sessions + every `signing.dumps` link (unsubscribe, delete-confirm) |
 | Postgres password | `.env::DATABASE_URL` | `sudo -u postgres psql -c "ALTER USER topquaranta WITH PASSWORD '…'"`; reload |
-| `LASTFM_API_KEY/SECRET` | `.env` | last.fm/api/account |
 | `SPOTIFY_CLIENT_ID/SECRET` | admin@ + Premium; `.env`; redirect default `/spotify/callback` (`production.py`) must match the dashboard | Spotify dashboard, then re-OAuth at `/staff/social/spotify/` |
 | Spotify refresh token | `music.SpotifyAuth` row | `/staff/social/spotify/` "Reautoritzar" (fallback `manage.py autoritzar_spotify`). `invalid_grant`/401 ⇒ this; 403 "premium required" ⇒ renew Premium at spotify.com, wait 3–6 h |
 | Instagram long-lived token | `social.InstagramAuth` row (`.env` fallback) | `renovar_token_instagram` (monthly cron) refreshes and writes the row in place (2026-09-09; before it only printed and the value was never applied). Only if refresh fails or Meta revoked: Meta App Dashboard → Instagram-Login token (`instagram_business_content_publish`) → paste at `/staff/social/instagram`. Meta can also revoke early (LESSONS 2026-07-07) — shows as publish `FAIL`, not expiry |
@@ -321,7 +329,7 @@ No dump with personal data outlives 90 days anywhere.
 | What | Keep | Mechanism |
 |---|---|---|
 | `TopSetmanal`, `HistorialRevisio`, `StaffAuditLog`, `PropostaArtista`, `UserArtista`, catalogue | forever | — (audit logs are never deleted) |
-| `SenyalDiari` | 2 years live | `arxivar_senyal_vell` quarterly → `/home/topquaranta/archive/senyal-YYYY.csv.gz`, then delete (restore: `gunzip -c … \| psql -c "COPY ranking_senyaldiari FROM STDIN CSV HEADER"`) |
+| Last.fm readings (`SenyalDiari`, dropped 2026-12-03) | archived for good | `/home/topquaranta/archive/senyaldiari-lastfm-2026.csv.gz` (652.091 rows, every column plus ISRC, artist and title); restorable dump of the table and of the alias table in `/home/topquaranta/backups/lastfm-retirat-20261203/` |
 | `TopProvisional` | rebuilt daily | — |
 | `axes_*` | 6 months | `manage.py axes_reset_logs --age=180` |
 | Sessions | 2 weeks | Django |

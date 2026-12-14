@@ -1,21 +1,9 @@
-"""YouTube as a second signal source in the ranking.
+"""YouTube is the signal of the ranking.
 
-There is no switch. Whether YouTube counts depends on a checkable fact —
-how many days of per-video history exist — read once per chart. A switch
-would add a second thing that can be wrong: a day when the data is ready
-and the box is unticked, or the reverse.
-
-The shape of the formula matters and was arrived at by measurement:
-
-    senyal = escoltes × pes + visualitzacions
-
-**Multiplying the plays** rather than dividing the views is not
-cosmetic. `min_escoltes_top` is an absolute number in Last.fm units, so
-dividing views to that scale pushes below the floor exactly the songs the
-second source exists to rescue — a song with 400 views and no scrobbles
-lands on 2 and is dropped. Measured 2026-08-18: dividing left 857
-YouTube-only songs under the floor; multiplying, 393, and those are the
-ones with fewer than five views in a week.
+Until 2026-12 it was the second source next to Last.fm, combined as
+`plays × weight + views`. Last.fm closed its API and was retired
+(ADR-0018): the chart now reads weekly YouTube views and nothing else.
+What these tests hold is what a week of views IS.
 """
 
 from __future__ import annotations
@@ -26,7 +14,7 @@ import pytest
 
 from music.models import Album, Artista, Canco, Territori
 from ranking.algorisme import calcular_top_territori
-from ranking.models import ConfiguracioGlobal, SenyalDiari, SenyalYouTube
+from ranking.models import ConfiguracioGlobal, SenyalYouTube
 
 AVUI = datetime.date.today()
 FA_UNA_SETMANA = AVUI - datetime.timedelta(days=7)
@@ -40,7 +28,7 @@ def cfg(db):
 
 def _canco(nom, terr="VAL"):
     t, _ = Territori.objects.get_or_create(codi=terr, defaults={"nom": terr})
-    a = Artista.objects.create(nom=f"A {nom}", lastfm_nom=f"A {nom}", aprovat=True)
+    a = Artista.objects.create(nom=f"A {nom}", aprovat=True)
     a.territoris.add(t)
     alb = Album.objects.create(
         artista=a, nom="D", data_llancament=AVUI - datetime.timedelta(days=30)
@@ -53,13 +41,6 @@ def _canco(nom, terr="VAL"):
         verificada=True,
         activa=True,
     )
-
-
-def _lastfm(canco, delta):
-    for data, v in ((FA_UNA_SETMANA, 1000), (AVUI, 1000 + delta)):
-        SenyalDiari.objects.create(
-            canco=canco, data=data, lastfm_playcount=v, error=False
-        )
 
 
 def _youtube(canco, delta, *, dies=7, detall=True):
@@ -81,94 +62,28 @@ def _ids(territori="VAL"):
     return {r["canco_id"] for r in calcular_top_territori(territori)}
 
 
-# ── When it turns itself on ────────────────────────────────────────
+# ── What puts a song on the chart ──────────────────────────────────
 
 
 @pytest.mark.django_db
-def test_history_younger_than_the_threshold_does_not_count(cfg):
-    """Five days of history, threshold seven: the chart is Last.fm only,
-    which is what every chart published before 2026-08 was.
-
-    Five and not one on purpose — the weekly delta has its own window
-    and refuses a base under four days old. At five it would answer, so
-    what this measures is the activation gate and nothing else."""
-    muda = _canco("Muda")
-    _youtube(muda, 50_000, dies=5)
-    assert cfg.youtube_dies_minims == 7
-    assert muda.pk not in _ids()
-
-
-@pytest.mark.django_db
-def test_it_turns_itself_on_when_the_history_is_old_enough(cfg):
-    """The whole point: the Valencian chart had 30 rows for 40 places
-    because Last.fm barely sees Valencian music. Nobody ticks anything —
-    the seventh day of history is what changes the answer."""
-    muda = _canco("Muda")
-    _youtube(muda, 50_000, dies=7)
-    assert muda.pk in _ids()
-
-
-@pytest.mark.django_db
-def test_the_threshold_is_the_knob(cfg):
-    """The same five-day history counts once we say five days is enough.
-    Pinned so the number is known to be live: it is the only dial over
-    when this starts, and lowering it widens the extrapolation the
-    weekly delta has to do."""
-    muda = _canco("Muda")
-    _youtube(muda, 50_000, dies=5)
-    cfg.youtube_dies_minims = 5
-    cfg.save(update_fields=["youtube_dies_minims"])
-    assert muda.pk in _ids()
-
-
-@pytest.mark.django_db
-def test_snapshots_without_per_video_detail_do_not_age_the_history(cfg):
-    """A week of totals is not a week of usable history.
-
-    A total cannot tell a week of views from a lane arriving — that is
-    why the detail exists. Dating the history from rows that could not
-    answer the question would turn the gate into a formality.
-
-    The pair is seven days apart, inside the delta's own window, so if
-    the gate counted these rows the song would chart. An older pair
-    would fall outside that window and the test would pass without the
-    gate doing anything."""
-    muda = _canco("Muda")
-    _youtube(muda, 50_000, dies=7, detall=False)
-    assert muda.pk not in _ids()
-
-
-# ── What the weight decides ────────────────────────────────────────
-
-
-@pytest.mark.django_db
-def test_at_the_default_weight_youtube_does_not_outrank_last_fm(cfg):
-    """Measured on real data (2026-08-18): at 1000, YouTube fills the
-    empty rows and does not overtake a single song Last.fm already sees.
-    That is the "safety net, not a rewrite" the weight is chosen for."""
-    escoltada = _canco("Escoltada")
-    _lastfm(escoltada, 100)  # 100 escoltes × 1000 = 100.000
-    mirada = _canco("Mirada")
-    _youtube(mirada, 50_000)  # 50.000 visualitzacions
+def test_a_week_of_views_charts_and_more_views_rank_higher(cfg):
+    poc = _canco("Poc")
+    _youtube(poc, 300)
+    molt = _canco("Molt")
+    _youtube(molt, 9_000)
 
     ordre = [r["canco_id"] for r in calcular_top_territori("VAL")]
-    assert ordre.index(escoltada.pk) < ordre.index(mirada.pk)
+    assert ordre == [molt.pk, poc.pk]
 
 
 @pytest.mark.django_db
-def test_the_weight_is_what_decides_the_balance(cfg):
-    """Lower the weight enough and the same views do overtake. Pinned so
-    the knob is known to be live: it is the editorial dial."""
-    escoltada = _canco("Escoltada")
-    _lastfm(escoltada, 100)
-    mirada = _canco("Mirada")
-    _youtube(mirada, 50_000)
+def test_a_song_nobody_watched_does_not_chart(cfg):
+    """A flat counter is zero views this week, however big it is."""
+    parada = _canco("Parada")
+    _youtube(parada, 0)
+    _youtube(_canco("Mirada"), 500)
 
-    cfg.youtube_pes_escolta = 100  # 100 × 100 = 10.000 < 50.000
-    cfg.save(update_fields=["youtube_pes_escolta"])
-
-    ordre = [r["canco_id"] for r in calcular_top_territori("VAL")]
-    assert ordre.index(mirada.pk) < ordre.index(escoltada.pk)
+    assert parada.pk not in _ids()
 
 
 # ── What is not a week of views ────────────────────────────────────
@@ -227,21 +142,86 @@ def test_swapping_a_video_does_not_count_either(cfg):
     assert canco.pk not in _ids()
 
 
-# ── Qui pot entrar ─────────────────────────────────────────────────
+# ── A premiere does not wait for a baseline ────────────────────────
+
+
+def _art_track(canco, *, publicat_fa, video="art"):
+    Canco.objects.filter(pk=canco.pk).update(
+        youtube_video_id=video,
+        youtube_publicat_at=AVUI - datetime.timedelta(days=publicat_fa),
+    )
+
+
+def _foto(canco, dies_enrere, detall):
+    SenyalYouTube.objects.create(
+        canco=canco,
+        data=AVUI - datetime.timedelta(days=dies_enrere),
+        views=sum(detall.values()),
+        n_videos=len(detall),
+        views_per_video=detall,
+        error=False,
+    )
+
+
+def _senyal(canco):
+    return {r["canco_id"]: r["weekly_plays"] for r in calcular_top_territori("VAL")}[
+        canco.pk
+    ]
 
 
 @pytest.mark.django_db
-def test_una_sola_escolta_basta_quan_youtube_compta(cfg):
-    """Amb la font combinada activa, el terra de Last.fm passa de 5
-    escoltes a 0,2: una cançó amb una sola escolta i cap visualització
-    entra al top. No és un efecte col·lateral, és el criteri editorial
-    (Miquel, 2026-08-19) — tindre oients que usen Last.fm és rarísim en
-    música en català i una escolta ja és senyal real. Ancorat perquè
-    apujar `min_senyal_combinat` a unitats d'escolta trenque açò."""
-    # Qualsevol cançó amb història per vídeo encén la font per a tots.
-    _youtube(_canco("Encén la font"), 10_000)
+def test_an_art_track_born_this_week_counts_from_its_first_reading(cfg):
+    """Everything a three-day-old video has, it earned this week. Waiting
+    four days for a baseline made every premiere miss its first Saturday."""
+    estrena = _canco("Estrena")
+    _art_track(estrena, publicat_fa=3)
+    _foto(estrena, 0, {"art": 900})
 
-    una = _canco("Una escolta")
-    _lastfm(una, 1)  # 1 × 1000 = 1000 ≥ min_senyal_combinat (200)
+    assert _senyal(estrena) == 900
 
-    assert una.pk in _ids()
+
+@pytest.mark.django_db
+def test_an_old_video_with_a_single_reading_still_waits(cfg):
+    """The exception is the publication date, not the missing baseline:
+    a first reading of an old video is its lifetime, not its week. This
+    is the re-issue that Last.fm kept letting through."""
+    reedicio = _canco("Reedició")
+    _art_track(reedicio, publicat_fa=400)
+    _foto(reedicio, 0, {"art": 50_000})
+    _youtube(_canco("Mirada"), 500)
+
+    assert reedicio.pk not in _ids()
+
+
+@pytest.mark.django_db
+def test_a_fresh_art_track_is_counted_once_and_never_rescaled(cfg):
+    """With a baseline in hand the delta would rescale five days to
+    seven. The whole counter is the fact; it must not be inflated nor
+    added on top of its own delta."""
+    estrena = _canco("Estrena")
+    _art_track(estrena, publicat_fa=6)
+    _foto(estrena, 5, {"art": 100})
+    _foto(estrena, 0, {"art": 700})
+
+    assert _senyal(estrena) == 700
+
+
+@pytest.mark.django_db
+def test_only_the_art_track_is_trusted_to_be_new(cfg):
+    """We hold no publication date for the artist's own videos, so a clip
+    attached this week brings nothing — it may be years old."""
+    estrena = _canco("Estrena")
+    _art_track(estrena, publicat_fa=2)
+    _foto(estrena, 0, {"art": 300, "clip": 80_000})
+
+    assert _senyal(estrena) == 300
+
+
+@pytest.mark.django_db
+def test_the_other_lanes_of_a_premiere_keep_their_weekly_delta(cfg):
+    estrena = _canco("Estrena")
+    _art_track(estrena, publicat_fa=2)
+    _foto(estrena, 7, {"clip": 1_000})
+    _foto(estrena, 0, {"art": 300, "clip": 1_400})
+
+    assert _senyal(estrena) == 700

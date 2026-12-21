@@ -15,9 +15,8 @@ Walks you through the steps:
 Prerequisites:
   - INSTAGRAM_APP_ID + INSTAGRAM_APP_SECRET set in .env (used to
     perform the exchange).
-  - The Instagram Business / Creator account is linked to a
-    Facebook Page and the App is approved for `instagram_basic` +
-    `instagram_content_publish`.
+  - The Meta app has the Instagram product ("API setup with Instagram
+    login") with every permission in `instagram_client.OAUTH_SCOPES`.
 """
 
 from __future__ import annotations
@@ -27,6 +26,8 @@ import datetime
 import requests
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+
+from social.instagram_client import OAUTH_SCOPES
 
 
 class Command(BaseCommand):
@@ -49,7 +50,7 @@ class Command(BaseCommand):
         self.stdout.write(
             f"https://www.instagram.com/oauth/authorize?client_id={app_id}"
             f"&redirect_uri={redirect}"
-            f"&scope=instagram_business_basic,instagram_business_content_publish"
+            f"&scope={','.join(OAUTH_SCOPES)}"
             f"&response_type=code"
         )
         self.stdout.write(

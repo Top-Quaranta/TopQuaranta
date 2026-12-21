@@ -38,6 +38,20 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 GRAPH_BASE = "https://graph.instagram.com/v19.0"
+
+# Every permission the long-lived token must carry. Publishing and
+# insights are in use; messages and comments feed the staff view of
+# artists who engage with us (`/staff/artistes/afins`). Meta answers a
+# read without its scope with HTTP 200 and an empty list, not an error
+# (seen 2026-12-21 on /me/conversations and /{media}/comments), so a
+# token minted with fewer scopes fails silently.
+OAUTH_SCOPES = (
+    "instagram_business_basic",
+    "instagram_business_content_publish",
+    "instagram_business_manage_insights",
+    "instagram_business_manage_messages",
+    "instagram_business_manage_comments",
+)
 LONG_LIVED_TTL_DAYS = 60
 
 

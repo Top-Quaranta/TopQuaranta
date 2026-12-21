@@ -30,24 +30,35 @@ catàleg.
 Jordi Santamaria (pk 4289) no té l'Instagram enllaçat:
 `@jordisantamaria1414`.
 
-### Artistes afins: falta alimentar-los sols (21-12)
+### Artistes afins: proximitat i repàs de la bústia (21-12)
 
-`/staff/artistes/afins` (20-11) ja ordena els artistes per proximitat,
-però `SenyalDM` ve d'una exportació manual i està parat al 20-11. El
-token d'Instagram només tenia permís de publicar i d'estadístiques: les
-converses i els comentaris tornaven 200 amb llista buida. #612 deixa la
-llista de permisos a `instagram_client.OAUTH_SCOPES`.
+`/staff/artistes/afins` s'ordena ara per una xifra de proximitat (cada
+interacció val el seu pes i en perd la meitat cada 180 dies) i ensenya
+l'última interacció. `SenyalDM` és una fila per artista i dia, i la
+importació suma sense doblar (#614).
+
+L'API de Meta no ho pot alimentar: l'app té els permisos de missatges i
+comentaris, però en mode desenvolupament amaga les dades de tercers, i
+obrir-ho demana verificació d'empresa i revisió de l'app. Decisió del
+Miquel: s'alimenta amb repassos de la bústia fets amb el navegador.
+
+Primer repàs fet el mateix dia: 100 converses llegides, 43 files noves
+(del 21-11 al 21-12) per a 27 artistes. A producció: 134 files, 110
+artistes amb senyal de bústia.
+
+**Com es fa un repàs:** en una sessió amb Chrome obert a Instagram, es
+recorren les converses, es compten per dia les mencions, els missatges i
+les reaccions de cada compte (mai el text) i es carrega amb
+`importar_senyals_dm` (`@handle` o nom). Repetir dies ja carregats no
+dobla.
 
 **Pendent:**
-- El Miquel ha d'afegir `instagram_business_manage_messages` i
-  `instagram_business_manage_comments` a l'app de Meta, generar un token
-  nou i enganxar-lo a `/staff/social/instagram`.
-- Després: comprovar què torna de veres l'API de converses (només els
-  20 últims missatges per conversa; no està documentat que les mencions
-  en stories s'hi distingisquen) i muntar el cron diari, amb l'ordre
-  ponderat per data i la columna d'última interacció.
-- Els «m'agrada» per persona no els dona l'API: només es poden apuntar
-  en una sessió de repàs de la bústia amb el navegador.
+- El repàs no veu els «m'agrada» per persona a les publicacions.
+- Dos artistes no casen pel handle: Jordi Santamaria (pk 4289) no té
+  Instagram enllaçat (`@jordisantamaria1414`) i l'URL d'Un de Vint porta
+  un paràmetre de seguiment. S'han importat pel nom.
+- El repàs es va aturar a les 100 converses més recents; les més velles
+  de cinc setmanes ja eren a l'exportació del 20-11.
 
 ## Sprint 2026-12-14 — Dues alarmes que no deien la veritat
 

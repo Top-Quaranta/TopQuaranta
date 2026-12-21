@@ -12,17 +12,23 @@
 gunicorn 27.0.1 (#556) fusionat i desplegat; `tq-health` en verd. El
 `sweep` de dependabot ha fusionat sol la tanda del 21-12.
 
-Repàs dels DM d'Instagram de les últimes 7 setmanes (188 converses;
-quasi tot són mencions en stories). Sense resposta nostra més enllà del
-cor:
-- Rosa Maria Solís (30-10) demana «Achinoam» de Masvidal: ja és al
-  catàleg, verificada (pk 39693). Falta dir-li-ho.
-- Jordi Santamaria (20-12) envia «Nadal Amb Tu»: ja hi és (pk 45592).
-- Tantrist (20-12) anuncia «Si m'aTRAPa» (amb Checo.): **Tantrist no és
-  al catàleg**. Cal proposar-lo o crear-lo.
-- Drac Oficial (31-10) envia la seua versió de «L'estaca» amb Noèlia
-  Llorens «Titana»: **Drac no és al catàleg** i la cançó tampoc.
-- Durum Hawai (fa 3 setmanes), «Tant a perdre»: ja hi és (pk 44400).
+DM d'Instagram: repassades les converses de les últimes 9 setmanes i
+contestades les 49 que tenien l'últim missatge d'ells (quasi tot
+mencions en stories), cada una amb un text propi i la dada del top o
+del catàleg que tocava. No s'han contestat els tancaments («Gràcies!»,
+un emoji) ni Crea Music (conversa ja tancada).
+
+Convidats al catàleg (proposta a `/compte/artista/proposta`, o que ens
+diguen municipi + enllaç de Deezer i els afegim): **Tantrist** («Si
+m'aTRAPa»), **Drac** (versió de «L'estaca» amb Titana) i **Neu al
+Carrer**. Si contesten amb les dades, cal crear-los.
+
+Resposta a Jordi Sarrà Moyano enviada per la bústia interna (missatge
+pk 9, amb avís per correu): «L'escalf de la gent gran» ja era al
+catàleg.
+
+Jordi Santamaria (pk 4289) no té l'Instagram enllaçat:
+`@jordisantamaria1414`.
 
 ## Sprint 2026-12-14 — Dues alarmes que no deien la veritat
 
@@ -64,8 +70,6 @@ semblen dins del nivell Personal; si un lloc públic compta com a
   4266, Cecilio G. 6487 → 5025, Dan Peralbo 16296 → 2950) segueixen
   quadrant, però es fan des del panell amb 2FA. Cecilio G. 6487 porta un
   Deezer ID distint (13810865): mirar que siga ell abans.
-- Respondre a Jordi Sarrà Moyano (missatge del 7-12): «L'escalf de la
-  gent gran» ja és al catàleg, verificada (pk 45061).
 - «Recalcular un top no buida la memòria cau» (28-11): la del top és de
   5 minuts (`cache_for_anon(300)`), i les de la portada d'una hora; no
   cal `reload` si es pot esperar.

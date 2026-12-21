@@ -30,6 +30,25 @@ catàleg.
 Jordi Santamaria (pk 4289) no té l'Instagram enllaçat:
 `@jordisantamaria1414`.
 
+### Artistes afins: falta alimentar-los sols (21-12)
+
+`/staff/artistes/afins` (20-11) ja ordena els artistes per proximitat,
+però `SenyalDM` ve d'una exportació manual i està parat al 20-11. El
+token d'Instagram només tenia permís de publicar i d'estadístiques: les
+converses i els comentaris tornaven 200 amb llista buida. #612 deixa la
+llista de permisos a `instagram_client.OAUTH_SCOPES`.
+
+**Pendent:**
+- El Miquel ha d'afegir `instagram_business_manage_messages` i
+  `instagram_business_manage_comments` a l'app de Meta, generar un token
+  nou i enganxar-lo a `/staff/social/instagram`.
+- Després: comprovar què torna de veres l'API de converses (només els
+  20 últims missatges per conversa; no està documentat que les mencions
+  en stories s'hi distingisquen) i muntar el cron diari, amb l'ordre
+  ponderat per data i la columna d'última interacció.
+- Els «m'agrada» per persona no els dona l'API: només es poden apuntar
+  en una sessió de repàs de la bústia amb el navegador.
+
 ## Sprint 2026-12-14 — Dues alarmes que no deien la veritat
 
 Repàs d'estat: tot en verd excepte dues coses (#602, vegeu LESSONS).

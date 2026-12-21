@@ -3,9 +3,26 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-12-14.
+> Last updated: 2026-12-21.
 
 ---
+
+## Ops 2026-12-21 — gunicorn 27 i repàs dels DM d'Instagram
+
+gunicorn 27.0.1 (#556) fusionat i desplegat; `tq-health` en verd. El
+`sweep` de dependabot ha fusionat sol la tanda del 21-12.
+
+Repàs dels DM d'Instagram de les últimes 7 setmanes (188 converses;
+quasi tot són mencions en stories). Sense resposta nostra més enllà del
+cor:
+- Rosa Maria Solís (30-10) demana «Achinoam» de Masvidal: ja és al
+  catàleg, verificada (pk 39693). Falta dir-li-ho.
+- Jordi Santamaria (20-12) envia «Nadal Amb Tu»: ja hi és (pk 45592).
+- Tantrist (20-12) anuncia «Si m'aTRAPa» (amb Checo.): **Tantrist no és
+  al catàleg**. Cal proposar-lo o crear-lo.
+- Drac Oficial (31-10) envia la seua versió de «L'estaca» amb Noèlia
+  Llorens «Titana»: **Drac no és al catàleg** i la cançó tampoc.
+- Durum Hawai (fa 3 setmanes), «Tant a perdre»: ja hi és (pk 44400).
 
 ## Sprint 2026-12-14 — Dues alarmes que no deien la veritat
 
@@ -43,10 +60,6 @@ semblen dins del nivell Personal; si un lloc públic compta com a
 - **Decidir què es fa amb l'enriquiment de Spotify i les seues features
   al ML** abans del 7-01-2027. Mentre no es decidisca, no val la pena
   reprendre els 6 artistes a mitges pel límit de Spotify.
-- gunicorn 27 (#556): el registre de canvis no toca res del nostre
-  desplegament (WSGI sync, sense `--reload`); l'únic canvi visible és
-  que peticions mal formades reben 400/414. `tq-deploy` fa `restart`
-  quan canvia `requirements.txt`. Falta fusionar-lo.
 - Les 5 fusions (Bram's 14122 → 3064, En Rick 3971 → 6463, Güil 2486 →
   4266, Cecilio G. 6487 → 5025, Dan Peralbo 16296 → 2950) segueixen
   quadrant, però es fan des del panell amb 2FA. Cecilio G. 6487 porta un

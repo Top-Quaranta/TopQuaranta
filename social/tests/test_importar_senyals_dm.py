@@ -23,8 +23,8 @@ def test_nomes_es_desa_el_que_casa_amb_un_sol_artista_aprovat(tmp_path):
             [
                 ["DURUM HAWAI", 15, 5, 3, "2026-10-30"],
                 ["Cor", 2, 0, 6, "2026-10-15"],
-                ["Descartat", 1, 0, 0, ""],
-                ["Ningú conegut", 1, 0, 0, ""],
+                ["Descartat", 1, 0, 0, "2026-10-01"],
+                ["Ningú conegut", 1, 0, 0, "2026-10-01"],
             ]
         )
     )
@@ -35,3 +35,49 @@ def test_nomes_es_desa_el_que_casa_amb_un_sol_artista_aprovat(tmp_path):
     s = SenyalDM.objects.get()
     assert s.artista == bo
     assert (s.missatges, s.mencions, s.reaccions) == (15, 5, 3)
+
+
+@pytest.mark.django_db
+def test_les_passades_sumen_i_repetir_no_dobla(tmp_path):
+    """A pass over the inbox brings a few days at a time. Each day adds
+    to what was there, an overlapping pass changes nothing, and a handle
+    finds the artist even when the display name would not."""
+    a = Artista.objects.create(
+        nom="Trapella",
+        slug="trapella",
+        aprovat=True,
+        instagram_url="https://www.instagram.com/djtrapella/",
+    )
+    primera = tmp_path / "a.json"
+    primera.write_text(json.dumps([["@djtrapella", 1, 2, 0, "2026-12-01"]]))
+    segona = tmp_path / "b.json"
+    segona.write_text(
+        json.dumps(
+            [
+                ["@djtrapella", 1, 2, 0, "2026-12-01"],
+                ["@djtrapella", 0, 1, 1, "2026-12-10"],
+            ]
+        )
+    )
+
+    call_command("importar_senyals_dm", str(primera))
+    call_command("importar_senyals_dm", str(segona))
+    call_command("importar_senyals_dm", str(segona))
+
+    files = SenyalDM.objects.filter(artista=a)
+    assert files.count() == 2
+    assert sum(f.mencions for f in files) == 3
+    assert sum(f.missatges for f in files) == 1
+
+
+@pytest.mark.django_db
+def test_una_exportacio_completa_substitueix_el_que_hi_havia(tmp_path):
+    a = Artista.objects.create(nom="Sequoia", slug="sequoia", aprovat=True)
+    SenyalDM.objects.create(artista=a, data="2026-12-01", mencions=2)
+    f = tmp_path / "e.json"
+    f.write_text(json.dumps([["Sequoia", 4, 5, 6, "2026-12-20"]]))
+
+    call_command("importar_senyals_dm", str(f), "--substitueix")
+
+    s = SenyalDM.objects.get()
+    assert (s.missatges, s.mencions, s.reaccions) == (4, 5, 6)

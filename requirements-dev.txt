@@ -2,9 +2,9 @@
 pytest==9.2.0
 pytest-django==4.14.0
 pytest-cov==7.1.0
-pytest-xdist==3.8.0  # -n 4 in pytest.ini — see docs/decisions/0017-pytest-xdist-n4.md
+pytest-xdist==3.9.0  # -n 4 in pytest.ini — see docs/decisions/0017-pytest-xdist-n4.md
 factory-boy==3.3.3
 responses==0.26.3
-black==26.10.1
+black==26.12.0
 isort==9.0.2
 pre-commit==4.7.0  # C1: local hooks — see .pre-commit-config.yaml

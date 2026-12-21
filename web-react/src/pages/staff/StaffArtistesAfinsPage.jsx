@@ -1,7 +1,8 @@
 /**
  * StaffArtistesAfinsPage — /staff/artistes/afins
  *
- * Read-only: artists who have engaged with us at least once. Every
+ * Read-only: artists who have engaged with us at least once, closest
+ * first (`proximitat`, computed by the backend). Every
  * column is counted by the backend from tables that already record the
  * interaction; nothing is edited or stored here.
  */
@@ -34,6 +35,8 @@ function Row({ a }) {
         </Link>
         {!a.aprovat && <span className="ml-2 text-[11px] text-white/40">no aprovat</span>}
       </Td>
+      <Td className="tabular-nums font-semibold">{a.proximitat}</Td>
+      <Td className="whitespace-nowrap">{a.ultima_interaccio || res}</Td>
       <Td>
         {a.collabs_acceptades > 0 ? (
           <Pill tone="green">
@@ -45,7 +48,6 @@ function Row({ a }) {
           res
         )}
       </Td>
-      <Td>{a.ultima_collab || res}</Td>
       <Td>{a.reaccions_sonda > 0 ? <Pill tone="yellow">{a.reaccions_sonda}</Pill> : res}</Td>
       <Td>
         {a.dm_missatges + a.dm_mencions + a.dm_reaccions > 0 ? (
@@ -92,7 +94,7 @@ export default function StaffArtistesAfinsPage() {
   const subtitle =
     files === null
       ? 'Carregant…'
-      : `${files.length} artistes que han respost almenys una vegada: una col·laboració acceptada, una reacció a una story, un missatge directe, un gestor a la web o una proposta d'un usuari.`
+      : `${files.length} artistes, de més propers a més distants. Hi ix qui ha respost almenys una vegada: una col·laboració acceptada, una reacció a una story, un missatge directe, un gestor a la web o una proposta d'un usuari.`
 
   return (
     <section>
@@ -103,10 +105,15 @@ export default function StaffArtistesAfinsPage() {
           <THead>
             <tr>
               <Th>Artista</Th>
+              <Th title="Cada interacció val el seu pes (col·laboració 5, menció 3, missatge 2, reacció 1) i en perd la meitat cada sis mesos. Tindre gestor (3) o haver sigut proposat (1) no caduca.">
+                Proximitat
+              </Th>
+              <Th title="Dia de l'última col·laboració acceptada, menció, missatge o reacció">
+                Última interacció
+              </Th>
               <Th title="Invitacions de col·laboració a Instagram acceptades, de les enviades">
                 Col·laboracions
               </Th>
-              <Th>Última</Th>
               <Th title="Stories «cançó del dia» amb un abast fora del normal">Reaccions</Th>
               <Th title="Missatges directes d'Instagram: stories seues on ens mencionen, missatges que ens han escrit i reaccions als nostres">
                 Missatges directes

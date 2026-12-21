@@ -59,8 +59,8 @@ Two commands drive it from cron: `publicar_social` (Instagram) and
 
 ### Senyals de la safata d'Instagram (`SenyalDM`)
 
-- **`SenyalDM` holds counts only (messages, mentions, reactions, last date) — never the text of a conversation; the export is aggregated off-server by `scripts/senyals_dm_instagram.py`.** Why: they are other people's private messages, and knowing who engages needs no content.
-- **`importar_senyals_dm` writes a row only when the account name matches exactly one approved artist; anything else is listed and skipped.** Why: an inbox display name is not an identity ("Cor", "Umbert"). Guarded by: `social/tests/test_importar_senyals_dm.py`.
+- **`SenyalDM` holds counts only (messages, mentions, reactions) per artist and day — never the text of a conversation; a full export is aggregated off-server by `scripts/senyals_dm_instagram.py`, and a pass over the inbox brings one row per day.** Why: they are other people's private messages, and knowing who engages needs no content. Meta's API cannot feed this: in development mode it hides conversations and comments from anyone without a role on the app (2026-12-21: HTTP 200, empty pages, cursors that never end).
+- **`importar_senyals_dm` writes a row only when the handle (`@…`) or the account name matches exactly one approved artist; anything else is listed and skipped. Rows add up per `(artista, data)` and a re-import never lowers a count; a full export goes in with `--substitueix`.** Why: an inbox display name is not an identity ("Cor", "Umbert"), and passes over the inbox overlap. Guarded by: `social/tests/test_importar_senyals_dm.py`.
 
 ### Sondes «la cançó del dia» (`social/sonda.py`)
 

@@ -21,7 +21,7 @@ def _invita(artista, media, estat):
         username_snapshot="x",
         ig_media_id=media,
         tipus_publicacio="top",
-        data_invitacio=timezone.make_aware(datetime.datetime(2026, 11, 1)),
+        data_invitacio=timezone.now() - datetime.timedelta(days=10),
         estat=estat,
     )
 
@@ -57,7 +57,14 @@ def test_qui_ens_escriu_o_ens_menciona_tambe_es_afi(django_user_model):
         username="s", email="s@example.com", password="x", is_staff=True
     )
     a = Artista.objects.create(nom="Escriu", slug="escriu", aprovat=True)
-    SenyalDM.objects.create(artista=a, missatges=4, mencions=2, reaccions=1)
+    avui = timezone.localdate()
+    SenyalDM.objects.create(artista=a, data=avui, missatges=3, mencions=2)
+    SenyalDM.objects.create(
+        artista=a,
+        data=avui - datetime.timedelta(days=40),
+        missatges=1,
+        reaccions=1,
+    )
 
     c = APIClient()
     c.force_authenticate(user=staff)
@@ -68,6 +75,32 @@ def test_qui_ens_escriu_o_ens_menciona_tambe_es_afi(django_user_model):
         2,
         1,
     )
+    assert fila["ultima_interaccio"] == avui.isoformat()
+
+
+@pytest.mark.django_db
+def test_una_mencio_recent_passa_davant_de_moltes_de_velles(django_user_model):
+    """Closeness fades: who shared us last week is closer than who did
+    it more often two years ago."""
+    staff = django_user_model.objects.create_user(
+        username="s", email="s@example.com", password="x", is_staff=True
+    )
+    avui = timezone.localdate()
+    antic = Artista.objects.create(nom="Antic", slug="antic", aprovat=True)
+    recent = Artista.objects.create(nom="Recent", slug="recent", aprovat=True)
+    SenyalDM.objects.create(
+        artista=antic, data=avui - datetime.timedelta(days=730), mencions=4
+    )
+    SenyalDM.objects.create(
+        artista=recent, data=avui - datetime.timedelta(days=5), mencions=1
+    )
+
+    c = APIClient()
+    c.force_authenticate(user=staff)
+    files = c.get(URL).json()["results"]
+
+    assert [f["nom"] for f in files] == ["Recent", "Antic"]
+    assert files[0]["proximitat"] > files[1]["proximitat"] > 0
 
 
 @pytest.mark.django_db

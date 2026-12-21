@@ -429,23 +429,36 @@ class SondaStoryIG(models.Model):
 
 
 class SenyalDM(models.Model):
-    """What an artist has done in our Instagram inbox, as counts only.
+    """What an artist did in our Instagram inbox on one day, as counts only.
 
-    Loaded from an Instagram data export by `importar_senyals_dm`. The
-    text of the conversations never reaches the server: these are other
-    people's private messages, and knowing who engages needs no content.
+    Loaded by `importar_senyals_dm`, from an Instagram data export or
+    from a pass over the inbox. The text of the conversations never
+    reaches the server: these are other people's private messages, and
+    knowing who engages needs no content. A row from a full export
+    carries everything up to its `data`; a row from an inbox pass
+    carries that one day. Totals are the sum of an artist's rows.
     """
 
-    artista = models.OneToOneField(
-        "music.Artista", on_delete=models.CASCADE, related_name="senyal_dm"
+    artista = models.ForeignKey(
+        "music.Artista", on_delete=models.CASCADE, related_name="senyals_dm"
     )
+    data = models.DateField(db_index=True)
     # Text messages they wrote to us.
     missatges = models.PositiveIntegerField(default=0)
     # Stories or posts of THEIR account that they shared with us.
     mencions = models.PositiveIntegerField(default=0)
     # Reactions to our messages and replies to our stories.
     reaccions = models.PositiveIntegerField(default=0)
-    ultim = models.DateField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["artista", "data"], name="senyaldm_uniq_artista_data"
+            ),
+        ]
 
     def __str__(self) -> str:
-        return f"{self.artista} · {self.missatges}/{self.mencions}/{self.reaccions}"
+        return (
+            f"{self.artista} · {self.data} · "
+            f"{self.missatges}/{self.mencions}/{self.reaccions}"
+        )

@@ -106,3 +106,22 @@ def test_una_mencio_recent_passa_davant_de_moltes_de_velles(django_user_model):
 @pytest.mark.django_db
 def test_no_es_public():
     assert APIClient().get(URL).status_code in (401, 403)
+
+
+@pytest.mark.django_db
+def test_un_magrada_tambe_compta_pero_menys_que_un_comentari(django_user_model):
+    staff = django_user_model.objects.create_user(
+        username="s", email="s@example.com", password="x", is_staff=True
+    )
+    avui = timezone.localdate()
+    agrada = Artista.objects.create(nom="Agrada", slug="agrada", aprovat=True)
+    comenta = Artista.objects.create(nom="Comenta", slug="comenta", aprovat=True)
+    SenyalDM.objects.create(artista=agrada, data=avui, likes=1)
+    SenyalDM.objects.create(artista=comenta, data=avui, comentaris=1)
+
+    c = APIClient()
+    c.force_authenticate(user=staff)
+    files = c.get(URL).json()["results"]
+
+    assert [f["nom"] for f in files] == ["Comenta", "Agrada"]
+    assert files[1]["likes"] == 1 and files[1]["proximitat"] > 0

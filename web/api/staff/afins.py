@@ -33,6 +33,8 @@ PES_COLLAB = 5
 PES_MENCIO = 3
 PES_MISSATGE = 2
 PES_REACCIO = 1
+PES_COMENTARI = 2
+PES_LIKE = 0.5
 PES_GESTOR = 3
 PES_PROPOSAT = 1
 
@@ -62,16 +64,20 @@ def artistes_afins(request: Request) -> Response:
     ):
         reaccions[artista_id] += 1
         suma(artista_id, PES_REACCIO, dia)
-    dm: dict[int, list[int]] = defaultdict(lambda: [0, 0, 0])
+    dm: dict[int, list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0])
     for s in SenyalDM.objects.all():
         t = dm[s.artista_id]
         t[0] += s.missatges
         t[1] += s.mencions
         t[2] += s.reaccions
+        t[3] += s.likes
+        t[4] += s.comentaris
         pes = (
             PES_MISSATGE * s.missatges
             + PES_MENCIO * s.mencions
             + PES_REACCIO * s.reaccions
+            + PES_LIKE * s.likes
+            + PES_COMENTARI * s.comentaris
         )
         suma(s.artista_id, pes, s.data)
     gestors = set(
@@ -100,7 +106,7 @@ def artistes_afins(request: Request) -> Response:
     for a in Artista.objects.filter(pk__in=ids).only(
         "pk", "nom", "slug", "aprovat", "instagram_url"
     ):
-        missatges, mencions, reacc = dm.get(a.pk, (0, 0, 0))
+        missatges, mencions, reacc, likes, comentaris = dm.get(a.pk, (0, 0, 0, 0, 0))
         files.append(
             {
                 "pk": a.pk,
@@ -120,6 +126,8 @@ def artistes_afins(request: Request) -> Response:
                 "dm_missatges": missatges,
                 "dm_mencions": mencions,
                 "dm_reaccions": reacc,
+                "likes": likes,
+                "comentaris": comentaris,
             }
         )
     files.sort(key=lambda f: (-f["proximitat"], f["nom"].lower()))

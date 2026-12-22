@@ -231,7 +231,27 @@ def _get_clf():
     if _model_cache["clf_mtime"] != mtime:
         import joblib
 
-        clf = joblib.load(MODEL_PATH)
+        try:
+            clf = joblib.load(MODEL_PATH)
+        except Exception as exc:
+            # A scikit-learn bump can make the pickle unreadable
+            # (2026-12-21: 1.9.1 -> 1.10.0 broke Tree.__cinit__ and
+            # obtenir_novetats crashed on the first new track). Degrade
+            # to the heuristic and flag it; tq-deploy retrains. The
+            # mtime is cached so we retry only when the file changes.
+            _model_cache["clf"] = None
+            _model_cache["clf_mtime"] = mtime
+            _model_cache["misaligned"] = True
+            _model_cache["misaligned_msg"] = (
+                f"RF model could not be loaded ({type(exc).__name__}: {exc}). "
+                "Inference falls back to the heuristic. Run "
+                "`recalcular_ml --entrenar sempre` to rebuild it."
+            )
+            logger.error(
+                "[ml] RF model UNREADABLE at load: %s",
+                _model_cache["misaligned_msg"],
+            )
+            return None
         _model_cache["clf"] = clf
         _model_cache["clf_mtime"] = mtime
         # Validate immediately on (re)load. sklearn's RandomForestClassifier

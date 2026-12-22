@@ -7,6 +7,21 @@
 
 ---
 
+## Ops 2026-12-22 — El model sobreviu als salts de scikit-learn
+
+El 21-12 el salt de scikit-learn a la 1.10 va deixar el model illegible
+i `obtenir_novetats` va fallar una vegada, fins al reentrenament nocturn.
+Ara la càrrega degrada a l'heurística i `tq-deploy` reentrena en segon
+pla si el model no carrega net (#618). El pas del deploy no té test
+automàtic i encara no s'ha disparat mai en producció.
+
+**Pendent:**
+- Avant (pk 3128) està enllaçat al Deezer 798, un cantant nord-americà;
+  Neu al Carrer ha de passar l'enllaç bo. El segell proposarà Llebra i
+  Tarongers (Deezer 401105681) des del formulari.
+- Tantrist i Drac no han contestat la invitació.
+- Dependabot #597 (google-api-python-client) espera que el recree.
+
 ## Ops 2026-12-21 — gunicorn 27 i repàs dels DM d'Instagram
 
 gunicorn 27.0.1 (#556) fusionat i desplegat; `tq-health` en verd. El

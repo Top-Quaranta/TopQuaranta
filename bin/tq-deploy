@@ -237,5 +237,23 @@ if [ "$DRY" = "0" ]; then
     echo "  ✓ homepage 200, /api/v1/top 200"
 fi
 
+# A dependency bump (scikit-learn, numpy, joblib) can leave the model on
+# disk unreadable or version-mismatched; until the nightly retrain every
+# classification runs on the heuristic (2026-12-21). `-W error` turns
+# sklearn's InconsistentVersionWarning into a failure too. The retrain
+# takes ~30 min, so it runs detached; the deploy lock goes first because
+# `entrenar_model` refuses to run while it exists, and by now code, venv
+# and schema are all on the new version. A failure is recorded by tq-run
+# and mailed by tq-health.
+MODEL=$APP_DIR/music/ml_model.joblib
+if [ "$DRY" = "0" ] && [ -f "$MODEL" ] &&
+    ! "$PY" -W error -c "import joblib, sys; joblib.load(sys.argv[1])" "$MODEL" >/dev/null 2>&1; then
+    echo
+    echo "→ ML model does not load cleanly on this venv — retraining in background"
+    rm -f "$DEPLOY_LOCK_FILE" 2>/dev/null || true
+    nohup setsid /home/topquaranta/bin/tq-run recalcular_ml --entrenar sempre \
+        >>/var/log/topquaranta/ml.log 2>&1 </dev/null &
+fi
+
 echo
 echo "✓ Deploy complete (HEAD=${POST_HEAD:0:7})"

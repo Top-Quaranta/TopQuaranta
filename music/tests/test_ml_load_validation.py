@@ -132,3 +132,22 @@ def test_entrenar_model_refuses_during_deploy(caplog):
     assert result is False
     assert mock_dump.call_count == 0
     assert "deploy in progress" in caplog.text
+
+
+def test_get_clf_degrades_to_heuristic_when_the_pickle_is_unreadable(tmp_path, caplog):
+    """2026-12-21: a scikit-learn bump made the joblib unloadable and
+    the ingest crashed. The load must flag it and return None instead."""
+    fake_model = tmp_path / "ml_model.joblib"
+    fake_model.write_bytes(b"sentinel")
+
+    with (
+        patch.object(ml, "MODEL_PATH", fake_model),
+        patch("joblib.load", side_effect=TypeError("__cinit__() takes 4")) as load,
+        caplog.at_level("ERROR", logger=ml.logger.name),
+    ):
+        assert ml._get_clf() is None
+        assert ml._get_clf() is None  # no reload storm on the same file
+
+    assert load.call_count == 1
+    assert ml.model_misaligned() is not None
+    assert any(r.levelname == "ERROR" for r in caplog.records)

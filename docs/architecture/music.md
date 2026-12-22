@@ -123,6 +123,12 @@
   heuristic fallback); `entrenar_model` refuses while the deploy lock
   exists. Guarded by: `music/tests/test_ml_load_validation.py`,
   `music/tests/test_ml_spotify_dispersion.py` (index pin).
+- **An unreadable model degrades, it does not crash.** A dependency bump
+  can make the joblib unloadable; `_get_clf` then flags it like a
+  misalignment and returns `None` (heuristic). `tq-deploy` checks the
+  model loads cleanly on the new venv and otherwise launches
+  `recalcular_ml --entrenar sempre` detached. Guarded by:
+  `test_ml_load_validation.py::test_get_clf_degrades_to_heuristic_when_the_pickle_is_unreadable`.
 - **Training and bulk rescoring happen ONLY in the `recalcular_ml` cron**
   (nightly 05:45, `SingletonLock("recalcular_ml")`, exit 75 on contention);
   no web request may start them. Until 2026-09 a daemon thread inside the

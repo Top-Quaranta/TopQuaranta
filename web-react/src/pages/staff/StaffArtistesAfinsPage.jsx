@@ -60,6 +60,16 @@ function Row({ a }) {
           res
         )}
       </Td>
+      <Td>
+        {a.likes + a.comentaris > 0 ? (
+          <span className="whitespace-nowrap text-xs">
+            {a.comentaris > 0 && <Pill tone="green">{a.comentaris} comentaris</Pill>}{' '}
+            {a.likes > 0 && <Pill tone="gray">{a.likes} ♥</Pill>}
+          </span>
+        ) : (
+          res
+        )}
+      </Td>
       <Td>{a.te_gestor ? <Pill tone="green">gestor</Pill> : res}</Td>
       <Td>{a.proposat_per_usuari ? <Pill tone="gray">proposat</Pill> : res}</Td>
       <Td>
@@ -105,7 +115,7 @@ export default function StaffArtistesAfinsPage() {
           <THead>
             <tr>
               <Th>Artista</Th>
-              <Th title="Cada interacció val el seu pes (col·laboració 5, menció 3, missatge 2, reacció 1) i en perd la meitat cada sis mesos. Tindre gestor (3) o haver sigut proposat (1) no caduca.">
+              <Th title="Cada interacció val el seu pes (col·laboració 5, menció 3, missatge 2, comentari 2, reacció 1, «m'agrada» 0,5) i en perd la meitat cada sis mesos. Tindre gestor (3) o haver sigut proposat (1) no caduca.">
                 Proximitat
               </Th>
               <Th title="Dia de l'última col·laboració acceptada, menció, missatge o reacció">
@@ -118,6 +128,9 @@ export default function StaffArtistesAfinsPage() {
               <Th title="Missatges directes d'Instagram: stories seues on ens mencionen, missatges que ens han escrit i reaccions als nostres">
                 Missatges directes
               </Th>
+              <Th title="Comentaris i «m'agrada» a les nostres publicacions i stories, llegits del panell de notificacions">
+                Publicacions
+              </Th>
               <Th>Web</Th>
               <Th>Origen</Th>
               <Th>Instagram</Th>
@@ -126,7 +139,7 @@ export default function StaffArtistesAfinsPage() {
           <tbody>
             {files?.length === 0 && (
               <tr>
-                <td colSpan={8}>
+                <td colSpan={10}>
                   <EmptyState>Encara no hi ha cap artista amb senyals.</EmptyState>
                 </td>
               </tr>

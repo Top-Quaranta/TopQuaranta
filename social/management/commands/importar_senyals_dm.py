@@ -2,7 +2,8 @@
 
     python manage.py importar_senyals_dm senyals.json [--dry-run] [--substitueix]
 
-The file is a JSON list of `[qui, missatges, mencions, reaccions, data]`.
+The file is a JSON list of `[qui, missatges, mencions, reaccions, data]`,
+optionally followed by `likes, comentaris` (from the notifications panel).
 `qui` is an Instagram handle when it starts with `@`, otherwise the
 account's display name. Either way it must point at exactly one approved
 artist: a name is not an identity, so anything ambiguous is reported and
@@ -61,7 +62,8 @@ class Command(BaseCommand):
         with transaction.atomic():
             if opts["substitueix"] and not opts["dry_run"]:
                 SenyalDM.objects.all().delete()
-            for qui, missatges, mencions, reaccions, data in files:
+            for qui, missatges, mencions, reaccions, data, *mes in files:
+                likes, comentaris = (list(mes) + [0, 0])[:2]
                 candidats = _candidats(qui)
                 if len(candidats) != 1:
                     sense.append(qui)
@@ -75,6 +77,8 @@ class Command(BaseCommand):
                 fila.missatges = max(fila.missatges, missatges)
                 fila.mencions = max(fila.mencions, mencions)
                 fila.reaccions = max(fila.reaccions, reaccions)
+                fila.likes = max(fila.likes, likes)
+                fila.comentaris = max(fila.comentaris, comentaris)
                 fila.save()
         self.stdout.write(f"{desats} files amb senyal; {len(sense)} sense casar")
         for qui in sorted(set(sense)):

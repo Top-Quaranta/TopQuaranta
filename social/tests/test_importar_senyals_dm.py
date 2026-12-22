@@ -81,3 +81,18 @@ def test_una_exportacio_completa_substitueix_el_que_hi_havia(tmp_path):
 
     s = SenyalDM.objects.get()
     assert (s.missatges, s.mencions, s.reaccions) == (4, 5, 6)
+
+
+@pytest.mark.django_db
+def test_els_magrada_i_els_comentaris_entren_al_mateix_dia(tmp_path):
+    """The notifications pass brings likes and comments; they land on
+    the row of that day without touching what the inbox pass counted."""
+    a = Artista.objects.create(nom="Sequoia", slug="sequoia", aprovat=True)
+    SenyalDM.objects.create(artista=a, data="2026-12-21", mencions=2)
+    f = tmp_path / "n.json"
+    f.write_text(json.dumps([["Sequoia", 0, 0, 0, "2026-12-21", 3, 1]]))
+
+    call_command("importar_senyals_dm", str(f))
+
+    s = SenyalDM.objects.get()
+    assert (s.mencions, s.likes, s.comentaris) == (2, 3, 1)

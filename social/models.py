@@ -429,7 +429,8 @@ class SondaStoryIG(models.Model):
 
 
 class SenyalDM(models.Model):
-    """What an artist did in our Instagram inbox on one day, as counts only.
+    """What an artist did towards our Instagram account on one day, as
+    counts only: in the inbox, and on our posts and stories.
 
     Loaded by `importar_senyals_dm`, from an Instagram data export or
     from a pass over the inbox. The text of the conversations never
@@ -449,6 +450,10 @@ class SenyalDM(models.Model):
     mencions = models.PositiveIntegerField(default=0)
     # Reactions to our messages and replies to our stories.
     reaccions = models.PositiveIntegerField(default=0)
+    # From the notifications panel, not the inbox: likes on our posts
+    # and stories, and comments on our posts.
+    likes = models.PositiveIntegerField(default=0)
+    comentaris = models.PositiveIntegerField(default=0)
 
     class Meta:
         constraints = [

@@ -3,7 +3,7 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-12-21.
+> Last updated: 2026-12-22.
 
 ---
 
@@ -48,12 +48,17 @@ artistes amb senyal de bústia.
 
 **Com es fa un repàs:** en una sessió amb Chrome obert a Instagram, es
 recorren les converses, es compten per dia les mencions, els missatges i
-les reaccions de cada compte (mai el text) i es carrega amb
+les reaccions de cada compte (mai el text), s'hi afigen els «m'agrada»
+i comentaris del panell de notificacions, i es carrega amb
 `importar_senyals_dm` (`@handle` o nom). Repetir dies ja carregats no
 dobla.
 
 **Pendent:**
-- El repàs no veu els «m'agrada» per persona a les publicacions.
+- Els «m'agrada» i comentaris es lligen d'`instagram.com/notifications/`
+  (#616, primer repàs el 22-12): la web només n'ensenya els últims tres
+  dies i, quan són molts a una publicació, només dona dos noms («i
+  altres»). Per a tindre'ls tots caldria obrir la llista de cada
+  publicació.
 - Dos artistes no casen pel handle: Jordi Santamaria (pk 4289) no té
   Instagram enllaçat (`@jordisantamaria1414`) i l'URL d'Un de Vint porta
   un paràmetre de seguiment. S'han importat pel nom.

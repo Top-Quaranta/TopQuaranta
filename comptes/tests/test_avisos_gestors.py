@@ -94,7 +94,7 @@ def test_entering_only_a_territorial_top_is_news_too(artista):
         territori="VAL", setmana=SETMANA, posicio=1, score_setmanal=1, canco=c
     )
     html = _send_top()["gestor@example.com"].alternatives[0][0]
-    assert "País Valencià" in html and "número 1" in html
+    assert "top del País Valencià" in html and "número 1" in html
 
 
 @pytest.mark.django_db

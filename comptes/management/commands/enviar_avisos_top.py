@@ -25,8 +25,8 @@ from django.core.management.base import BaseCommand, CommandError
 
 from comptes import avisos
 from comptes.models import AvisTopEnviat
-from music.constants import TERRITORI_NOMS
 from ranking.models import TopSetmanal
+from social.narrative.utils import TERRITORI_DE
 from web.api.top_views import _prev_week_positions
 
 logger = logging.getLogger(__name__)
@@ -36,10 +36,12 @@ FITES_SETMANES = (5, 10, 20, 30, 40, 52)
 
 
 def _nom_top(territori: str) -> str:
-    # PPCC is shown as «Global» everywhere (never "PPCC" to a reader).
-    return (
-        "top global" if territori == "PPCC" else f"top de {TERRITORI_NOMS[territori]}"
-    )
+    # PPCC is shown as «Global» everywhere (never "PPCC" to a reader); the
+    # rest reuse the social captions' forms so the preposition contracts
+    # («del País Valencià», «de les Illes Balears»).
+    if territori == "PPCC":
+        return "top global"
+    return f"top {TERRITORI_DE.get(territori, "d'altres territoris")}"
 
 
 def noticies_de_la_setmana(setmana: datetime.date) -> dict[int, dict]:

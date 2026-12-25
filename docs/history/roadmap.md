@@ -7,6 +7,87 @@
 
 ---
 
+## Per a demà (26-12) — on ho vam deixar
+
+Ordre proposat. Res d'això està enviat.
+
+**1. Mirar què ha fet el lot 1** (20 missatges, 25-12 migdia). Al vespre:
+3 enllaços oberts (Alosa, Siderland, Auxili), cap alta. Des de llavors
+l'alta és només un correu a la mateixa pàgina (#635) i el bloc de
+reclamació té un botó a dalt (#637): cap dels 20 l'havia vist així.
+Han contestat donant les gràcies David Cabot, Auxili, Vanks, Enoch Domech
+i Siderland; Maria Coma va preguntar què és la pàgina i quin objectiu té
+(contestada) — el text antic no ho deixava clar.
+
+**2. Lot 2 per Instagram, amb el text nou** (aprovat en idea, falta el
+vistiplau final abans d'enviar):
+
+> Hola! Som TopQuaranta, el top setmanal de música en català. Enguany heu
+> estat N setmanes a la llista, amb «X» al lloc Y, i vos hem fet el resum
+> de l'any, amb imatges per a compartir a les històries: [enllaç]
+>
+> L'enllaç és només per a vosaltres: si hi poseu un correu (sense
+> contrasenya) passeu a portar el vostre perfil, podeu corregir el que
+> estiga malament i vos avisem cada vegada que torneu a entrar al top.
+> Bon any! 🎶
+
+Variant en singular per a solistes; sense la presentació per a qui ja ha
+col·laborat amb nosaltres. Primer Bocc, Cactus, Pere Janer i Tesa
+(col·laboració acceptada + top 2026); després els que ens han escrit i han
+estat al top (La Ludwig Band, El Pony Pisador, Ginestà, Alfred García,
+Mama Dousha, Alba Morena, Amulet, Bexnil, Ceaxe, Ernest Prana, Gava y
+Nico, Gavina.mp3, La Colla Pirata, LaFrancesssa, Leonmanso, Marasme…).
+L'enllaç de cadascú: botó «copia l'enllaç» a `/staff/artistes/afins` o
+`manage.py enllac_reclama <slug>`. Uns 20 al dia, no més.
+
+**3. Pilot de segells** (cap contacte fet). Pàgina que se'ls envia:
+`/segell/<slug>/2026`; llista a `/staff/segells`. Contactes públics,
+comprovats el 25-12:
+
+| Segell | Instagram | Correu |
+|---|---|---|
+| Propaganda pel Fet! (també management i booking) | @propagandapelfet | info@ppf.cat |
+| Produccions Blau (treballa amb DiscMedi) | @produccionsblau | info@produccionsblau.com |
+| Delirics (segell urbà de Picap) | @delirics | hola@delirics.cat (de la web de Picap, sense contrastar) |
+| Música Global | @musica_global | oficina@musicaglobal.com |
+| Bankrobber | @bankrobberbcn | bankrobber@bankrobber.net |
+| U98 Music (esmenta @biggroovemgmt) | @u98music | — |
+| Montebello | no confirmat | — |
+| Guspira Records | no trobat | — |
+
+Pilot: Propaganda pel Fet!, Produccions Blau i Delirics, per correu.
+Què se'ls ofereix: un compte per a tots els seus artistes (s'aprova a mà,
+artista per artista), l'avís setmanal, i dir-los quines cançons seues no
+han arribat a Deezer (cas Duplicats). Abans d'enviar: taula de noms
+(«Produccions BLAU S.L», «Musica Global» ixen com els escriu Deezer), les
+fotos d'artista no ixen a la pàgina del segell, i tornar a mirar xifres
+quan acabi la càrrega de segells (`omplir_segells`, 3.339 àlbums pendents
+el 25-12 al vespre).
+
+**4. Correu de dijous amb l'avanç del top?** Sense dades per decidir-ho.
+Guardat el provisional del 25-12 a
+`/home/topquaranta/backups-manuals/provisional-2026-12-25.json` per
+comparar-lo amb l'oficial del 26-12 (divendres contra dissabte: el cas més
+favorable; si ja balla, dijous queda descartat).
+
+**5. Duplicats.** «Arreu del món» (ISRC ESA092506588, 19-04-2025) i «Fa
+olor d'estiu» (ESA092510197, 07-07-2025) són a Spotify, Apple Music i
+YouTube però no a Deezer; contestat el 25-12. Si passen un enllaç de
+Deezer, mirar-ho. Idea que en surt: comparar el catàleg de Spotify d'un
+artista amb el de Deezer per avisar de cançons que no ens arriben.
+
+**6. Errors coneguts sense arreglar:** 143 vídeos de YouTube assignats a
+més d'una cançó (3 ja han doblat entrada al top; Siderland arreglat a mà);
+la tasca `at` del 25-12 va fallar sense deixar rastre (no fer servir `at`:
+llançar amb `nohup setsid tq-run`); botó de compartir sense provar en un
+mòbil.
+
+**Fet el 25-12 a Instagram:** història de «SOM» (17:10) i respostes a
+Duplicats, Maria Coma, Jordi Santamaria, David Cabot, Vanks, Enoch Domech,
+Siderland i Auxili. Interaccions registrades a afins.
+
+---
+
 ## Ops 2026-12-25 — Propostes amb enllaç de Deezer i neteja de catàleg
 
 El formulari de propostes accepta l'enllaç de Deezer (també el de

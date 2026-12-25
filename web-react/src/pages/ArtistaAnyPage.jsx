@@ -73,6 +73,40 @@ function Linia({ linia }) {
   )
 }
 
+/* The two story cards (1080x1920), ready for Instagram. On a phone the
+   button opens the system share sheet with the image; elsewhere it
+   downloads it. */
+function Targetes({ slug, any, nom }) {
+  async function compartir(e, url, fitxer) {
+    if (!navigator.canShare) return // plain link: the browser downloads it
+    try {
+      const blob = await (await fetch(url)).blob()
+      const file = new File([blob], fitxer, { type: 'image/jpeg' })
+      if (!navigator.canShare({ files: [file] })) return
+      e.preventDefault()
+      await navigator.share({ files: [file], title: `El ${any} de ${nom} als tops` })
+    } catch { /* cancelled or unsupported: the link still works */ }
+  }
+  return (
+    <div className="grid grid-cols-2 gap-4 mt-4">
+      {[1, 2].map(n => {
+        const url = `/api/v1/artistes/${slug}/any/${any}/imatge/${n}.jpg`
+        const fitxer = `topquaranta-${any}-${slug}-${n}.jpg`
+        return (
+          <div key={n} className="flex flex-col gap-2">
+            <img src={url} alt={n === 1 ? `Targeta amb les xifres de l'any de ${nom}` : `Targeta amb les gràfiques de l'any de ${nom}`}
+              loading="lazy" style={{ width: '100%', aspectRatio: '9 / 16', borderRadius: 12, objectFit: 'cover' }} />
+            <a href={url} download={fitxer} onClick={(e) => compartir(e, url, fitxer)}
+              className="rd-btn rd-btn--ghost text-center" style={{ fontSize: 13, padding: '9px 12px' }}>
+              {n === 1 ? 'Compartir les xifres' : 'Compartir les gràfiques'}
+            </a>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 export default function ArtistaAnyPage() {
   const { slug, any } = useParams()
   const [params] = useSearchParams()
@@ -188,6 +222,15 @@ export default function ArtistaAnyPage() {
                     <Fet n={ordinal(r.entre_artistes.lloc)}>artista amb més setmanes als tops, d'entre {r.entre_artistes.de}</Fet>
                   )}
                 </ul>
+              </Glass>
+            )}
+
+            {r && (
+              <Glass className="rd-cc-card">
+                <Kicker color="var(--color-tq-yellow)">per a les històries</Kicker>
+                <Crit as="h2" className="rd-cc-h2">COMPARTEIX-HO</Crit>
+                <p className="text-xs text-white/55 mt-2">Dues imatges a mida d'història d'Instagram. Si ens hi esmentes (@topquaranta), ho compartim.</p>
+                <Targetes slug={a.slug} any={data.any} nom={a.nom} />
               </Glass>
             )}
 

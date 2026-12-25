@@ -392,3 +392,30 @@ def artista_any(request: Request, slug: str, year: int) -> Response:
             ).exists(),
         }
     )
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def artista_any_imatge(request: Request, slug: str, year: int, n: int):
+    """One of the two share cards of the year page, as a JPEG story."""
+    import io
+
+    from django.http import Http404, HttpResponse
+
+    from ranking.resum_any import resum
+    from social import any_card
+
+    artista = get_object_or_404(Artista, slug=slug, aprovat=True)
+    r = resum(artista, year)
+    if r is None or n not in any_card.BUILDERS:
+        raise Http404
+    territori = artista.territoris.values_list("codi", flat=True).first()
+    img = any_card.BUILDERS[n](artista.nom, artista.slug, year, r, territori)
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=90)
+    resp = HttpResponse(buf.getvalue(), content_type="image/jpeg")
+    resp["Cache-Control"] = "public, max-age=3600"
+    resp["Content-Disposition"] = (
+        f'inline; filename="topquaranta-{year}-{artista.slug}-{n}.jpg"'
+    )
+    return resp

@@ -134,3 +134,36 @@ def test_year_page_streak_months_and_views_count_each_week_once(artista):
     juny = next(m for m in r["mesos"] if m["mes"] == "juny")
     assert juny["setmanes"] == 3 and juny["millor_posicio"] == 4
     assert r["top10"] == 2 and r["entre_artistes"] == {"lloc": 1, "de": 1}
+
+
+@pytest.mark.django_db
+def test_share_cards_are_painted_story_sized_jpegs(artista):
+    import io
+
+    from PIL import Image, ImageStat
+
+    al = Album.objects.create(nom="Disc", slug="disc", artista=artista)
+    c = Canco.objects.create(
+        nom="Cançó", slug="canco", artista=artista, album=al, verificada=True
+    )
+    for i in range(6):
+        TopSetmanal.objects.create(
+            territori="VAL",
+            setmana=datetime.date(2026, 6, 1) + datetime.timedelta(weeks=i),
+            posicio=1 + i * 3,
+            score_setmanal=1,
+            canco=c,
+        )
+    for n in (1, 2):
+        r = APIClient().get(f"/api/v1/artistes/{artista.slug}/any/2026/imatge/{n}.jpg")
+        assert r.status_code == 200 and r["Content-Type"] == "image/jpeg"
+        img = Image.open(io.BytesIO(r.content))
+        assert img.size == (1080, 1920)
+        # A builder that returned early would give a flat background.
+        assert ImageStat.Stat(img.convert("L")).stddev[0] >= 10
+    assert (
+        APIClient()
+        .get(f"/api/v1/artistes/{artista.slug}/any/2025/imatge/1.jpg")
+        .status_code
+        == 404
+    )

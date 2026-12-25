@@ -44,7 +44,10 @@ de X als tops», en beta, amb el que li falta al perfil) i alta de gestor
 en un pas (enllaç personal per Instagram que verifica en registrar-se;
 el botó de la fitxa ja no perd l'artista pel camí).
 
-**Pendent:** imatge per a compartir; previsualització de l'enllaç (la
+La pàgina porta ratxa, mesos, evolució setmanal, desglossament per top i
+dues targetes d'història per a compartir (xifres i gràfiques).
+
+**Pendent:** previsualització de l'enllaç (la
 pàgina no té metadades pròpies per a xarxes); enviar els missatges, en
 tandes d'uns 20, començant pels 52 que ja han interactuat amb nosaltres.
 

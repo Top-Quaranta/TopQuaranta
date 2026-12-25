@@ -28,6 +28,25 @@ Santamaria. SOM (Duplicats) forçada com a cançó del dia amb
   ja no el pot refer si després hi ha conflicte (#597 va quedar encallat
   i es va aplicar a mà).
 
+### Tops per gènere: avaluat i aparcat (25-12)
+
+Decisió de Miquel: de moment no, perquè no tenim manera fiable de definir
+gèneres. El codi no és l'obstacle (la puntuació no depén del territori);
+ho són les dades:
+
+- Només l'artista té gènere, i només 797 de 2.471 aprovats (32 %). Ve de
+  les etiquetes de Last.fm, congelades. El 63 % de les cançons que
+  puntuen una setmana són d'artistes sense gènere.
+- Deezer dona gènere per àlbum a quasi tot, però groller («Pop» per
+  defecte) i canvia entre llançaments del mateix artista en 30 de 50.
+- Amb les etiquetes d'ara, un top 10 d'electrònica, hip-hop, cantautor,
+  punk, jazz o reggae ix amb quatre o cinc artistes; metal, ska, indie i
+  hardcore no tenen gruix. Pop, folk i rock s'assemblen massa al top
+  general, i no interessen.
+- Si es reprén: top 10 (no 40), només gèneres alternatius, primer a la
+  web dins `/genere/<slug>`; les xarxes són la part cara. No obligar els
+  gestors a posar gènere.
+
 ## Ops 2026-12-22 — El model sobreviu als salts de scikit-learn
 
 El 21-12 el salt de scikit-learn a la 1.10 va deixar el model illegible

@@ -43,6 +43,59 @@ def test_personal_link_makes_the_new_user_a_verified_manager(artista):
 
 
 @pytest.mark.django_db
+def test_personal_link_needs_no_password_and_carries_the_bio(artista):
+    """With the link, an email is enough; without it, a password is still
+    required. The bio fills an empty field only."""
+    c = APIClient()
+    base = {"accepta_termes": True, "edat_min": True}
+    sense = c.post(
+        "/api/v1/auth/register/", {**base, "email": "x@example.com"}, format="json"
+    )
+    assert sense.status_code == 400
+    amb = c.post(
+        "/api/v1/auth/register/",
+        {
+            **base,
+            "email": "a@example.com",
+            "reclama": token_reclama(artista),
+            "bio": "Som de Sueca.",
+        },
+        format="json",
+    )
+    assert amb.status_code == 201
+    assert UserArtista.objects.get(usuari__email="a@example.com").verificat
+    artista.refresh_from_db()
+    assert artista.bio == "Som de Sueca."
+    # a second person with the forwarded link does not rewrite it
+    c.post(
+        "/api/v1/auth/register/",
+        {
+            **base,
+            "email": "b@example.com",
+            "reclama": token_reclama(artista),
+            "bio": "Altra",
+        },
+        format="json",
+    )
+    artista.refresh_from_db()
+    assert artista.bio == "Som de Sueca."
+
+
+@pytest.mark.django_db
+def test_anyone_can_ask_for_a_new_password_link_but_staff_cannot(artista):
+    Usuari.objects.create(username="u", email="u@example.com", is_active=True)
+    Usuari.objects.create(
+        username="s", email="s@example.com", is_active=True, is_staff=True
+    )
+    mail.outbox.clear()
+    for e in ("u@example.com", "s@example.com", "ningu@example.com"):
+        r = APIClient().post("/api/v1/auth/nova-clau/", {"email": e}, format="json")
+        assert r.status_code == 200  # same answer for all three
+    assert [m.to for m in mail.outbox] == [["u@example.com"]]
+    assert "/compte/nova-clau/" in mail.outbox[0].body
+
+
+@pytest.mark.django_db
 def test_a_reused_link_never_adds_a_second_manager_on_its_own(artista):
     _registra("a@example.com", reclama=token_reclama(artista))
     _registra("b@example.com", reclama=token_reclama(artista))

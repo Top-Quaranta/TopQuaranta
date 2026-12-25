@@ -38,6 +38,7 @@ export default function AuthPage() {
   const [generalError, setGeneralError] = useState(null)
   const [busy, setBusy] = useState(false)
   const [registrationSent, setRegistrationSent] = useState(false)
+  const [clauEnviada, setClauEnviada] = useState(false)
 
   function switchMode(next) {
     if (next === mode) return
@@ -53,6 +54,13 @@ export default function AuthPage() {
     } catch (err) {
       setGeneralError(err.message || 'Error')
     } finally { setBusy(false) }
+  }
+
+  async function demanaClau() {
+    if (!email) { setGeneralError('Escriu primer el teu correu.'); return }
+    setGeneralError(null)
+    try { await api.post('/auth/nova-clau/', { email }); setClauEnviada(true) }
+    catch (err) { setGeneralError(err.message || 'Error') }
   }
 
   async function handleRegister(e) {
@@ -170,6 +178,14 @@ export default function AuthPage() {
           <button type="submit" disabled={busy} className="rd-btn rd-btn--hot" style={{ justifyContent: 'center', marginTop: 4 }}>
             {busy ? (isLogin ? 'Accedint…' : 'Enviant…') : (isLogin ? 'Accedir' : 'Crear compte')}
           </button>
+
+          {isLogin && (
+            <p className="text-xs text-white/60">
+              {clauEnviada
+                ? 'Si hi ha un compte amb aquest correu, t\'hi hem enviat un enllaç per posar-hi contrasenya.'
+                : <button type="button" className="underline" onClick={demanaClau}>No tens contrasenya o l'has oblidada?</button>}
+            </p>
+          )}
 
           {!isLogin && (
             <p className="text-[11px] text-white/55 leading-relaxed">

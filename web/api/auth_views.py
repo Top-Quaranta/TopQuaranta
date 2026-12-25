@@ -230,6 +230,18 @@ def register_view(request: Request) -> Response:
         except ValidationError:
             errors["email"] = "Correu no vàlid."
 
+    # A personal claim link is the proof of who they are: with one, the
+    # password is optional (the activation link logs them in, and
+    # `nova_clau_demana` lets them set one whenever they want).
+    from web.api.compte_views.reclama import artista_de_token
+
+    sense_clau = (
+        not p1 and not p2 and artista_de_token(data.get("reclama") or "") is not None
+    )
+    if sense_clau:
+        from django.utils.crypto import get_random_string
+
+        p1 = p2 = get_random_string(40)
     if not p1 or not p2:
         errors["password2"] = "Has d'omplir les dues contrasenyes."
     elif p1 != p2:
@@ -304,4 +316,46 @@ def register_view(request: Request) -> Response:
             ),
         },
         status=201,
+    )
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@throttle_classes([_RegisterThrottle])
+def nova_clau_demana(request: Request) -> Response:
+    """Self-service «set a new password» mail (same /compte/nova-clau/
+    page staff could already send). Same answer whether or not the
+    address has an account. Staff are left out: their way back in goes
+    through 2FA, not through a mailbox."""
+    from django.contrib.auth.tokens import default_token_generator
+
+    from comptes.models import Usuari
+
+    email = ((request.data or {}).get("email") or "").strip().lower()
+    user = Usuari.objects.filter(
+        email__iexact=email, is_active=True, is_staff=False
+    ).first()
+    if email and user is not None:
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+        link = request.build_absolute_uri(f"/compte/nova-clau/{uid}/{token}/")
+        subject = "TopQuaranta · nova contrasenya"
+        body = (
+            "Has demanat posar una contrasenya nova al teu compte de "
+            f"TopQuaranta.\n\n{link}\n\nL'enllaç caduca a les 24 hores. "
+            "Si no ho has demanat, pots ignorar aquest missatge.\n"
+        )
+        html = render_to_string(
+            "comptes/email_reset_password.html",
+            {"link": link, "email": user.email, "subject": subject, "propi": True},
+        )
+        try:
+            send_mail(subject, body, None, [user.email], html_message=html)
+        except Exception:
+            logger.exception("Failed to send nova-clau email to user pk=%s", user.pk)
+    return Response(
+        {
+            "ok": True,
+            "message": "Si hi ha un compte amb aquest correu, t'hi hem enviat un enllaç.",
+        }
     )

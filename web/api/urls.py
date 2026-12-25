@@ -29,6 +29,7 @@ urlpatterns = [
     path("auth/login/", auth_views.login_view, name="auth_login"),
     path("auth/logout/", auth_views.logout_view, name="auth_logout"),
     path("auth/register/", auth_views.register_view, name="auth_register"),
+    path("auth/nova-clau/", auth_views.nova_clau_demana, name="auth_nova_clau"),
     # K1: aggregate-only analytics ingest from the SPA. No PII fields.
     path(
         "analytics/pageview/",

@@ -27,6 +27,7 @@ from django.core import signing
 from django.core.mail import EmailMultiAlternatives
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.template.loader import render_to_string
 from django.utils import timezone
 
 from comptes.models import AvisTopEnviat, UserArtista
@@ -100,8 +101,11 @@ class Command(BaseCommand):
             if e.canco_id in prev:
                 continue
             a = e.canco.artista if e.canco_id else None
-            if a is not None:
-                new_artistes.setdefault(a.id, a)
+            if a is not None and a.id not in new_artistes:
+                # Entries are ordered by posicio: the artist's best new
+                # song is the one the mail names.
+                a.avis_canco_nom, a.avis_posicio = e.canco.nom, e.posicio
+                new_artistes[a.id] = a
 
         self.stdout.write(
             f"Setmana {setmana}: {len(new_artistes)} artistes amb entrada nova al top."
@@ -156,20 +160,28 @@ class Command(BaseCommand):
             )
 
     def _send_one(self, user, artista) -> None:
-        url = f"{settings.SITE_URL}/artista/{artista.slug}"
+        url = f"{settings.SITE_URL}/top"
         unsub = _unsub_url(user)
-        subject = f"«{artista.nom}» ha entrat al Top de TopQuaranta"
+        canco = getattr(artista, "avis_canco_nom", "")
+        posicio = getattr(artista, "avis_posicio", "")
+        subject = f"TopQuaranta · {artista.nom} ha entrat al top"
         text = (
-            f"Hola,\n\n{artista.nom} ha entrat aquesta setmana al Top de música "
-            f"en català de TopQuaranta.\n\nMira'l aquí: {url}\n\n"
+            f"Hola,\n\n«{canco}» de {artista.nom} ha entrat aquesta setmana al "
+            f"top de música en català de TopQuaranta, al lloc {posicio}.\n\n"
+            f"Mira'l aquí: {url}\n\n"
             f"Per deixar de rebre aquests avisos: {unsub}\n"
         )
-        html = (
-            f"<p>Hola,</p><p><strong>{artista.nom}</strong> ha entrat aquesta "
-            f'setmana al <a href="{url}">Top de música en català de '
-            f"TopQuaranta</a>.</p>"
-            f'<p style="font-size:12px;color:#666">'
-            f'<a href="{unsub}">Deixar de rebre aquests avisos</a></p>'
+        # Same layout as every other mail (comptes/email_base.html).
+        html = render_to_string(
+            "comptes/email_gestor_avis_top.html",
+            {
+                "subject": subject,
+                "artista_nom": artista.nom,
+                "canco_nom": canco,
+                "posicio": posicio,
+                "top_url": url,
+                "unsub_url": unsub,
+            },
         )
         msg = EmailMultiAlternatives(
             subject=subject, body=text, from_email=FROM_EMAIL, to=[user.email]

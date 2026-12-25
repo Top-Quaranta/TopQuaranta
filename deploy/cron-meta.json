@@ -228,6 +228,12 @@
     "max_age_hours": 26,
     "skip_concern": 1
   },
+  "enviar_avisos_top": {
+    "frequency_label": "Cada dissabte 09:00",
+    "max_age_hours": 170,
+    "skip_concern": 1,
+    "description": "Avisa per correu els gestors verificats quan el seu artista entra nou al top global de la setmana. Un sol avís per artista i setmana (AvisTopEnviat)."
+  },
   "sembrar_canals_youtube": {
     "frequency_label": "Cada nit 02:00",
     "max_age_hours": 26,

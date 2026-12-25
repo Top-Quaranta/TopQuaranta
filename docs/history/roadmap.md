@@ -47,9 +47,18 @@ el botó de la fitxa ja no perd l'artista pel camí).
 La pàgina porta ratxa, mesos, evolució setmanal, desglossament per top i
 dues targetes d'història per a compartir (xifres i gràfiques).
 
-**Pendent:** previsualització de l'enllaç (la
-pàgina no té metadades pròpies per a xarxes); enviar els missatges, en
-tandes d'uns 20, començant pels 52 que ja han interactuat amb nosaltres.
+**Lot 1 enviat per Instagram (25-12), amb l'enllaç personal:** Umbert, Low
+Kost, Car, Gran Amant, David Cabot, Auxili, Pinka, Anna Ferrer, Noelia
+Llorens «Titana», Siderland, Mel i Sucre, Sopa de Cabra, Maria Coma,
+Vanks, Enoch Dmk, Pèl De Gall, Alosa, Bèrnia i Julen (19). Duplicats es
+va deixar fora perquè tenia una pregunta pendent. Els enllaços caduquen
+als 60 dies.
+
+**Pendent:** mesurar el lot 1 (altes amb `dim1=enllac` i gestors nous)
+abans d'enviar el següent; queden 32 artistes dels 52 propers i uns 155
+més amb Instagram. Previsualització de l'enllaç (la pàgina no té
+metadades pròpies per a xarxes). A Siderland «Tutu Turú» ix dues vegades
+(senzill i disc són dues cançons al catàleg).
 
 ### Avisos nous als gestors (25-12)
 

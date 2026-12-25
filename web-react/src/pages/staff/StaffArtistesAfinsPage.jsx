@@ -70,7 +70,15 @@ function Row({ a }) {
           res
         )}
       </Td>
-      <Td>{a.te_gestor ? <Pill tone="green">gestor</Pill> : res}</Td>
+      <Td>
+        {a.te_gestor ? <Pill tone="green">gestor</Pill> : a.enllac_reclama ? (
+          <button type="button" className="text-xs text-tq-yellow underline whitespace-nowrap"
+            title="Copia l'enllaç personal per enviar-lo NOMÉS al compte d'Instagram de l'artista"
+            onClick={e => { navigator.clipboard.writeText(a.enllac_reclama); e.currentTarget.textContent = 'copiat' }}>
+            copia l'enllaç
+          </button>
+        ) : res}
+      </Td>
       <Td>{a.proposat_per_usuari ? <Pill tone="gray">proposat</Pill> : res}</Td>
       <Td>
         {a.instagram_url ? (

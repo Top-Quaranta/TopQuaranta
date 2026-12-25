@@ -102,6 +102,9 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # Sembra suggeriments d'Instagram per als artistes que entren a la cua
 # (fonts: web propi, Viasona com a candidat). Sense quota de YouTube.
 30 2 * * *  topquaranta   /home/topquaranta/bin/tq-run suggerir_instagram >> /var/log/topquaranta/social.log 2>&1
+# Segell de cada àlbum (Deezer només el dona a /album/<id>): 200 per nit,
+# els més nous primer. Serveix per saber quins segells porten més artistes.
+45 2 * * *  topquaranta   /home/topquaranta/bin/tq-run omplir_segells >> /var/log/topquaranta/novetats.log 2>&1
 0 3 * * *   topquaranta   /home/topquaranta/bin/tq-run descobrir_youtube >> /var/log/topquaranta/youtube.log 2>&1
 # La recollida diària costa ~60 unitats: després del descobriment, i
 # abans que arribe l'informe.

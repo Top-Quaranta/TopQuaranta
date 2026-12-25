@@ -255,5 +255,10 @@
     "frequency_label": "Cada nit 02:30",
     "max_age_hours": 26,
     "skip_concern": 1
+  },
+  "omplir_segells": {
+    "frequency_label": "Cada nit 02:45",
+    "max_age_hours": 26,
+    "skip_concern": 1
   }
 }

@@ -184,6 +184,14 @@ def artistes_list(request: Request) -> Response:
     return Response({"results": [_artista_row(a) for a in page.object_list], **meta})
 
 
+def _te_gestor(artista) -> bool:
+    from comptes.models import UserArtista
+
+    return UserArtista.objects.filter(
+        artista=artista, verificat=True, estat=UserArtista.ESTAT_APROVAT
+    ).exists()
+
+
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def artista_detail(request: Request, slug: str) -> Response:
@@ -205,6 +213,9 @@ def artista_detail(request: Request, slug: str) -> Response:
         "pk": artista.pk,
         "nom": artista.nom,
         "slug": artista.slug,
+        # Shown as «gestionat per l'artista»: a reason to trust the page
+        # and, for other artists, a reason to claim theirs.
+        "gestionat": _te_gestor(artista),
         "aprovat": artista.aprovat,
         "genere": artista.genere or "",
         "percentatge_femeni": artista.percentatge_femeni or None,

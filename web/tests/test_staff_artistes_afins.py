@@ -49,6 +49,12 @@ def test_nomes_ixen_els_que_han_respost_i_el_mes_afi_va_primer(django_user_model
     assert files[0]["collabs_acceptades"] == 1
     assert files[0]["collabs_convidades"] == 2
     assert files[1]["te_gestor"] is True
+    # the personal link is offered only where nobody manages the profile
+    assert (
+        "/any/" in files[0]["enllac_reclama"]
+        and "reclama=" in files[0]["enllac_reclama"]
+    )
+    assert files[1]["enllac_reclama"] is None
 
 
 @pytest.mark.django_db

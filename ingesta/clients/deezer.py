@@ -158,6 +158,23 @@ def get_album_titular_id(album_id: int) -> int | None:
     return (data.get("artist") or {}).get("id")
 
 
+def get_album_label(album_id: int) -> str | None:
+    """The album's record label. "" when Deezer has none or the album is
+    gone (an answer); None only when the call itself failed."""
+    if _quota_exhausted:
+        return None
+    try:
+        time.sleep(RATE_LIMIT_SLEEP)
+        data = requests.get(f"{API_BASE}/album/{album_id}", timeout=10).json()
+    except (requests.RequestException, ValueError):
+        return None
+    if "error" in data:
+        if data["error"].get("code") in _QUOTA_ERROR_CODES:
+            return None
+        return ""
+    return (data.get("label") or "").strip()[:200]
+
+
 def get_artist_albums(deezer_id: int, min_date: date | None = None) -> list[dict]:
     """
     Fetch albums for a Deezer artist, optionally filtered by release date.

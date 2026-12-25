@@ -19,10 +19,11 @@ Santamaria. SOM (Duplicats) forçada com a cançó del dia amb
 `publicar_social --franja vesprada --canco`.
 
 **Pendent:**
-- Avant (pk 3128) no és el grup valencià de Neu al Carrer: és el cantant
-  nord-americà (Deezer 798, web avantofficial.com) aprovat amb València
-  des de la importació inicial, sense cap cançó. Cal descartar-lo; el
-  grup valencià no té perfil identificable a Deezer.
+- Avant (pk 3128) sí que és el grup valencià (Spotify bo), però portava
+  el Deezer, la web, el canal de YouTube i la bio de Last.fm del cantant
+  nord-americà homònim. Corregit el 25-12: Deezer 108142582, la resta
+  buidada. Falta veure que hi entren les cançons i triar-li gènere (encara
+  diu hip-hop).
 - Quan l'automerge actualitza la branca d'un PR de dependabot, dependabot
   ja no el pot refer si després hi ha conflicte (#597 va quedar encallat
   i es va aplicar a mà).

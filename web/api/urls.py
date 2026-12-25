@@ -647,6 +647,11 @@ urlpatterns = [
         artistes_views.artista_any,
         name="artista_any",
     ),
+    path(
+        "artistes/<slug:slug>/any/<int:year>/imatge/<int:n>.jpg",
+        artistes_views.artista_any_imatge,
+        name="artista_any_imatge",
+    ),
     # Albums
     path("albums/<slug:slug>/", album_views.album_detail, name="album_detail"),
     # Cançons

@@ -1,0 +1,73 @@
+{
+  "_note": "Geometry of the «El <any> de X» share cards (1080x1920 stories). Colours come from feed-tokens.json (brand + territories).",
+  "size": [
+    1080,
+    1920
+  ],
+  "margin": 84,
+  "glow": {
+    "center": [
+      0.5,
+      0.16
+    ],
+    "radii": [
+      1.05,
+      0.62
+    ]
+  },
+  "grain": 0.05,
+  "logo": {
+    "h": 46,
+    "y": 96
+  },
+  "kicker": {
+    "size": 64,
+    "cap_top": 250
+  },
+  "name": {
+    "size": 190,
+    "min_size": 84,
+    "cap_top": 348,
+    "tracking": 0
+  },
+  "kpis": {
+    "top": 690,
+    "row_h": 300,
+    "gap": 28,
+    "radius": 36,
+    "numeral": 150,
+    "label": 38,
+    "pad": 40
+  },
+  "moment": {
+    "top": 1350,
+    "size": 50,
+    "line_h": 66,
+    "max_lines": 3
+  },
+  "chart": {
+    "top": 620,
+    "h": 500,
+    "gap": 6,
+    "radius": 8,
+    "title": 52,
+    "note": 34,
+    "min_bar": 10
+  },
+  "mesos": {
+    "top": 1250,
+    "h": 330,
+    "gap": 14,
+    "radius": 10,
+    "title": 52,
+    "label": 30,
+    "value": 34
+  },
+  "footer": {
+    "url": 46,
+    "y": 1750,
+    "beta": 34,
+    "beta_y": 1818,
+    "url_min": 30
+  }
+}

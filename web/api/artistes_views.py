@@ -430,3 +430,18 @@ def artista_any_imatge(request: Request, slug: str, year: int, n: int):
         f'inline; filename="topquaranta-{year}-{artista.slug}-{n}.jpg"'
     )
     return resp
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+@cache_for_anon(600, key_prefix="segell_any")
+def segell_any(request: Request, slug: str, year: int) -> Response:
+    """«El <any> de <segell> als tops»: the label's songs on the charts."""
+    from django.http import Http404
+
+    from ranking.resum_segell import resum
+
+    r = resum(slug, year)
+    if r is None:
+        raise Http404
+    return Response({"slug": slug, "any": year, **r})

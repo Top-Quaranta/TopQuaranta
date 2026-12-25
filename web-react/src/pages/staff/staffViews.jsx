@@ -114,6 +114,12 @@ export const STAFF_GROUPS = [
         desc: "Qui ens ha respost: col·laboracions acceptades, reaccions, gestors i propostes.",
       },
       {
+        to: "/staff/segells",
+        label: "Segells",
+        title: "Segells",
+        desc: "Segells amb més artistes al top: a qui escriure primer.",
+      },
+      {
         to: "/staff/cancons",
         label: "Cançons",
         title: "Cançons",

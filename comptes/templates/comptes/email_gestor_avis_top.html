@@ -1,12 +1,27 @@
 {% extends "comptes/email_base.html" %}
-{% block pretitle %}Entrada al top{% endblock %}
+{% block pretitle %}Aquesta setmana al top{% endblock %}
 {% block content %}
 <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:900;color:#fff;margin:0 0 14px;line-height:1.2;">
-  {{ artista_nom }} ha entrat al top
+  {{ artista_nom }} al top d'aquesta setmana
 </h1>
+{% if numeros1 %}
 <p style="margin:0 0 16px;">
-  Aquesta setmana <strong style="color:#facc15;">«{{ canco_nom }}»</strong> ha entrat al top de música en català de TopQuaranta, al lloc <strong style="color:#fff;">{{ posicio }}</strong>.
+  {% for n in numeros1 %}<strong style="color:#facc15;">«{{ n.canco }}»</strong> és número 1 del {{ n.top }}.{% if not forloop.last %}<br>{% endif %}{% endfor %}
 </p>
+{% endif %}
+{% if entrades %}
+<p style="margin:0 0 16px;">Entrades noves d'aquesta setmana:</p>
+<ul style="margin:0 0 18px;padding-left:20px;color:#d1d5db;font-size:14px;line-height:1.6;">
+  {% for e in entrades %}
+  <li><strong style="color:#fff;">«{{ e.canco }}»</strong> entra al {{ e.top }}, al lloc <strong style="color:#fff;">{{ e.posicio }}</strong></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if fita %}
+<p style="margin:0 0 16px;">
+  I una xifra rodona: amb aquesta, ja són <strong style="color:#facc15;">{{ fita }} setmanes</strong> als tops de TopQuaranta.
+</p>
+{% endif %}
 <p style="margin:0 0 18px;color:#d1d5db;font-size:14px;line-height:1.6;">
   Si ho comparteixes a les xarxes, esmenta'ns i ho compartim.
 </p>

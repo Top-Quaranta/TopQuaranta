@@ -1,0 +1,25 @@
+{% extends "comptes/email_base.html" %}
+{% block pretitle %}Instagram{% endblock %}
+{% block content %}
+<h1 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:900;color:#fff;margin:0 0 14px;line-height:1.2;">
+  {{ artista_nom }} ha sortit al nostre Instagram
+</h1>
+{% if cancons_historia %}
+<p style="margin:0 0 16px;">
+  Hem publicat una història amb {% for c in cancons_historia %}<strong style="color:#facc15;">«{{ c }}»</strong>{% if not forloop.last %}, {% endif %}{% endfor %} com a cançó del dia, i t'hi hem esmentat. Les històries duren 24 hores: si la comparteixes, arriba a més gent.
+</p>
+{% endif %}
+{% if invitacions %}
+<p style="margin:0 0 16px;">
+  T'hem convidat a <strong style="color:#facc15;">col·laborar en una publicació</strong>. Trobaràs la invitació als missatges o a les notificacions d'Instagram: si l'acceptes, la publicació surt també al teu perfil.
+</p>
+{% endif %}
+<p style="margin:24px 0;text-align:center;">
+  <a href="{{ instagram_url }}" style="display:inline-block;background:#facc15;color:#0a0a0a;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">
+    Obrir Instagram
+  </a>
+</p>
+<p style="margin:16px 0 0;color:#9ca3af;font-size:12px;line-height:1.5;">
+  <a href="{{ unsub_url }}" style="color:#9ca3af;">Deixar de rebre aquests avisos</a>
+</p>
+{% endblock %}

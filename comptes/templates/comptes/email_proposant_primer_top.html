@@ -1,0 +1,26 @@
+{% extends "comptes/email_base.html" %}
+{% block pretitle %}L'artista que vas proposar{% endblock %}
+{% block content %}
+<h1 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:900;color:#fff;margin:0 0 14px;line-height:1.2;">
+  {{ artista_nom }} ha entrat al top
+</h1>
+<p style="margin:0 0 16px;">
+  Vas ser tu qui ens va proposar <strong style="color:#facc15;">{{ artista_nom }}</strong>, i aquesta setmana entra per primera vegada als tops de TopQuaranta:
+</p>
+<ul style="margin:0 0 18px;padding-left:20px;color:#d1d5db;font-size:14px;line-height:1.6;">
+  {% for e in entrades %}
+  <li><strong style="color:#fff;">«{{ e.canco }}»</strong>, al lloc <strong style="color:#fff;">{{ e.posicio }}</strong> del {{ e.top }}</li>
+  {% endfor %}
+</ul>
+<p style="margin:0 0 18px;color:#d1d5db;font-size:14px;line-height:1.6;">
+  Gràcies per fer créixer el catàleg de música en català. Si coneixes més artistes que hi falten, proposa'ls.
+</p>
+<p style="margin:24px 0;text-align:center;">
+  <a href="{{ top_url }}" style="display:inline-block;background:#facc15;color:#0a0a0a;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">
+    Veure el top
+  </a>
+</p>
+<p style="margin:16px 0 0;color:#9ca3af;font-size:12px;line-height:1.5;">
+  <a href="{{ unsub_url }}" style="color:#9ca3af;">Deixar de rebre aquests avisos</a>
+</p>
+{% endblock %}

@@ -112,6 +112,15 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # 07:30 → cada gestor verificat rep les cançons noves pendents del seu
 # artista (stamp UserArtista.avis_novetats_at: mai repeteix).
 30 7 * * *  topquaranta   /home/topquaranta/bin/tq-run avisar_gestors_novetats --send >> /var/log/topquaranta/comptes.log 2>&1
+# 10:45 i 16:30 → què ha passat amb l'artista de cada gestor des de
+# l'últim avís: cançons aprovades o rebutjades, mencions i invitacions
+# d'Instagram (després de les publicacions del matí i de la vesprada), i
+# un sol recordatori si el perfil és incomplet.
+45 10 * * * topquaranta   /home/topquaranta/bin/tq-run avisar_gestors_activitat --send >> /var/log/topquaranta/comptes.log 2>&1
+30 16 * * * topquaranta   /home/topquaranta/bin/tq-run avisar_gestors_activitat --send >> /var/log/topquaranta/comptes.log 2>&1
+# 30 de desembre 09:00 → resum de l'any als gestors d'artistes que han
+# estat a algun top.
+0 9 30 12 * topquaranta   /home/topquaranta/bin/tq-run enviar_resum_any --send >> /var/log/topquaranta/comptes.log 2>&1
 
 # 05:45 → Reentrenament + repuntuació del classificador de verificació.
 # Fins al 2026-09 açò corria com a fil de fons dins del worker de
@@ -305,8 +314,9 @@ PATH=/usr/local/bin:/usr/bin:/bin
 
 # Saturday 08:00 → official ranking for the just-finished ISO week.
 0 8 * * 6   topquaranta   /home/topquaranta/bin/tq-run calcular_top >> /var/log/topquaranta/top.log 2>&1
-# Saturday 09:00 → each verified manager whose artist NEWLY entered the
-# Global top gets one mail (ledger AvisTopEnviat: never twice a week).
+# Saturday 09:00 → weekly mail to each verified manager: new entries in
+# any top, a new number 1, weeks-in-the-top milestones; and to whoever
+# proposed an artist the first time it charts. Never twice a week.
 0 9 * * 6   topquaranta   /home/topquaranta/bin/tq-run enviar_avisos_top --send >> /var/log/topquaranta/comptes.log 2>&1
 
 # ─────────────────────────────────────────────────────────────────────

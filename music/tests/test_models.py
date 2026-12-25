@@ -63,3 +63,16 @@ class TestCanco:
             col_territoris=[("Txarango", ["CAT"])],
         )
         assert c.get_territoris() == {"VAL", "CAT"}
+
+
+@pytest.mark.django_db
+def test_instagram_url_loses_tracking_parameters_so_the_handle_is_readable():
+    """A link copied from the app (`?igsh=…`) made the artist untaggable."""
+    from social.captions import instagram_username
+
+    a = Artista.objects.create(
+        nom="Seguiment",
+        instagram_url="https://www.instagram.com/soc.daveu?utm_source=qr",
+    )
+    a.refresh_from_db()
+    assert instagram_username(a.instagram_url) == "soc.daveu"

@@ -155,19 +155,19 @@ export default function ProposarArtistaPage() {
           <p className="text-[11px] text-white/60 mb-2">
             <strong>Obligatori (almenys un).</strong> Sense un Deezer ID no
             podem verificar cap cançó de l'artista ni fer-la entrar al
-            ranking. Els trobaràs a la URL del perfil de l'artista a Deezer,
-            després de <code>/artist/</code>.
+            ranking. Enganxa l'enllaç del perfil de l'artista a Deezer (el de
+            «Compartir» també val) o el número que hi ha després de{' '}
+            <code>/artist/</code>.
           </p>
           {deezerIds.map((v, i) => (
             <div key={i} className="flex gap-2 mb-2">
               <input
                 value={v}
-                inputMode="numeric"
                 onChange={e =>
                   setDeezerIds(deezerIds.map((x, j) => (j === i ? e.target.value : x)))
                 }
                 className={inputClass + ' flex-1'}
-                placeholder="p. ex. 12345"
+                placeholder="https://www.deezer.com/artist/12345"
                 required={i === 0}
               />
               {deezerIds.length > 1 && (

@@ -24,6 +24,39 @@ def nom_top(territori: str) -> str:
     return f"top {de}"
 
 
+MESOS = (
+    "gener febrer març abril maig juny juliol agost setembre octubre novembre desembre"
+).split()
+
+
+def _ratxa(setmanes: list) -> dict:
+    """Longest run of consecutive chart weeks (dates are ISO Mondays)."""
+    millor = (0, None, None)
+    inici = prev = None
+    n = 0
+    for d in sorted(setmanes):
+        if prev is not None and (d - prev).days == 7:
+            n += 1
+        else:
+            inici, n = d, 1
+        if n > millor[0]:
+            millor = (n, inici, d)
+        prev = d
+    return {"setmanes": millor[0], "inici": millor[1], "final": millor[2]}
+
+
+def _lloc_entre_artistes(artista_id: int, year: int) -> dict:
+    """Where the artist stands by weeks charted among everyone who charted."""
+    per_artista: dict[int, set] = defaultdict(set)
+    for aid, setmana in TopSetmanal.objects.filter(setmana__year=year).values_list(
+        "canco__artista_id", "setmana"
+    ):
+        per_artista[aid].add(setmana)
+    meves = len(per_artista.get(artista_id, ()))
+    davant = sum(1 for v in per_artista.values() if len(v) > meves)
+    return {"lloc": davant + 1, "de": len(per_artista)}
+
+
 def resum(artista, year: int) -> dict | None:
     files = list(
         TopSetmanal.objects.filter(
@@ -34,8 +67,12 @@ def resum(artista, year: int) -> dict | None:
         return None
     millor = min(files, key=lambda f: (f.posicio, f.territori != "PPCC"))
     per_canco = defaultdict(list)
+    per_setmana = defaultdict(list)
+    per_top = defaultdict(list)
     for f in files:
         per_canco[f.canco_id].append(f)
+        per_setmana[f.setmana].append(f)
+        per_top[f.territori].append(f)
     cancons = []
     for fs in per_canco.values():
         m = min(fs, key=lambda f: (f.posicio, f.territori != "PPCC"))
@@ -51,13 +88,58 @@ def resum(artista, year: int) -> dict | None:
             }
         )
     cancons.sort(key=lambda c: (c["millor_posicio"], -c["setmanes"]))
+
+    setmanes = sorted(per_setmana)
+    # One point per week: the artist's best position that week, anywhere.
+    linia = [
+        {"setmana": d, "posicio": min(f.posicio for f in per_setmana[d])}
+        for d in setmanes
+    ]
+    mesos = []
+    for m in range(1, 13):
+        del_mes = [p for p in linia if p["setmana"].month == m]
+        mesos.append(
+            {
+                "mes": MESOS[m - 1],
+                "setmanes": len(del_mes),
+                "millor_posicio": min((p["posicio"] for p in del_mes), default=None),
+            }
+        )
+    tops = sorted(
+        (
+            {
+                "top": nom_top(t),
+                "setmanes": len({f.setmana for f in fs}),
+                "millor_posicio": min(f.posicio for f in fs),
+            }
+            for t, fs in per_top.items()
+        ),
+        key=lambda x: (-x["setmanes"], x["millor_posicio"]),
+    )
+    # Views behind those weeks: a song charting in two tops the same week
+    # is the same views, so count each (song, week) once.
+    vistes: dict[tuple, float] = {}
+    for f in files:
+        k = (f.canco_id, f.setmana)
+        vistes[k] = max(vistes.get(k, 0.0), float(f.weekly_plays or 0))
+    primera = min(files, key=lambda f: (f.setmana, f.posicio))
+    mes_fort = max((m for m in mesos if m["setmanes"]), key=lambda m: m["setmanes"])
     return {
-        "setmanes": len({f.setmana for f in files}),
+        "setmanes": len(setmanes),
         "cancons": len(per_canco),
         "numeros1": len({f.setmana for f in files if f.posicio == 1}),
         "millor_posicio": millor.posicio,
         "millor_canco": millor.canco.nom,
         "millor_top": nom_top(millor.territori),
         "llista_cancons": cancons,
-        "primera_setmana": min(f.setmana for f in files),
+        "primera_setmana": setmanes[0],
+        "primera_canco": primera.canco.nom,
+        "ratxa": _ratxa(setmanes),
+        "linia": linia,
+        "mesos": mesos,
+        "mes_fort": mes_fort["mes"],
+        "tops": tops,
+        "visualitzacions": int(sum(vistes.values())),
+        "top10": len({f.setmana for f in files if f.posicio <= 10}),
+        "entre_artistes": _lloc_entre_artistes(artista.pk, year),
     }

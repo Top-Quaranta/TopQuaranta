@@ -101,3 +101,36 @@ def test_year_page_reports_the_charts_and_what_the_profile_lacks(artista):
     assert any("pendent" in f for f in d["falta"]) and not d["te_gestor"]
     buit = APIClient().get(f"/api/v1/artistes/{artista.slug}/any/2025/").json()
     assert buit["resum"] is None
+
+
+@pytest.mark.django_db
+def test_year_page_streak_months_and_views_count_each_week_once(artista):
+    al = Album.objects.create(nom="Disc", slug="disc", artista=artista)
+    c = Canco.objects.create(
+        nom="Cançó", slug="canco", artista=artista, album=al, verificada=True
+    )
+    dl = datetime.date(2026, 6, 1)
+    # Three weeks in a row, a gap, then one more; one week is in two tops.
+    for i, pos in ((0, 9), (1, 4), (2, 12), (5, 30)):
+        TopSetmanal.objects.create(
+            territori="VAL",
+            setmana=dl + datetime.timedelta(weeks=i),
+            posicio=pos,
+            score_setmanal=1,
+            weekly_plays=100,
+            canco=c,
+        )
+    TopSetmanal.objects.create(
+        territori="PPCC",
+        setmana=dl,
+        posicio=20,
+        score_setmanal=1,
+        weekly_plays=100,
+        canco=c,
+    )
+    r = APIClient().get(f"/api/v1/artistes/{artista.slug}/any/2026/").json()["resum"]
+    assert r["setmanes"] == 4 and r["ratxa"]["setmanes"] == 3
+    assert r["visualitzacions"] == 400  # not 500: the shared week counts once
+    juny = next(m for m in r["mesos"] if m["mes"] == "juny")
+    assert juny["setmanes"] == 3 and juny["millor_posicio"] == 4
+    assert r["top10"] == 2 and r["entre_artistes"] == {"lloc": 1, "de": 1}

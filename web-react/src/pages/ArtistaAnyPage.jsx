@@ -27,6 +27,52 @@ function Kpi({ n, label }) {
   )
 }
 
+const nf = new Intl.NumberFormat('ca')
+const ordinal = (n) => `${n}${{ 1: 'r', 2: 'n', 3: 'r', 4: 't' }[n] || 'è'}`
+const dataCurta = (iso) => {
+  const [, m, d] = iso.split('-')
+  return `${Number(d)}/${Number(m)}`
+}
+
+function Fet({ n, children }) {
+  return (
+    <li className="flex items-baseline gap-3">
+      <Numeral n={n} size={22} color="var(--color-tq-yellow)" />
+      <span className="text-sm text-white/80">{children}</span>
+    </li>
+  )
+}
+
+/* One bar per month: height = weeks charted that month. */
+function Mesos({ mesos }) {
+  const max = Math.max(1, ...mesos.map(m => m.setmanes))
+  return (
+    <div className="flex items-end gap-1.5 mt-4" style={{ height: 120 }} role="img"
+      aria-label={mesos.filter(m => m.setmanes).map(m => `${m.mes}: ${m.setmanes} setmanes`).join(', ')}>
+      {mesos.map(m => (
+        <div key={m.mes} className="flex-1 flex flex-col items-center justify-end h-full" title={m.setmanes ? `${m.mes}: ${m.setmanes} setmanes, millor lloc ${m.millor_posicio}` : `${m.mes}: cap setmana`}>
+          {m.setmanes > 0 && <span className="text-[10px] text-white/70 tabular-nums">{m.setmanes}</span>}
+          <div style={{ width: '100%', height: `${(m.setmanes / max) * 80}%`, minHeight: m.setmanes ? 4 : 1, borderRadius: 4, background: m.setmanes ? 'var(--color-tq-yellow)' : 'rgba(255,255,255,0.12)' }} />
+          <span className="text-[10px] text-white/50 mt-1 uppercase">{m.mes.slice(0, 3)}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/* Best position per charted week: the taller the bar, the higher the place. */
+function Linia({ linia }) {
+  return (
+    <div className="flex items-end gap-[3px] mt-4" style={{ height: 96 }} role="img"
+      aria-label={`Millor posició de cada setmana, de ${dataCurta(linia[0].setmana)} a ${dataCurta(linia[linia.length - 1].setmana)}`}>
+      {linia.map(p => (
+        <div key={p.setmana} title={`Setmana del ${dataCurta(p.setmana)}: lloc ${p.posicio}`}
+          style={{ flex: 1, maxWidth: 18, height: `${((41 - Math.min(p.posicio, 40)) / 40) * 100}%`, minHeight: 3, borderRadius: 3, background: p.posicio === 1 ? 'var(--color-tq-yellow)' : 'rgba(255,255,255,0.45)' }} />
+      ))}
+    </div>
+  )
+}
+
 export default function ArtistaAnyPage() {
   const { slug, any } = useParams()
   const [params] = useSearchParams()
@@ -107,6 +153,7 @@ export default function ArtistaAnyPage() {
                 <Kpi n={`#${r.millor_posicio}`} label="millor posició" />
                 <Kpi n={r.cancons} label={r.cancons === 1 ? 'cançó' : 'cançons'} />
                 {r.numeros1 > 0 && <Kpi n={r.numeros1} label={r.numeros1 === 1 ? 'setmana al número 1' : 'setmanes al número 1'} />}
+                {r.ratxa.setmanes > 1 && <Kpi n={r.ratxa.setmanes} label="setmanes seguides" />}
               </div>
             ) : (
               <p className="rd-cc-album">Encara no ha entrat a cap top el {data.any}.</p>
@@ -126,6 +173,42 @@ export default function ArtistaAnyPage() {
       <Band tone="ink2">
         <div className="rd-cc-grid">
           <div className="min-w-0 flex flex-col gap-4">
+            {r && (
+              <Glass className="rd-cc-card">
+                <Kicker color="var(--color-tq-yellow)">l'any en xifres</Kicker>
+                <Crit as="h2" className="rd-cc-h2">EL RESUM</Crit>
+                <ul className="flex flex-col gap-2 mt-3">
+                  <Fet n={r.setmanes}>{r.setmanes === 1 ? 'setmana' : 'setmanes'} en algun top, des de la del {dataCurta(r.primera_setmana)} amb «{r.primera_canco}»</Fet>
+                  {r.ratxa.setmanes > 1 && (
+                    <Fet n={r.ratxa.setmanes}>setmanes seguides sense sortir-ne, del {dataCurta(r.ratxa.inici)} al {dataCurta(r.ratxa.final)}</Fet>
+                  )}
+                  {r.top10 > 0 && <Fet n={r.top10}>{r.top10 === 1 ? 'setmana' : 'setmanes'} entre els deu primers</Fet>}
+                  {r.visualitzacions > 0 && <Fet n={nf.format(r.visualitzacions)}>visualitzacions a YouTube durant les setmanes al top</Fet>}
+                  {r.entre_artistes.de > 1 && (
+                    <Fet n={ordinal(r.entre_artistes.lloc)}>artista amb més setmanes als tops, d'entre {r.entre_artistes.de}</Fet>
+                  )}
+                </ul>
+              </Glass>
+            )}
+
+            {r && r.linia.length > 1 && (
+              <Glass className="rd-cc-card">
+                <Kicker color="var(--color-tq-yellow)">setmana a setmana</Kicker>
+                <Crit as="h2" className="rd-cc-h2">L'EVOLUCIÓ</Crit>
+                <p className="text-xs text-white/55 mt-2">La millor posició de cada setmana. Com més alta la barra, més amunt; en groc, les setmanes al número 1.</p>
+                <Linia linia={r.linia} />
+              </Glass>
+            )}
+
+            {r && (
+              <Glass className="rd-cc-card">
+                <Kicker color="var(--color-tq-yellow)">mes a mes</Kicker>
+                <Crit as="h2" className="rd-cc-h2">ELS MESOS</Crit>
+                <p className="text-xs text-white/55 mt-2">Setmanes al top cada mes. El mes més fort: {r.mes_fort}.</p>
+                <Mesos mesos={r.mesos} />
+              </Glass>
+            )}
+
             {r && (
               <Glass className="rd-cc-card">
                 <Kicker color="var(--color-tq-yellow)">les cançons de l'any</Kicker>
@@ -150,6 +233,20 @@ export default function ArtistaAnyPage() {
           </div>
 
           <aside className="min-w-0 flex flex-col gap-4">
+            {r && (
+              <Glass className="rd-cc-card">
+                <Kicker color="var(--color-tq-yellow)">on ha sonat</Kicker>
+                <Crit as="h2" className="rd-cc-h2">TOP A TOP</Crit>
+                <ul className="flex flex-col gap-2 mt-3">
+                  {r.tops.map(t => (
+                    <li key={t.top} className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="text-white/85 first-letter:uppercase">{t.top}</span>
+                      <span className="text-white/60 tabular-nums whitespace-nowrap">{t.setmanes} setm. · millor lloc {t.millor_posicio}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Glass>
+            )}
             <Glass className="rd-cc-card">
               <Kicker color="var(--color-tq-yellow)">en beta</Kicker>
               <Crit as="h2" className="rd-cc-h2">AIXÒ POT ESTAR MÉS COMPLET</Crit>

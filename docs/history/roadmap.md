@@ -47,14 +47,26 @@ el botó de la fitxa ja no perd l'artista pel camí).
 La pàgina porta ratxa, mesos, evolució setmanal, desglossament per top i
 dues targetes d'història per a compartir (xifres i gràfiques; les gràfiques, amb un color per àlbum, #632).
 
+**Captació de gestors, segona tanda (25-12, #635 #636):** amb l'enllaç
+personal l'alta es fa a la mateixa pàgina de l'any només amb el correu
+(sense contrasenya; la bio, si falta) i hi ha un botó a dalt que hi porta;
+qualsevol usuari pot demanar-se un enllaç de contrasenya nova des de
+l'accés. A `/staff/artistes/afins` cada artista sense gestor porta el seu
+enllaç personal per copiar (per contestar quan ens escriuen). La fitxa
+mostra «Gestionat per l'artista». `omplir_segells` (02:45) porta el segell
+de cada àlbum. La història de «SOM» va eixir a les 17:10 (registrada com a
+franja `extra`). **Pendent:** lot 2 (primer Bocc, Cactus, Pere Janer i
+Tesa, que han acceptat col·laboracions i han estat al top; després els que
+ens han escrit); mirar quins segells concentren més artistes quan acabi la
+càrrega; targeta setmanal per artista per al correu de gestor.
+
 **Siderland, «Tutu Turú» (25-12):** l'original i la versió amb Paula Koops
 compartien el mateix vídeo de YouTube i entraven totes dues al top amb les
 mateixes visualitzacions. Historial passat a l'original (29031), la versió
 (37263) desactivada; 6 files duplicades de tops passats eliminades (còpia a
 `/home/topquaranta/backups-manuals/`). **Pendent:** hi ha 143 vídeos
 assignats a més d'una cançó (3 ja han doblat entrada al top); cal que un
-vídeo només compti per a una cançó. **Pendent:** la història de «SOM»
-(Duplicats) no va eixir — la tasca `at` va fallar; el lot 1 després de
+vídeo només compti per a una cançó. El lot 1 després de
 5 hores: 3 de 20 han obert l'enllaç, cap alta.
 
 **Lot 1 enviat per Instagram (25-12), amb l'enllaç personal:** Umbert, Low

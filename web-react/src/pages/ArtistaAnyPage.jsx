@@ -294,6 +294,11 @@ export default function ArtistaAnyPage() {
               </p>
             )}
             <div className="flex flex-wrap gap-3 mt-3 items-center">
+              {/* On a phone the claim card is at the very bottom: whoever comes
+                  with the personal link gets the way there up front. */}
+              {token && !isManager && claim !== 'pendent' && (
+                <a href="#reclama" className="rd-btn rd-btn--hot" style={{ fontSize: 13, padding: '9px 16px' }}>Soc {a.nom}: gestionar el perfil</a>
+              )}
               <Link to={`/artista/${a.slug}`} className="rd-btn rd-btn--ghost" style={{ fontSize: 13, padding: '9px 16px' }}>Pàgina de l'artista</Link>
             </div>
           </div>
@@ -387,7 +392,7 @@ export default function ArtistaAnyPage() {
                 </ul>
               </Glass>
             )}
-            <Glass className="rd-cc-card">
+            <Glass className="rd-cc-card" id="reclama" style={{ scrollMarginTop: 90 }}>
               <Kicker color="var(--color-tq-yellow)">en beta</Kicker>
               <Crit as="h2" className="rd-cc-h2">AIXÒ POT ESTAR MÉS COMPLET</Crit>
               {data.falta.length > 0 ? (

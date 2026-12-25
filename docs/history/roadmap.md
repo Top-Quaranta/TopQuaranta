@@ -45,7 +45,7 @@ en un pas (enllaç personal per Instagram que verifica en registrar-se;
 el botó de la fitxa ja no perd l'artista pel camí).
 
 La pàgina porta ratxa, mesos, evolució setmanal, desglossament per top i
-dues targetes d'història per a compartir (xifres i gràfiques).
+dues targetes d'història per a compartir (xifres i gràfiques; les gràfiques, amb un color per àlbum, #632).
 
 **Lot 1 enviat per Instagram (25-12), amb l'enllaç personal:** Umbert, Low
 Kost, Car, Gran Amant, David Cabot, Auxili, Pinka, Anna Ferrer, Noelia

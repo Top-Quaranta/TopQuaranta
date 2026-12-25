@@ -90,9 +90,34 @@ def resum(artista, year: int) -> dict | None:
     cancons.sort(key=lambda c: (c["millor_posicio"], -c["setmanes"]))
 
     setmanes = sorted(per_setmana)
-    # One point per week: the artist's best position that week, anywhere.
+    # One point per week: the artist's best position that week, anywhere,
+    # and the album of the song that got it (index into `albums`, so the
+    # charts can colour each week by record).
+    caps = {
+        d: min(per_setmana[d], key=lambda f: (f.posicio, f.territori != "PPCC"))
+        for d in setmanes
+    }
+    per_album: dict[int, list] = defaultdict(list)
+    for d, f in caps.items():
+        if f.canco.album_id:
+            per_album[f.canco.album_id].append(f)
+    ordre = sorted(per_album, key=lambda a: (-len(per_album[a]), a))
+    albums = [
+        {
+            "nom": per_album[a][0].canco.album.nom,
+            "slug": per_album[a][0].canco.album.slug,
+            "setmanes": len(per_album[a]),
+        }
+        for a in ordre
+    ]
     linia = [
-        {"setmana": d, "posicio": min(f.posicio for f in per_setmana[d])}
+        {
+            "setmana": d,
+            "posicio": caps[d].posicio,
+            "album": (
+                ordre.index(caps[d].canco.album_id) if caps[d].canco.album_id else None
+            ),
+        }
         for d in setmanes
     ]
     mesos = []
@@ -136,6 +161,7 @@ def resum(artista, year: int) -> dict | None:
         "primera_canco": primera.canco.nom,
         "ratxa": _ratxa(setmanes),
         "linia": linia,
+        "albums": albums,
         "mesos": mesos,
         "mes_fort": mes_fort["mes"],
         "tops": tops,

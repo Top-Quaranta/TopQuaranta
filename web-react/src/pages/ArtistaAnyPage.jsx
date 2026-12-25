@@ -16,7 +16,7 @@ import { deezerImg } from '../lib/img'
 import { useAuth } from '../context/AuthContext'
 import useApi from '../hooks/useApi'
 import { Band, Glow, Glass, Kicker, Crit, Numeral, RdCover } from '../components/rd/primitives'
-import { terr, shade } from '../components/rd/terr'
+import { terr, terrAccent, shade } from '../components/rd/terr'
 
 function Kpi({ n, label }) {
   return (
@@ -43,31 +43,66 @@ function Fet({ n, children }) {
   )
 }
 
-/* One bar per month: height = weeks charted that month. */
-function Mesos({ mesos }) {
+/* One colour per album (legend order = weeks on top). Series colours
+   borrow the territory accents — the only categorical palette we have;
+   past five albums the rest share grey. */
+const SERIES = ['var(--color-tq-yellow)', ...['BAL', 'CNO', 'CAT', 'AND'].map(terrAccent)]
+const ALTRES = 'rgba(255,255,255,0.45)'
+const colAlbum = i => (i != null && i < SERIES.length ? SERIES[i] : ALTRES)
+
+function Llegenda({ albums }) {
+  if (!albums?.length) return null
+  return (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-white/75">
+      {albums.slice(0, SERIES.length).map((a, i) => (
+        <li key={a.slug} className="flex items-center gap-1.5">
+          <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 9, background: colAlbum(i) }} />
+          <Link to={`/album/${a.slug}`} className="hover:underline">{a.nom}</Link>
+        </li>
+      ))}
+      {albums.length > SERIES.length && (
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 9, background: ALTRES }} />altres
+        </li>
+      )}
+    </ul>
+  )
+}
+
+/* Weeks on the chart per month, stacked by the album that led each week. */
+function Mesos({ mesos, linia }) {
   const max = Math.max(1, ...mesos.map(m => m.setmanes))
   return (
     <div className="flex items-end gap-1.5 mt-4" style={{ height: 120 }} role="img"
       aria-label={mesos.filter(m => m.setmanes).map(m => `${m.mes}: ${m.setmanes} setmanes`).join(', ')}>
-      {mesos.map(m => (
-        <div key={m.mes} className="flex-1 flex flex-col items-center justify-end h-full" title={m.setmanes ? `${m.mes}: ${m.setmanes} setmanes, millor lloc ${m.millor_posicio}` : `${m.mes}: cap setmana`}>
-          {m.setmanes > 0 && <span className="text-[10px] text-white/70 tabular-nums">{m.setmanes}</span>}
-          <div style={{ width: '100%', height: `${(m.setmanes / max) * 80}%`, minHeight: m.setmanes ? 4 : 1, borderRadius: 4, background: m.setmanes ? 'var(--color-tq-yellow)' : 'rgba(255,255,255,0.12)' }} />
-          <span className="text-[10px] text-white/50 mt-1 uppercase">{m.mes.slice(0, 3)}</span>
-        </div>
-      ))}
+      {mesos.map((m, mi) => {
+        const del = linia.filter(p => +p.setmana.slice(5, 7) === mi + 1).map(p => p.album)
+        const claus = [...new Set(del)].sort((x, y) => (x ?? 99) - (y ?? 99))
+        return (
+          <div key={m.mes} className="flex-1 flex flex-col items-center justify-end h-full" title={m.setmanes ? `${m.mes}: ${m.setmanes} setmanes, millor lloc ${m.millor_posicio}` : `${m.mes}: cap setmana`}>
+            {m.setmanes > 0 && <span className="text-[10px] text-white/70 tabular-nums">{m.setmanes}</span>}
+            <div className="flex flex-col-reverse overflow-hidden" style={{ width: '100%', height: `${(m.setmanes / max) * 80}%`, minHeight: m.setmanes ? 4 : 1, borderRadius: 4, background: 'rgba(255,255,255,0.12)' }}>
+              {claus.map(k => (
+                <div key={k ?? 'altres'} style={{ flex: del.filter(x => x === k).length, background: colAlbum(k) }} />
+              ))}
+            </div>
+            <span className="text-[10px] uppercase tracking-wide text-white/45">{m.mes.slice(0, 3)}</span>
+          </div>
+        )
+      })}
     </div>
   )
 }
 
-/* Best position per charted week: the taller the bar, the higher the place. */
+/* Best position per charted week: the taller the bar, the higher the
+   place; the colour is the album of the song that got it. */
 function Linia({ linia }) {
   return (
     <div className="flex items-end gap-[3px] mt-4" style={{ height: 96 }} role="img"
       aria-label={`Millor posició de cada setmana, de ${dataCurta(linia[0].setmana)} a ${dataCurta(linia[linia.length - 1].setmana)}`}>
       {linia.map(p => (
         <div key={p.setmana} title={`Setmana del ${dataCurta(p.setmana)}: lloc ${p.posicio}`}
-          style={{ flex: 1, maxWidth: 18, height: `${((41 - Math.min(p.posicio, 40)) / 40) * 100}%`, minHeight: 3, borderRadius: 3, background: p.posicio === 1 ? 'var(--color-tq-yellow)' : 'rgba(255,255,255,0.45)' }} />
+          style={{ flex: 1, maxWidth: 18, height: `${((41 - Math.min(p.posicio, 40)) / 40) * 100}%`, minHeight: 3, borderRadius: 3, background: colAlbum(p.album) }} />
       ))}
     </div>
   )
@@ -238,8 +273,9 @@ export default function ArtistaAnyPage() {
               <Glass className="rd-cc-card">
                 <Kicker color="var(--color-tq-yellow)">setmana a setmana</Kicker>
                 <Crit as="h2" className="rd-cc-h2">L'EVOLUCIÓ</Crit>
-                <p className="text-xs text-white/55 mt-2">La millor posició de cada setmana. Com més alta la barra, més amunt; en groc, les setmanes al número 1.</p>
+                <p className="text-xs text-white/55 mt-2">La millor posició de cada setmana. Com més alta la barra, més amunt; cada color és un àlbum.</p>
                 <Linia linia={r.linia} />
+                <Llegenda albums={r.albums} />
               </Glass>
             )}
 
@@ -248,7 +284,7 @@ export default function ArtistaAnyPage() {
                 <Kicker color="var(--color-tq-yellow)">mes a mes</Kicker>
                 <Crit as="h2" className="rd-cc-h2">ELS MESOS</Crit>
                 <p className="text-xs text-white/55 mt-2">Setmanes al top cada mes. El mes més fort: {r.mes_fort}.</p>
-                <Mesos mesos={r.mesos} />
+                <Mesos mesos={r.mesos} linia={r.linia} />
               </Glass>
             )}
 

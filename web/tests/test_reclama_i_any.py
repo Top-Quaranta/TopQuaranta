@@ -137,6 +137,35 @@ def test_year_page_streak_months_and_views_count_each_week_once(artista):
 
 
 @pytest.mark.django_db
+def test_year_charts_know_which_album_led_each_week(artista):
+    """Each week carries the album of the song that got the best place, so
+    the charts can tell records apart; the album with more weeks is 0."""
+    vell = Album.objects.create(nom="Vell", slug="vell", artista=artista)
+    nou = Album.objects.create(nom="Nou", slug="nou", artista=artista)
+    cv = Canco.objects.create(nom="A", slug="a", artista=artista, album=vell)
+    cn = Canco.objects.create(nom="B", slug="b", artista=artista, album=nou)
+    dl = datetime.date(2026, 6, 1)
+    files = [(0, cv, 5), (1, cn, 9), (2, cn, 9), (2, cv, 30)]
+    for i, c, pos in files:
+        TopSetmanal.objects.create(
+            territori="VAL",
+            setmana=dl + datetime.timedelta(weeks=i),
+            posicio=pos,
+            score_setmanal=1,
+            canco=c,
+        )
+    r = APIClient().get(f"/api/v1/artistes/{artista.slug}/any/2026/").json()["resum"]
+    assert [a["nom"] for a in r["albums"]] == ["Nou", "Vell"]
+    assert [p["album"] for p in r["linia"]] == [1, 0, 0]
+    assert (
+        APIClient()
+        .get(f"/api/v1/artistes/{artista.slug}/any/2026/imatge/2.jpg")
+        .status_code
+        == 200
+    )
+
+
+@pytest.mark.django_db
 def test_share_cards_are_painted_story_sized_jpegs(artista):
     import io
 

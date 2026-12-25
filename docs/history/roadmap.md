@@ -47,6 +47,16 @@ el botó de la fitxa ja no perd l'artista pel camí).
 La pàgina porta ratxa, mesos, evolució setmanal, desglossament per top i
 dues targetes d'història per a compartir (xifres i gràfiques; les gràfiques, amb un color per àlbum, #632).
 
+**Siderland, «Tutu Turú» (25-12):** l'original i la versió amb Paula Koops
+compartien el mateix vídeo de YouTube i entraven totes dues al top amb les
+mateixes visualitzacions. Historial passat a l'original (29031), la versió
+(37263) desactivada; 6 files duplicades de tops passats eliminades (còpia a
+`/home/topquaranta/backups-manuals/`). **Pendent:** hi ha 143 vídeos
+assignats a més d'una cançó (3 ja han doblat entrada al top); cal que un
+vídeo només compti per a una cançó. **Pendent:** la història de «SOM»
+(Duplicats) no va eixir — la tasca `at` va fallar; el lot 1 després de
+5 hores: 3 de 20 han obert l'enllaç, cap alta.
+
 **Lot 1 enviat per Instagram (25-12), amb l'enllaç personal:** Umbert, Low
 Kost, Car, Gran Amant, David Cabot, Auxili, Pinka, Anna Ferrer, Noelia
 Llorens «Titana», Siderland, Mel i Sucre, Sopa de Cabra, Maria Coma,

@@ -54,6 +54,15 @@
     "note": 34,
     "min_bar": 10
   },
+  "legend": {
+    "size": 30,
+    "dot": 24,
+    "gap": 36,
+    "gap_top": 28,
+    "line_h": 46,
+    "max_lines": 2,
+    "max_chars": 26
+  },
   "mesos": {
     "top": 1250,
     "h": 330,

@@ -11,6 +11,7 @@ import TopPage from './pages/TopPage'
 import ArtistesPage from './pages/ArtistesPage'
 import ArtistaPage from './pages/ArtistaPage'
 import ArtistaAnyPage from './pages/ArtistaAnyPage'
+import SegellAnyPage from './pages/SegellAnyPage'
 import AlbumPage from './pages/AlbumPage'
 import CancoPage from './pages/CancoPage'
 import MapaPage from './pages/MapaPage'
@@ -57,6 +58,7 @@ const StaffArtistesSenseInstagramPage = lazy(() => import('./pages/staff/StaffAr
 const StaffArtistesSenseYoutubePage = lazy(() => import('./pages/staff/StaffArtistesSenseYoutubePage'))
 const StaffArtistesAlTopPage = lazy(() => import('./pages/staff/StaffArtistesAlTopPage'))
 const StaffArtistesAfinsPage = lazy(() => import('./pages/staff/StaffArtistesAfinsPage'))
+const StaffSegellsPage = lazy(() => import('./pages/staff/StaffSegellsPage'))
 const ArtistaCrearPage = lazy(() => import('./pages/staff/ArtistaCrearPage'))
 const ArtistaEditPage = lazy(() => import('./pages/staff/ArtistaEditPage'))
 const StaffCanconsPage = lazy(() => import('./pages/staff/StaffCanconsPage'))
@@ -148,6 +150,7 @@ function AppContent() {
         <Route path="/artistes" element={<ArtistesPage />} />
         <Route path="/artista/:slug" element={<ArtistaPage />} />
         <Route path="/any/:any/:slug" element={<ArtistaAnyPage />} />
+        <Route path="/segell/:slug/:any" element={<SegellAnyPage />} />
         {/* Canonical flat routes (short, stable). */}
         <Route path="/album/:slug" element={<AlbumPage />} />
         <Route path="/canco/:slug" element={<CancoPage />} />
@@ -235,6 +238,7 @@ function AppContent() {
                   <Route path="/artistes/sense-youtube" element={<StaffArtistesSenseYoutubePage />} />
                   <Route path="/artistes/al-top" element={<StaffArtistesAlTopPage />} />
                   <Route path="/artistes/afins" element={<StaffArtistesAfinsPage />} />
+                  <Route path="/segells" element={<StaffSegellsPage />} />
                   <Route path="/artistes/crear" element={<ArtistaCrearPage />} />
                   <Route path="/artistes/:pk" element={<ArtistaEditPage />} />
                   <Route path="/cancons" element={<StaffCanconsPage />} />

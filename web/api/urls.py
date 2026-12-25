@@ -200,6 +200,7 @@ urlpatterns = [
     ),
     # Artistes
     path("staff/artistes/", staff_views.artistes_list, name="staff_artistes_list"),
+    path("staff/segells/", staff_views.segells_list, name="staff_segells"),
     path(
         "staff/artistes/afins/",
         staff_views.artistes_afins,
@@ -652,6 +653,11 @@ urlpatterns = [
         "artistes/<slug:slug>/any/<int:year>/imatge/<int:n>.jpg",
         artistes_views.artista_any_imatge,
         name="artista_any_imatge",
+    ),
+    path(
+        "segells/<slug:slug>/any/<int:year>/",
+        artistes_views.segell_any,
+        name="segell_any",
     ),
     # Albums
     path("albums/<slug:slug>/", album_views.album_detail, name="album_detail"),

@@ -47,6 +47,16 @@ el botó de la fitxa ja no perd l'artista pel camí).
 La pàgina porta ratxa, mesos, evolució setmanal, desglossament per top i
 dues targetes d'història per a compartir (xifres i gràfiques; les gràfiques, amb un color per àlbum, #632).
 
+**Segells (25-12):** pàgina pública `/segell/<slug>/<any>` («El 2026 de X
+als tops», només cançons publicades amb el segell) i llista a
+`/staff/segells` (segells amb dos artistes o més, per artistes al top).
+Un segell és el conjunt de textos `Album.label` que es normalitzen al
+mateix slug; no hi ha model. Amb un terç dels àlbums carregats: Música
+Global, Produccions Blau i Montebello tenen 5 artistes al top; Delirics 4;
+U98, Propaganda pel Fet! i Guspira 3. **Pendent:** pilot per correu a tres
+segells (text redactat, no enviat); aprovar-los artista per artista;
+agències de management (no hi ha dades: caldria traure-les a mà).
+
 **Captació de gestors, segona tanda (25-12, #635 #636):** amb l'enllaç
 personal l'alta es fa a la mateixa pàgina de l'any només amb el correu
 (sense contrasenya; la bio, si falta) i hi ha un botó a dalt que hi porta;

@@ -58,7 +58,9 @@ de cada àlbum. La història de «SOM» va eixir a les 17:10 (registrada com a
 franja `extra`). **Pendent:** lot 2 (primer Bocc, Cactus, Pere Janer i
 Tesa, que han acceptat col·laboracions i han estat al top; després els que
 ens han escrit); mirar quins segells concentren més artistes quan acabi la
-càrrega; targeta setmanal per artista per al correu de gestor.
+càrrega; targeta setmanal per artista per al correu de gestor. L'«avanç del top» per
+a gestors no existeix: el correu ix dissabte 09:00 i el top global es
+publica a xarxes a les 09:30 (dilluns i dimecres, només territorials).
 
 **Siderland, «Tutu Turú» (25-12):** l'original i la versió amb Paula Koops
 compartien el mateix vídeo de YouTube i entraven totes dues al top amb les

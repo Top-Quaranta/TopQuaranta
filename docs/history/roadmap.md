@@ -28,6 +28,14 @@ Santamaria. SOM (Duplicats) forçada com a cançó del dia amb
   ja no el pot refer si després hi ha conflicte (#597 va quedar encallat
   i es va aplicar a mà).
 
+### Correus als gestors, unificats (25-12)
+
+Tots els correus transaccionals comparteixen plantilla base, assumpte
+«TopQuaranta · …», la variant de la web i cap paraula interna. L'avís
+d'entrada al top té disseny propi, diu la cançó i el lloc, i ix sol cada
+dissabte a les 09:00 (abans només des del panell). L'alta des de l'API
+envia el mateix correu d'activació amb disseny que el formulari.
+
 ### Tops per gènere: avaluat i aparcat (25-12)
 
 Decisió de Miquel: de moment no, perquè no tenim manera fiable de definir

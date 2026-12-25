@@ -248,7 +248,9 @@ def notify_gestor_sollicitud_revisio_resolta(sollicitud) -> None:
     """Staff resolved a SolicitudRevisio. Sends the gestor a summary
     + the optional resolution note."""
     _send(
-        subject=("TopQuaranta · la teua sol·licitud de revisió ha sigut resolta"),
+        subject=(
+            f"TopQuaranta · sol·licitud de revisió resolta: {sollicitud.artista.nom}"
+        ),
         template="comptes/email_gestor_sollicitud_revisio_resolta.html",
         context={
             "artista_nom": sollicitud.artista.nom,

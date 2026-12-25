@@ -20,6 +20,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
+from django.template.loader import render_to_string
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -167,16 +168,17 @@ def _send_verification_email(request, user) -> None:
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = email_verification_token.make_token(user)
     link = request.build_absolute_uri(f"/compte/activar/{uid}/{token}/")
-    subject = "Activa el teu compte TopQuaranta"
+    subject = "TopQuaranta · activa el teu compte"
     body = (
-        "Hola,\n\n"
-        "Activa el teu compte fent clic a l'enllaç:\n"
-        f"{link}\n\n"
-        "Si no has estat tu, pots ignorar aquest correu.\n\n"
-        "TopQuaranta"
+        "Benvingut a TopQuaranta.\n\n"
+        f"Activa el teu compte obrint aquest enllaç:\n{link}\n\n"
+        "Si no esperaves aquest correu, pots ignorar-lo.\n"
+    )
+    html = render_to_string(
+        "comptes/email_activacio.html", {"link": link, "subject": subject}
     )
     try:
-        send_mail(subject, body, None, [user.email])
+        send_mail(subject, body, None, [user.email], html_message=html)
     except Exception:
         logger.exception("Failed to send verification email to user pk=%s", user.pk)
 

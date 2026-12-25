@@ -305,6 +305,9 @@ PATH=/usr/local/bin:/usr/bin:/bin
 
 # Saturday 08:00 → official ranking for the just-finished ISO week.
 0 8 * * 6   topquaranta   /home/topquaranta/bin/tq-run calcular_top >> /var/log/topquaranta/top.log 2>&1
+# Saturday 09:00 → each verified manager whose artist NEWLY entered the
+# Global top gets one mail (ledger AvisTopEnviat: never twice a week).
+0 9 * * 6   topquaranta   /home/topquaranta/bin/tq-run enviar_avisos_top --send >> /var/log/topquaranta/comptes.log 2>&1
 
 # ─────────────────────────────────────────────────────────────────────
 # Operations & retention

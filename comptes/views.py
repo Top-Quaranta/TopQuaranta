@@ -150,7 +150,7 @@ def _send_verification_email(request: HttpRequest, user) -> None:
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = email_verification_token.make_token(user)
     link = request.build_absolute_uri(f"/compte/activar/{uid}/{token}/")
-    subject = "Activa el teu compte TopQuaranta"
+    subject = "TopQuaranta · activa el teu compte"
     ctx = {"link": link, "subject": subject}
     html_body = render_to_string("comptes/email_activacio.html", ctx)
     text_body = (

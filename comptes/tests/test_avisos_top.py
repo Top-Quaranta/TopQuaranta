@@ -91,3 +91,16 @@ def test_unsub_endpoint_flips_preference(setup):
     r = Client().get(f"/api/v1/compte/baixa-avis-top/?token={token}")
     assert r.status_code == 200
     assert PerfilUsuari.objects.get(usuari=setup["user"]).vol_avis_top is False
+
+
+@pytest.mark.django_db
+def test_the_mail_names_the_song_and_lets_the_manager_opt_out(setup):
+    mail.outbox.clear()
+    call_command("enviar_avisos_top", setmana=setup["setmana"].isoformat(), send=True)
+    msg = mail.outbox[0]
+    html = msg.alternatives[0][0]
+    entry = TopSetmanal.objects.filter(
+        territori="PPCC", setmana=setup["setmana"], canco__artista=setup["artista"]
+    ).first()
+    assert entry.canco.nom in html and entry.canco.nom in msg.body
+    assert "baixa-avis-top" in html and "baixa-avis-top" in msg.body

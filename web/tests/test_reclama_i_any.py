@@ -40,6 +40,8 @@ def test_personal_link_makes_the_new_user_a_verified_manager(artista):
     assert _registra("a@example.com", reclama=token_reclama(artista)).status_code == 201
     ua = UserArtista.objects.get(usuari__email="a@example.com", artista=artista)
     assert ua.verificat and ua.estat == UserArtista.ESTAT_APROVAT
+    # and the public page says the artist looks after it
+    assert APIClient().get(f"/api/v1/artistes/{artista.slug}/").json()["gestionat"]
 
 
 @pytest.mark.django_db

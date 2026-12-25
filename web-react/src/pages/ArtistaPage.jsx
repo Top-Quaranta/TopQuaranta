@@ -128,6 +128,9 @@ export default function ArtistaPage() {
                   {key.replace(/_url$/, '').replace(/_/g, ' ')}
                 </a>
               ))}
+              {data.gestionat && (
+                <span className="rd-listen-pill" title="Algú de l'equip de l'artista manté aquestes dades">✓ Gestionat per l'artista</span>
+              )}
               {hist.length > 0 && (
                 <Link to={`/any/${new Date().getFullYear()}/${data.slug}`} className="rd-listen-pill">El {new Date().getFullYear()} als tops</Link>
               )}

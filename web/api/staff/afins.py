@@ -17,6 +17,7 @@ from __future__ import annotations
 import datetime
 from collections import defaultdict
 
+from django.conf import settings
 from django.db.models import Count
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
@@ -26,6 +27,7 @@ from rest_framework.response import Response
 from comptes.models import PropostaArtista, UserArtista
 from music.models import Artista
 from social.models import InvitacioColaboracioIG, SenyalDM, SondaStoryIG
+from web.api.compte_views.reclama import token_reclama
 from web.api.staff._common import IsStaff
 
 SEMIVIDA_DIES = 180
@@ -122,6 +124,14 @@ def artistes_afins(request: Request) -> Response:
                 "collabs_convidades": convidades.get(a.pk, 0),
                 "reaccions_sonda": reaccions.get(a.pk, 0),
                 "te_gestor": a.pk in gestors,
+                # Ready to paste in a DM when they write to us. Only to
+                # the artist's own account: opening it is the proof.
+                "enllac_reclama": (
+                    f"{settings.SITE_URL}/any/{avui.year}/{a.slug}"
+                    f"?reclama={token_reclama(a)}"
+                    if a.aprovat and a.pk not in gestors
+                    else None
+                ),
                 "proposat_per_usuari": a.pk in proposats,
                 "dm_missatges": missatges,
                 "dm_mencions": mencions,

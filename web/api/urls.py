@@ -61,6 +61,8 @@ urlpatterns = [
     # Authenticated user area
     path("compte/dashboard/", compte_views.dashboard, name="compte_dashboard"),
     path("compte/perfil/", compte_views.perfil, name="compte_perfil"),
+    path("reclama/", compte_views.reclama_info, name="reclama_info"),
+    path("compte/reclama/", compte_views.reclama_aplicar, name="compte_reclama"),
     path(
         "compte/propostes/",
         compte_views.proposta_crear,
@@ -640,6 +642,11 @@ urlpatterns = [
     # Artistes
     path("artistes/", artistes_views.artistes_list, name="artistes_list"),
     path("artistes/<slug:slug>/", artistes_views.artista_detail, name="artista_detail"),
+    path(
+        "artistes/<slug:slug>/any/<int:year>/",
+        artistes_views.artista_any,
+        name="artista_any",
+    ),
     # Albums
     path("albums/<slug:slug>/", album_views.album_detail, name="album_detail"),
     # Cançons

@@ -276,6 +276,12 @@ def register_view(request: Request) -> Response:
                     "consent_newsletter_at",
                 ]
             )
+        # Arrived from an artist page or a personal claim link: open the
+        # management request now, so activating the account is the last
+        # step instead of the first of five.
+        from web.api.compte_views.reclama import reclama_des_del_registre
+
+        reclama_des_del_registre(user, data)
         _send_verification_email(request, user)
         # K1 analytics: aggregate-only counter, no PII, no user pk.
         # `dim1` flags whether the user opted into the newsletter so

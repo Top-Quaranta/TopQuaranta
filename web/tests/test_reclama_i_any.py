@@ -1,0 +1,103 @@
+"""Claiming an artist in one step, and the public year page.
+
+# Spec: docs/architecture/web.md
+"""
+
+from __future__ import annotations
+
+import datetime
+
+import pytest
+from django.core import mail
+from rest_framework.test import APIClient
+
+from comptes.models import UserArtista, Usuari
+from music.models import Album, Artista, Canco
+from ranking.models import TopSetmanal
+from web.api.compte_views.reclama import token_reclama
+
+REG = {
+    "password1": "Una-clau-ben-llarga-2026",
+    "password2": "Una-clau-ben-llarga-2026",
+    "accepta_termes": True,
+    "edat_min": True,
+}
+
+
+@pytest.fixture
+def artista(db):
+    return Artista.objects.create(nom="Puja Amunt", slug="puja-amunt", aprovat=True)
+
+
+def _registra(email, **extra):
+    return APIClient().post(
+        "/api/v1/auth/register/", {**REG, "email": email, **extra}, format="json"
+    )
+
+
+@pytest.mark.django_db
+def test_personal_link_makes_the_new_user_a_verified_manager(artista):
+    assert _registra("a@example.com", reclama=token_reclama(artista)).status_code == 201
+    ua = UserArtista.objects.get(usuari__email="a@example.com", artista=artista)
+    assert ua.verificat and ua.estat == UserArtista.ESTAT_APROVAT
+
+
+@pytest.mark.django_db
+def test_a_reused_link_never_adds_a_second_manager_on_its_own(artista):
+    _registra("a@example.com", reclama=token_reclama(artista))
+    _registra("b@example.com", reclama=token_reclama(artista))
+    segon = UserArtista.objects.get(usuari__email="b@example.com")
+    assert not segon.verificat and segon.estat == UserArtista.ESTAT_PENDENT
+
+
+@pytest.mark.django_db
+def test_the_artist_page_button_opens_a_pending_request_and_tells_staff(artista):
+    Usuari.objects.create(
+        username="s", email="staff@example.com", is_staff=True, is_active=True
+    )
+    mail.outbox.clear()
+    _registra("c@example.com", artista=artista.slug)
+    ua = UserArtista.objects.get(usuari__email="c@example.com")
+    assert not ua.verificat and ua.estat == UserArtista.ESTAT_PENDENT
+    assert any("staff@example.com" in m.to for m in mail.outbox)
+
+
+@pytest.mark.django_db
+def test_a_forged_or_foreign_token_claims_nothing(artista):
+    _registra("d@example.com", reclama="no-es-un-token")
+    assert not UserArtista.objects.exists()
+    r = APIClient().get("/api/v1/reclama/", {"token": "no-es-un-token"})
+    assert r.json() == {"valid": False}
+
+
+@pytest.mark.django_db
+def test_logged_in_user_claims_with_the_link(artista):
+    u = Usuari.objects.create(username="e", email="e@example.com", is_active=True)
+    c = APIClient()
+    c.force_authenticate(u)
+    r = c.post(
+        "/api/v1/compte/reclama/", {"token": token_reclama(artista)}, format="json"
+    )
+    assert r.status_code == 200 and r.json()["estat"] == "aprovat"
+
+
+@pytest.mark.django_db
+def test_year_page_reports_the_charts_and_what_the_profile_lacks(artista):
+    al = Album.objects.create(nom="Disc", slug="disc", artista=artista)
+    c = Canco.objects.create(
+        nom="Cançó", slug="canco", artista=artista, album=al, verificada=True
+    )
+    Canco.objects.create(nom="Pendent", slug="pendent", artista=artista, album=al)
+    TopSetmanal.objects.create(
+        territori="VAL",
+        setmana=datetime.date(2026, 6, 8),
+        posicio=3,
+        score_setmanal=1,
+        canco=c,
+    )
+    d = APIClient().get(f"/api/v1/artistes/{artista.slug}/any/2026/").json()
+    assert d["resum"]["millor_posicio"] == 3
+    assert d["resum"]["millor_top"] == "top del País Valencià"
+    assert any("pendent" in f for f in d["falta"]) and not d["te_gestor"]
+    buit = APIClient().get(f"/api/v1/artistes/{artista.slug}/any/2025/").json()
+    assert buit["resum"] is None

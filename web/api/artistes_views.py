@@ -342,3 +342,53 @@ def artista_detail(request: Request, slug: str) -> Response:
             "colaboracions": colaboracions_out,
         }
     )
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def artista_any(request: Request, slug: str, year: int) -> Response:
+    """«El <any> de X als tops»: the public year page of an artist.
+
+    Besides the summary it says what is still missing from the profile —
+    that list is the honest reason to ask the artist to claim it.
+    """
+    from comptes.models import UserArtista
+    from ranking.resum_any import resum
+
+    artista = get_object_or_404(Artista, slug=slug, aprovat=True)
+    r = resum(artista, year)
+    pendents = Canco.objects.filter(
+        artista=artista, verificada=False, activa=True
+    ).count()
+    falta = []
+    if pendents:
+        falta.append(
+            f"{pendents} cançó pendent de confirmar"
+            if pendents == 1
+            else f"{pendents} cançons pendents de confirmar"
+        )
+    if not artista.imatge_url:
+        falta.append("una foto de l'artista")
+    if not artista.bio:
+        falta.append("la biografia")
+    if not artista.genere_canonical and not artista.genere:
+        falta.append("el gènere")
+    if not artista.instagram_url:
+        falta.append("l'enllaç d'Instagram")
+    return Response(
+        {
+            "artista": {
+                "pk": artista.pk,
+                "nom": artista.nom,
+                "slug": artista.slug,
+                "imatge_url": artista.imatge_url,
+                "territoris": list(artista.territoris.values_list("codi", flat=True)),
+            },
+            "any": year,
+            "resum": r,
+            "falta": falta,
+            "te_gestor": UserArtista.objects.filter(
+                artista=artista, verificat=True, estat=UserArtista.ESTAT_APROVAT
+            ).exists(),
+        }
+    )

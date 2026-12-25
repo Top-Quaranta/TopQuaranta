@@ -863,3 +863,30 @@ class DenunciaUsuari(models.Model):
 
     def __str__(self) -> str:
         return f"Denuncia {self.tipus} per {self.reporter_id} ({self.estat})"
+
+
+class AvisEnviat(models.Model):
+    """Ledger of the service mails about an artist (`comptes/avisos.py`).
+
+    One row per (usuari, tipus, clau): a notice is sent only when its row
+    does not exist yet, so no command can mail the same person twice
+    about the same thing. `created_at` doubles as the cursor of the
+    digest-style notices ("what happened since the last one").
+    """
+
+    usuari = models.ForeignKey(
+        "comptes.Usuari", on_delete=models.CASCADE, related_name="avisos"
+    )
+    tipus = models.CharField(max_length=20)
+    clau = models.CharField(max_length=80)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["usuari", "tipus", "clau"], name="avisenviat_unique"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.tipus}:{self.clau} → {self.usuari_id}"

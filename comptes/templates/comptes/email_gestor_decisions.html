@@ -1,0 +1,37 @@
+{% extends "comptes/email_base.html" %}
+{% block pretitle %}Cançons revisades{% endblock %}
+{% block content %}
+<h1 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:900;color:#fff;margin:0 0 14px;line-height:1.2;">
+  Hem revisat cançons de {{ artista_nom }}
+</h1>
+{% if aprovades %}
+<p style="margin:0 0 16px;"><strong style="color:#facc15;">Aprovades</strong>: ja compten per al top.</p>
+<ul style="margin:0 0 18px;padding-left:20px;color:#d1d5db;font-size:14px;line-height:1.6;">
+  {% for c in aprovades %}<li><strong style="color:#fff;">{{ c }}</strong></li>
+  {% endfor %}{% if aprovades_mes %}<li>i {{ aprovades_mes }} més</li>{% endif %}
+</ul>
+{% if anunciarem %}
+<p style="margin:0 0 18px;color:#d1d5db;font-size:14px;line-height:1.6;">
+  És una estrena recent: sortirà a la pròxima publicació de novetats de TopQuaranta.
+</p>
+{% endif %}
+{% endif %}
+{% if rebutjades %}
+<p style="margin:0 0 16px;"><strong style="color:#facc15;">No incloses</strong>: no entren al catàleg.</p>
+<ul style="margin:0 0 18px;padding-left:20px;color:#d1d5db;font-size:14px;line-height:1.6;">
+  {% for c in rebutjades %}<li><strong style="color:#fff;">{{ c }}</strong></li>
+  {% endfor %}{% if rebutjades_mes %}<li>i {{ rebutjades_mes }} més</li>{% endif %}
+</ul>
+<p style="margin:0 0 18px;color:#d1d5db;font-size:14px;line-height:1.6;">
+  El motiu habitual és que no són en català o que pertanyen a un altre artista amb el mateix nom a Deezer. Si creus que ens hem equivocat, demana'ns una revisió des del portal.
+</p>
+{% endif %}
+<p style="margin:24px 0;text-align:center;">
+  <a href="{{ portal_url }}" style="display:inline-block;background:#facc15;color:#0a0a0a;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">
+    Obrir el portal
+  </a>
+</p>
+<p style="margin:16px 0 0;color:#9ca3af;font-size:12px;line-height:1.5;">
+  <a href="{{ unsub_url }}" style="color:#9ca3af;">Deixar de rebre aquests avisos</a>
+</p>
+{% endblock %}

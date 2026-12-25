@@ -1,18 +1,15 @@
-"""Email verified managers when their artist NEWLY enters the weekly top.
+"""Weekly mail: what the week's tops say about a managed artist.
 
-Fase 2 D1. SEPARATE from scoring: this command only READS the already
-computed `TopSetmanal` (PPCC / Global) and never touches ranking. A
-"new entry" is a cançó in this week's top whose `canco_id` was NOT in
-last week's top (same derivation as the public top arrows, reusing
-`web.api.top_views._prev_week_positions`).
+Reads the already computed `TopSetmanal` (never touches ranking) for the
+latest week and, per artist, collects: new entries in every top (Global
+and each territori), a new number 1, and weeks-in-the-top milestones.
+One mail per manager, artist and week. Whoever proposed the artist is
+told the first time it ever charts — unless that person is also its
+manager, who already gets the manager mail.
 
-Safety:
-  * DRY-RUN BY DEFAULT. Nothing is sent and no ledger row is written
-    unless `--send` is passed.
-  * Idempotent: one `AvisTopEnviat(artista, setmana)` row gates each
-    artist+week, so re-runs never double-email.
-  * Only verified+approved managers (`UserArtista` verificat + aprovat)
-    with an email and `PerfilUsuari.vol_avis_top=True` receive it.
+Safety: DRY-RUN BY DEFAULT (`--send` to mail); idempotent through
+`AvisTopEnviat(artista, setmana)` and the `AvisEnviat` ledger; only
+users with `PerfilUsuari.vol_avis_top=True`.
 
 # Spec: docs/architecture/comptes.md
 """
@@ -21,34 +18,80 @@ from __future__ import annotations
 
 import datetime
 import logging
+from collections import defaultdict
 
 from django.conf import settings
-from django.core import signing
-from django.core.mail import EmailMultiAlternatives
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
-from django.template.loader import render_to_string
-from django.utils import timezone
 
-from comptes.models import AvisTopEnviat, UserArtista
+from comptes import avisos
+from comptes.models import AvisTopEnviat
+from music.constants import TERRITORI_NOMS
 from ranking.models import TopSetmanal
 from web.api.top_views import _prev_week_positions
 
 logger = logging.getLogger(__name__)
 
-TERRITORI = "PPCC"  # the Global top is the canonical "entered the top" signal
-FROM_EMAIL = getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@topquaranta.cat")
+TERRITORI = "PPCC"  # the Global top fixes which week is "the latest"
+FITES_SETMANES = (5, 10, 20, 30, 40, 52)
 
 
-def _unsub_url(user) -> str:
-    token = signing.dumps({"u": user.pk}, salt="avis-top-baixa")
-    return f"{settings.SITE_URL}/api/v1/compte/baixa-avis-top/?token={token}"
+def _nom_top(territori: str) -> str:
+    # PPCC is shown as «Global» everywhere (never "PPCC" to a reader).
+    return (
+        "top global" if territori == "PPCC" else f"top de {TERRITORI_NOMS[territori]}"
+    )
+
+
+def noticies_de_la_setmana(setmana: datetime.date) -> dict[int, dict]:
+    """artista_id → {artista, entrades, numeros1, fita, primer_top}."""
+    out: dict[int, dict] = {}
+    files = (
+        TopSetmanal.objects.filter(setmana=setmana)
+        .select_related("canco__artista")
+        .order_by("territori", "posicio")
+    )
+    prev_by_terr: dict[str, dict[int, int]] = {}
+    per_artista = defaultdict(list)
+    for f in files:
+        if f.canco_id and f.canco.artista_id:
+            per_artista[f.canco.artista_id].append(f)
+    for artista_id, rows in per_artista.items():
+        entrades, numeros1 = [], []
+        for f in rows:
+            prev = prev_by_terr.setdefault(
+                f.territori, _prev_week_positions(f.territori, setmana)
+            )
+            item = {
+                "top": _nom_top(f.territori),
+                "canco": f.canco.nom,
+                "posicio": f.posicio,
+            }
+            if f.canco_id not in prev:
+                entrades.append(item)
+            if f.posicio == 1 and prev.get(f.canco_id) != 1:
+                numeros1.append(item)
+        setmanes = (
+            TopSetmanal.objects.filter(
+                canco__artista_id=artista_id, setmana__lte=setmana
+            )
+            .values("setmana")
+            .distinct()
+            .count()
+        )
+        out[artista_id] = {
+            "artista": rows[0].canco.artista,
+            "entrades": entrades,
+            "numeros1": numeros1,
+            "fita": setmanes if setmanes in FITES_SETMANES else None,
+            "primer_top": setmanes == 1,
+        }
+    return out
 
 
 class Command(BaseCommand):
     help = (
-        "Avisa per email els gestors verificats quan el seu artista entra "
-        "nou al top setmanal (Global). DRY-RUN per defecte; --send per enviar."
+        "Avisa per email els gestors (i qui va proposar l'artista) del que "
+        "diuen els tops de la setmana. DRY-RUN per defecte; --send per enviar."
     )
 
     def add_arguments(self, parser):
@@ -87,109 +130,62 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         send = bool(opts["send"])
         setmana = self._resolve_setmana(opts["setmana"])
-        prev = _prev_week_positions(TERRITORI, setmana)
+        noticies = noticies_de_la_setmana(setmana)
+        top_url = f"{settings.SITE_URL}/top"
+        gestors_n = proposants_n = 0
 
-        # New entries this week = cançons in the top whose canco_id was
-        # absent last week. Map to their principal artista.
-        entries = (
-            TopSetmanal.objects.filter(territori=TERRITORI, setmana=setmana)
-            .select_related("canco__artista")
-            .order_by("posicio")
-        )
-        new_artistes: dict[int, object] = {}
-        for e in entries:
-            if e.canco_id in prev:
-                continue
-            a = e.canco.artista if e.canco_id else None
-            if a is not None and a.id not in new_artistes:
-                # Entries are ordered by posicio: the artist's best new
-                # song is the one the mail names.
-                a.avis_canco_nom, a.avis_posicio = e.canco.nom, e.posicio
-                new_artistes[a.id] = a
-
-        self.stdout.write(
-            f"Setmana {setmana}: {len(new_artistes)} artistes amb entrada nova al top."
-        )
-
-        sent = skipped_done = skipped_no_gestor = 0
-        for artista in new_artistes.values():
-            if AvisTopEnviat.objects.filter(artista=artista, setmana=setmana).exists():
-                skipped_done += 1
-                continue
-            gestors = list(
-                UserArtista.objects.filter(
-                    artista=artista,
-                    verificat=True,
-                    estat="aprovat",
-                    usuari__is_active=True,
-                    usuari__perfil__vol_avis_top=True,
-                )
-                .exclude(usuari__email="")
-                .select_related("usuari", "usuari__perfil")
-            )
-            if not gestors:
-                skipped_no_gestor += 1
-                continue
-
-            if not send:
-                for ua in gestors:
-                    self.stdout.write(
-                        f"  DRY-RUN: avisaria {ua.usuari.email} de «{artista.nom}»."
+        for artista_id, n in noticies.items():
+            artista = n["artista"]
+            gestors = avisos.gestors_de(artista)
+            te_noticia = n["entrades"] or n["numeros1"] or n["fita"]
+            ja = AvisTopEnviat.objects.filter(artista=artista, setmana=setmana).exists()
+            if te_noticia and gestors and not ja:
+                for u in gestors:
+                    self.stdout.write(f"  gestor: {u.email} ← «{artista.nom}»")
+                    if send and avisos.envia(
+                        u,
+                        "top",
+                        f"{artista_id}:{setmana}",
+                        f"TopQuaranta · {artista.nom} al top d'aquesta setmana",
+                        "comptes/email_gestor_avis_top.html",
+                        {**n, "artista_nom": artista.nom, "top_url": top_url},
+                    ):
+                        gestors_n += 1
+                if send:
+                    AvisTopEnviat.objects.get_or_create(
+                        artista=artista, setmana=setmana
                     )
-                sent += len(gestors)
-                continue
 
-            with transaction.atomic():
-                # Create the ledger row first; the unique constraint makes
-                # a concurrent re-run fail closed rather than double-send.
-                AvisTopEnviat.objects.create(artista=artista, setmana=setmana)
-                for ua in gestors:
-                    self._send_one(ua.usuari, artista)
-                    sent += 1
+            if n["primer_top"]:
+                # A proposer who also manages the artist already got the
+                # manager mail: never both.
+                gestor_ids = {u.pk for u in gestors}
+                for u in avisos.proposants_de(artista):
+                    if u.pk in gestor_ids:
+                        continue
+                    self.stdout.write(f"  proposant: {u.email} ← «{artista.nom}»")
+                    if send and avisos.envia(
+                        u,
+                        "primer_top",
+                        str(artista_id),
+                        f"TopQuaranta · {artista.nom}, que vas proposar, ha entrat al top",
+                        "comptes/email_proposant_primer_top.html",
+                        {
+                            "artista_nom": artista.nom,
+                            "entrades": n["entrades"],
+                            "top_url": top_url,
+                            "artista_url": f"{settings.SITE_URL}/artista/{artista.slug}",
+                        },
+                    ):
+                        proposants_n += 1
 
-        verb = "enviats" if send else "(dry-run) s'enviarien"
+        verb = "enviats" if send else "(dry-run) cap enviat"
         self.stdout.write(
             self.style.SUCCESS(
-                f"{verb}: {sent} avisos | ja-avisats: {skipped_done} | "
-                f"sense gestor verificat: {skipped_no_gestor}"
+                f"Setmana {setmana}: {verb} — gestors {gestors_n}, proposants {proposants_n}."
             )
         )
         if not send:
             self.stdout.write(
                 self.style.NOTICE("DRY-RUN: cap email enviat. Usa --send.")
             )
-
-    def _send_one(self, user, artista) -> None:
-        url = f"{settings.SITE_URL}/top"
-        unsub = _unsub_url(user)
-        canco = getattr(artista, "avis_canco_nom", "")
-        posicio = getattr(artista, "avis_posicio", "")
-        subject = f"TopQuaranta · {artista.nom} ha entrat al top"
-        text = (
-            f"Hola,\n\n«{canco}» de {artista.nom} ha entrat aquesta setmana al "
-            f"top de música en català de TopQuaranta, al lloc {posicio}.\n\n"
-            f"Mira'l aquí: {url}\n\n"
-            f"Per deixar de rebre aquests avisos: {unsub}\n"
-        )
-        # Same layout as every other mail (comptes/email_base.html).
-        html = render_to_string(
-            "comptes/email_gestor_avis_top.html",
-            {
-                "subject": subject,
-                "artista_nom": artista.nom,
-                "canco_nom": canco,
-                "posicio": posicio,
-                "top_url": url,
-                "unsub_url": unsub,
-            },
-        )
-        msg = EmailMultiAlternatives(
-            subject=subject, body=text, from_email=FROM_EMAIL, to=[user.email]
-        )
-        msg.attach_alternative(html, "text/html")
-        msg.extra_headers["List-Unsubscribe"] = f"<{unsub}>"
-        msg.extra_headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
-        try:
-            msg.send(fail_silently=False)
-        except Exception:
-            logger.exception("avis_top send failed for user %s", user.pk)

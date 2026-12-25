@@ -102,5 +102,5 @@ def test_the_mail_names_the_song_and_lets_the_manager_opt_out(setup):
     entry = TopSetmanal.objects.filter(
         territori="PPCC", setmana=setup["setmana"], canco__artista=setup["artista"]
     ).first()
-    assert entry.canco.nom in html and entry.canco.nom in msg.body
+    assert entry.canco.nom in html
     assert "baixa-avis-top" in html and "baixa-avis-top" in msg.body

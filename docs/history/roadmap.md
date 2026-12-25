@@ -36,6 +36,16 @@ d'entrada al top té disseny propi, diu la cançó i el lloc, i ix sol cada
 dissabte a les 09:00 (abans només des del panell). L'alta des de l'API
 envia el mateix correu d'activació amb disseny que el formulari.
 
+### Avisos nous als gestors (25-12)
+
+Set avisos sobre l'artista, tots amb registre comú (`AvisEnviat`) perquè
+ningú reba dues vegades el mateix: entrada a qualsevol top, número 1,
+fites de setmanes, primera entrada per a qui el va proposar (si no n'és
+gestor), cançons aprovades o rebutjades (amb nota si eixiran a novetats),
+mencions i invitacions d'Instagram, perfil incomplet (una sola vegada) i
+resum de l'any (30-12). «Estrena detectada» no és un correu a banda: va
+dins del de cançons aprovades.
+
 ### Tops per gènere: avaluat i aparcat (25-12)
 
 Decisió de Miquel: de moment no, perquè no tenim manera fiable de definir

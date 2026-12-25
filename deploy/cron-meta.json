@@ -232,7 +232,19 @@
     "frequency_label": "Cada dissabte 09:00",
     "max_age_hours": 170,
     "skip_concern": 1,
-    "description": "Avisa per correu els gestors verificats quan el seu artista entra nou al top global de la setmana. Un sol avís per artista i setmana (AvisTopEnviat)."
+    "description": "Correu setmanal als gestors verificats: entrades noves a qualsevol top (global o territorial), número 1 nou i fites de setmanes. La primera vegada que un artista entra a un top, també avisa qui el va proposar (si no n'és el gestor). Un sol avís per persona, artista i setmana."
+  },
+  "avisar_gestors_activitat": {
+    "frequency_label": "Cada dia 10:45 i 16:30",
+    "max_age_hours": 26,
+    "skip_concern": 1,
+    "description": "Avisa cada gestor del que ha passat amb el seu artista des de l'últim avís: cançons aprovades o rebutjades, mencions i invitacions d'Instagram, i un sol recordatori si el perfil públic és incomplet."
+  },
+  "enviar_resum_any": {
+    "frequency_label": "Anual (30 de desembre, 09:00)",
+    "max_age_hours": 8800,
+    "skip_concern": 1,
+    "description": "Resum de l'any als gestors d'artistes que han estat a algun top: setmanes, cançons, millor posició i números 1."
   },
   "sembrar_canals_youtube": {
     "frequency_label": "Cada nit 02:00",

@@ -1,5 +1,10 @@
 """Artist proposal + management request + verified-manager self-edit."""
 
+import logging
+import re
+from urllib.parse import urlsplit
+
+import requests
 from django.core.exceptions import ValidationError
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -8,6 +13,8 @@ from rest_framework.response import Response
 
 from comptes.models import HTTP_ONLY_URL, PropostaArtista, UserArtista
 from music.models import Artista, Municipi
+
+logger = logging.getLogger(__name__)
 
 SOCIAL_FIELDS = [f for f, _ in Artista.SOCIAL_LINK_FIELDS]
 # Subset of SOCIAL_FIELDS that also exists on PropostaArtista. Myspace
@@ -37,6 +44,49 @@ def _clean_url(raw: str) -> tuple[str, str | None]:
     except ValidationError:
         return raw, "URL no vàlida (només http/https)."
     return raw, None
+
+
+_DEEZER_ARTIST_RE = re.compile(r"/artist/(\d+)")
+_DEEZER_SHORT_HOSTS = {"link.deezer.com", "deezer.page.link"}
+
+
+def _deezer_id_de(raw) -> int | None:
+    """Deezer artist ID from what an artist pastes: the number, the
+    profile URL, or the share link (which hides the ID behind a redirect).
+
+    2026-12-24: an artist only had the share link, typed a number that was
+    not a Deezer ID, and the proposal sat with an artist that did not exist.
+    """
+    text = str(raw or "").strip()
+    if text.isdigit():
+        return int(text)
+    m = _DEEZER_ARTIST_RE.search(text)
+    if m:
+        return int(m.group(1))
+    # Only Deezer's own short-link hosts are ever fetched (no SSRF surface).
+    if urlsplit(text).hostname in _DEEZER_SHORT_HOSTS:
+        try:
+            final = requests.head(text, allow_redirects=True, timeout=5).url
+        except requests.RequestException:
+            return None
+        m = _DEEZER_ARTIST_RE.search(final)
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def _deezer_no_existeix(deezer_id: int) -> bool:
+    """True only when Deezer positively answers that the artist is not
+    there. Fail-open: if Deezer is unreachable the proposal goes through
+    and staff checks it, as before."""
+    try:
+        data = requests.get(
+            f"https://api.deezer.com/artist/{deezer_id}", timeout=5
+        ).json()
+    except (requests.RequestException, ValueError):
+        logger.warning("Deezer unreachable validating artist %s", deezer_id)
+        return False
+    return isinstance(data, dict) and "error" in data
 
 
 @api_view(["POST"])
@@ -80,11 +130,20 @@ def proposta_crear(request: Request) -> Response:
     raw_deezer = data.get("deezer_ids") or []
     deezer_ids: list[int] = []
     for raw in raw_deezer:
-        try:
-            deezer_ids.append(int(raw))
-        except (TypeError, ValueError):
-            errors["deezer_ids"] = "Els IDs han de ser números enters."
+        dz = _deezer_id_de(raw)
+        if dz is None:
+            errors["deezer_ids"] = (
+                "No hem pogut llegir aquest Deezer ID. Enganxa l'enllaç del "
+                "perfil de l'artista a Deezer (el de «Compartir» també val)."
+            )
             break
+        if _deezer_no_existeix(dz):
+            errors["deezer_ids"] = (
+                f"A Deezer no hi ha cap artista amb l'ID {dz}. Enganxa "
+                "l'enllaç del perfil de l'artista a Deezer."
+            )
+            break
+        deezer_ids.append(dz)
     if "deezer_ids" not in errors and not deezer_ids:
         errors["deezer_ids"] = (
             "Cal almenys un Deezer ID. Sense ell no podem verificar "

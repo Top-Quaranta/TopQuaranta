@@ -3,9 +3,29 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-12-22.
+> Last updated: 2026-12-25.
 
 ---
+
+## Ops 2026-12-25 — Propostes amb enllaç de Deezer i neteja de catàleg
+
+El formulari de propostes accepta l'enllaç de Deezer (també el de
+«Compartir») i rebutja un ID que Deezer diu que no existeix; l'enllaç
+d'Instagram perd els paràmetres de seguiment en desar l'artista. Daveu
+aprovat (pk 55065). Fusionats: Sr.À → Sr. À, Bram's → Brams, En Rick,
+Güil, Cecilio G. i Dan Peralbo → Dan Peralbo i El Comboi. Netejats els
+enllaços d'Instagram de SAMU, sanrruu i Un de Vint; afegit el de Jordi
+Santamaria. SOM (Duplicats) forçada com a cançó del dia amb
+`publicar_social --franja vesprada --canco`.
+
+**Pendent:**
+- Avant (pk 3128) no és el grup valencià de Neu al Carrer: és el cantant
+  nord-americà (Deezer 798, web avantofficial.com) aprovat amb València
+  des de la importació inicial, sense cap cançó. Cal descartar-lo; el
+  grup valencià no té perfil identificable a Deezer.
+- Quan l'automerge actualitza la branca d'un PR de dependabot, dependabot
+  ja no el pot refer si després hi ha conflicte (#597 va quedar encallat
+  i es va aplicar a mà).
 
 ## Ops 2026-12-22 — El model sobreviu als salts de scikit-learn
 

@@ -539,6 +539,11 @@ class Artista(models.Model):
             self.musicbrainz_id = None
         if self.spotify_id == "":
             self.spotify_id = None
+        # Links copied from the Instagram app carry tracking parameters
+        # (`?igsh=…`, `?utm_source=qr`). With them the handle cannot be
+        # read, so the artist is silently never tagged nor mentioned.
+        if "instagram.com" in (self.instagram_url or ""):
+            self.instagram_url = self.instagram_url.split("?")[0].split("#")[0]
         super().save(*args, **kwargs)
 
     def clean(self):

@@ -52,6 +52,12 @@
   *all* of an artist's Deezer ids, not only the principal. Guarded by:
   `music/signals.py::prevent_self_collab`,
   `music/tests/test_services.py::TestProcessarCollaboradorsPendents::test_skips_self_collab`.
+- **`Artista.save` strips the query string and fragment from
+  `instagram_url`.** Why: links copied from the app carry tracking
+  parameters, and with them `instagram_username` reads no handle, so the
+  artist is silently never tagged, mentioned or matched (three artists,
+  2026-12-25). Guarded by:
+  `music/tests/test_models.py::test_instagram_url_loses_tracking_parameters_so_the_handle_is_readable`.
 
 ### Canço
 - **One `Canco` row per recording; territory is derived** as

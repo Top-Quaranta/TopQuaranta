@@ -50,9 +50,8 @@ dues targetes d'història per a compartir (xifres i gràfiques).
 **Lot 1 enviat per Instagram (25-12), amb l'enllaç personal:** Umbert, Low
 Kost, Car, Gran Amant, David Cabot, Auxili, Pinka, Anna Ferrer, Noelia
 Llorens «Titana», Siderland, Mel i Sucre, Sopa de Cabra, Maria Coma,
-Vanks, Enoch Dmk, Pèl De Gall, Alosa, Bèrnia i Julen (19). Duplicats es
-va deixar fora perquè tenia una pregunta pendent. Els enllaços caduquen
-als 60 dies.
+Vanks, Enoch Dmk, Pèl De Gall, Alosa, Bèrnia, Julen i Duplicats (20). Els
+enllaços caduquen als 60 dies.
 
 **Pendent:** mesurar el lot 1 (altes amb `dim1=enllac` i gestors nous)
 abans d'enviar el següent; queden 32 artistes dels 52 propers i uns 155

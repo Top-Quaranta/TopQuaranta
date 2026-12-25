@@ -36,6 +36,18 @@ d'entrada al top té disseny propi, diu la cançó i el lloc, i ix sol cada
 dissabte a les 09:00 (abans només des del panell). L'alta des de l'API
 envia el mateix correu d'activació amb disseny que el formulari.
 
+### Captar gestors: pàgina de l'any i reclamació en un pas (25-12)
+
+Dels 221 artistes que han estat a algun top el 2026, 209 tenen Instagram
+i només 2 tenen gestor. Fet: pàgina pública `/any/2026/<slug>` («El 2026
+de X als tops», en beta, amb el que li falta al perfil) i alta de gestor
+en un pas (enllaç personal per Instagram que verifica en registrar-se;
+el botó de la fitxa ja no perd l'artista pel camí).
+
+**Pendent:** imatge per a compartir; previsualització de l'enllaç (la
+pàgina no té metadades pròpies per a xarxes); enviar els missatges, en
+tandes d'uns 20, començant pels 52 que ja han interactuat amb nosaltres.
+
 ### Avisos nous als gestors (25-12)
 
 Set avisos sobre l'artista, tots amb registre comú (`AvisEnviat`) perquè

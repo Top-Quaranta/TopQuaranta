@@ -26,22 +26,13 @@ from django.core.management.base import BaseCommand, CommandError
 from comptes import avisos
 from comptes.models import AvisTopEnviat
 from ranking.models import TopSetmanal
-from social.narrative.utils import TERRITORI_DE
+from ranking.resum_any import nom_top as _nom_top
 from web.api.top_views import _prev_week_positions
 
 logger = logging.getLogger(__name__)
 
 TERRITORI = "PPCC"  # the Global top fixes which week is "the latest"
 FITES_SETMANES = (5, 10, 20, 30, 40, 52)
-
-
-def _nom_top(territori: str) -> str:
-    # PPCC is shown as «Global» everywhere (never "PPCC" to a reader); the
-    # rest reuse the social captions' forms so the preposition contracts
-    # («del País Valencià», «de les Illes Balears»).
-    if territori == "PPCC":
-        return "top global"
-    return f"top {TERRITORI_DE.get(territori, "d'altres territoris")}"
 
 
 def noticies_de_la_setmana(setmana: datetime.date) -> dict[int, dict]:

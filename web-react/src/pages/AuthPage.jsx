@@ -9,6 +9,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
+import useApi from '../hooks/useApi'
 import { useAuth } from '../context/AuthContext'
 import { Band, Glow, Glass, Kicker, Crit } from '../components/rd/primitives'
 
@@ -17,6 +18,14 @@ export default function AuthPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const nextPath = params.get('next') || '/'
+  // Arriving from an artist page (?artista=<slug>) or from the personal
+  // link we send to the artist's Instagram (?reclama=<token>): the
+  // management request is opened with the account, in one step.
+  const reclama = params.get('reclama')
+  const artistaSlug = params.get('artista')
+  const { data: reclamaInfo } = useApi(reclama ? `/reclama/?token=${encodeURIComponent(reclama)}` : null)
+  const { data: artistaInfo } = useApi(!reclama && artistaSlug ? `/artistes/${artistaSlug}/` : null)
+  const artistaNom = reclamaInfo?.artista?.nom || artistaInfo?.nom || null
 
   const [mode, setMode] = useState(params.get('mode') === 'registre' ? 'register' : 'login')
   const [email, setEmail] = useState('')
@@ -52,6 +61,7 @@ export default function AuthPage() {
       await api.post('/auth/register/', {
         email, password1: password, password2,
         accepta_termes: acceptaTermes, edat_min: edatMin, vol_newsletter: volNewsletter,
+        ...(reclama ? { reclama } : {}), ...(artistaSlug ? { artista: artistaSlug } : {}),
       })
       setRegistrationSent(true)
     } catch (err) {
@@ -71,6 +81,13 @@ export default function AuthPage() {
             T'hem enviat un correu a <strong>{email}</strong> amb un enllaç
             d'activació. Obre'l per acabar de crear el compte.
           </p>
+          {artistaNom && (
+            <p className="text-sm text-white/80 leading-relaxed mt-2">
+              {reclamaInfo?.valid
+                ? <>Quan l'obris, ja seràs gestor de <strong>{artistaNom}</strong>.</>
+                : <>Hem rebut la teva sol·licitud per gestionar <strong>{artistaNom}</strong>: la revisem i t'avisem per correu.</>}
+            </p>
+          )}
           <p className="text-xs text-white/55 mt-3">Si no el trobes en uns minuts, revisa la carpeta de brossa.</p>
           <button
             type="button"
@@ -91,6 +108,13 @@ export default function AuthPage() {
       <Glow variant="a" />
       <Glass className="rd-auth-card">
         <Crit as="h1" className="rd-auth-title">{isLogin ? 'ACCEDIR' : 'CREAR COMPTE'}</Crit>
+        {artistaNom && (
+          <p className="text-sm text-white/80 leading-relaxed mb-3">
+            {isLogin
+              ? <>Entra per gestionar el perfil de <strong>{artistaNom}</strong>.</>
+              : <>Crea el compte per gestionar el perfil de <strong>{artistaNom}</strong>. Només cal un correu i una contrasenya.</>}
+          </p>
+        )}
 
         <div className="rd-auth-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={isLogin} onClick={() => switchMode('login')}

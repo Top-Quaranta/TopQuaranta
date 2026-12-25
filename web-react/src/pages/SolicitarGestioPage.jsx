@@ -105,7 +105,11 @@ export default function SolicitarGestioPage() {
   }, [prefillSlug, picked])
 
   if (loading) return null
-  if (!profile) return <Navigate to="/compte/accedir" replace />
+  // Keep the artist through sign-up: registering with ?artista=<slug>
+  // opens this request by itself, so the visitor never has to come back.
+  if (!profile) {
+    return <Navigate to={`/compte/accedir?mode=registre${prefillSlug ? `&artista=${prefillSlug}` : ''}`} replace />
+  }
 
   async function submit(e) {
     e.preventDefault()

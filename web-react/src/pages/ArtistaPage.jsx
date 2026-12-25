@@ -128,6 +128,9 @@ export default function ArtistaPage() {
                   {key.replace(/_url$/, '').replace(/_/g, ' ')}
                 </a>
               ))}
+              {hist.length > 0 && (
+                <Link to={`/any/${new Date().getFullYear()}/${data.slug}`} className="rd-listen-pill">El {new Date().getFullYear()} als tops</Link>
+              )}
               {isManager ? (
                 <Link to={`/compte/artista/${data.pk}/editar`} className="rd-btn rd-btn--hot ml-auto" style={{ fontSize: 13, padding: '9px 16px' }}>Editar perfil</Link>
               ) : (

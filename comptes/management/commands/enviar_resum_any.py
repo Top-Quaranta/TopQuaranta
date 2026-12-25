@@ -13,27 +13,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from comptes import avisos
-from comptes.management.commands.enviar_avisos_top import _nom_top
-from ranking.models import TopSetmanal
-
-
-def resum(artista, year: int) -> dict | None:
-    files = list(
-        TopSetmanal.objects.filter(
-            canco__artista=artista, setmana__year=year
-        ).select_related("canco")
-    )
-    if not files:
-        return None
-    millor = min(files, key=lambda f: (f.posicio, f.territori != "PPCC"))
-    return {
-        "setmanes": len({f.setmana for f in files}),
-        "cancons": len({f.canco_id for f in files}),
-        "numeros1": len({f.setmana for f in files if f.posicio == 1}),
-        "millor_posicio": millor.posicio,
-        "millor_canco": millor.canco.nom,
-        "millor_top": _nom_top(millor.territori),
-    }
+from ranking.resum_any import resum
 
 
 class Command(BaseCommand):

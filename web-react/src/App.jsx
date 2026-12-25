@@ -10,6 +10,7 @@ import HomePage from './pages/HomePage'
 import TopPage from './pages/TopPage'
 import ArtistesPage from './pages/ArtistesPage'
 import ArtistaPage from './pages/ArtistaPage'
+import ArtistaAnyPage from './pages/ArtistaAnyPage'
 import AlbumPage from './pages/AlbumPage'
 import CancoPage from './pages/CancoPage'
 import MapaPage from './pages/MapaPage'
@@ -146,6 +147,7 @@ function AppContent() {
         <Route path="/top" element={<TopPage />} />
         <Route path="/artistes" element={<ArtistesPage />} />
         <Route path="/artista/:slug" element={<ArtistaPage />} />
+        <Route path="/any/:any/:slug" element={<ArtistaAnyPage />} />
         {/* Canonical flat routes (short, stable). */}
         <Route path="/album/:slug" element={<AlbumPage />} />
         <Route path="/canco/:slug" element={<CancoPage />} />

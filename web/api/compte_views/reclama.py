@@ -83,7 +83,14 @@ def reclama_des_del_registre(user, data) -> None:
     """Called by `register_view` right after creating the account."""
     artista = artista_de_token(data.get("reclama") or "")
     if artista is not None:
-        aplica_reclamacio(user, artista, per_token=True)
+        ua = aplica_reclamacio(user, artista, per_token=True)
+        # What they wrote on the year page while claiming. Only into an
+        # empty field and only when the link made them the manager: a
+        # forwarded link never rewrites a profile.
+        bio = (data.get("bio") or "").strip()[:2000]
+        if bio and ua.verificat and not artista.bio:
+            artista.bio = bio
+            artista.save(update_fields=["bio"])
         return
     slug = (data.get("artista") or "").strip()
     if slug:

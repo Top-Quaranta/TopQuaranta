@@ -142,6 +142,60 @@ function Targetes({ slug, any, nom }) {
   )
 }
 
+/* Claim with the personal link and nothing else: an email (and the
+   bio, if the page lacks one). No password — the link in the mail logs
+   them in. */
+function AltaAmbEnllac({ token, nom, demanaBio }) {
+  const [email, setEmail] = useState('')
+  const [bio, setBio] = useState('')
+  const [ok, setOk] = useState(false)
+  const [estat, setEstat] = useState(null) // null | 'busy' | 'fet'
+  const [errors, setErrors] = useState({})
+
+  async function envia(e) {
+    e.preventDefault(); setEstat('busy'); setErrors({})
+    try {
+      await api.post('/auth/register/', { email, reclama: token, accepta_termes: ok, edat_min: ok, ...(bio.trim() ? { bio } : {}) })
+      setEstat('fet')
+    } catch (err) {
+      setErrors(err.payload?.errors || { email: err.message || 'Error' })
+      setEstat(null)
+    }
+  }
+
+  if (estat === 'fet') {
+    return (
+      <p className="text-sm text-white/85" role="status">
+        T'hem enviat un correu a <strong>{email}</strong>. Obre l'enllaç i ja ets dins com a gestor de {nom}: no cal contrasenya. Si no el veus, mira la brossa.
+      </p>
+    )
+  }
+  return (
+    <form onSubmit={envia} className="flex flex-col gap-3">
+      {demanaBio && (
+        <label className="rd-fld">
+          <span>Qui sou, en dues línies (opcional)</span>
+          <textarea rows={3} maxLength={2000} value={bio} onChange={e => setBio(e.target.value)} />
+        </label>
+      )}
+      <label className="rd-fld">
+        <span>El teu correu</span>
+        <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required />
+        {errors.email && <p className="rd-fld-err">{errors.email}</p>}
+      </label>
+      <label className="rd-consent">
+        <input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} required />
+        <span>Tinc 14 anys o més i accepto els <a href="/legal/termes" target="_blank" rel="noopener" className="underline">termes</a> i la <a href="/legal/privacitat" target="_blank" rel="noopener" className="underline">privacitat</a>.</span>
+      </label>
+      {(errors.accepta_termes || errors.password2) && <p className="rd-fld-err">{errors.accepta_termes || "L'enllaç ha caducat: demana'ns-en un de nou."}</p>}
+      <button type="submit" disabled={estat === 'busy'} className="rd-btn rd-btn--hot" style={{ justifyContent: 'center' }}>
+        {estat === 'busy' ? 'Un moment…' : `Soc ${nom}: gestionar el perfil`}
+      </button>
+      <p className="text-[11px] text-white/55">Sense contrasenya: t'enviem un enllaç per entrar.</p>
+    </form>
+  )
+}
+
 export default function ArtistaAnyPage() {
   const { slug, any } = useParams()
   const [params] = useSearchParams()
@@ -197,6 +251,13 @@ export default function ArtistaAnyPage() {
     )
   } else if (profile) {
     cta = <Link to={`/compte/artista/gestio?artista=${a.slug}`} className="rd-btn rd-btn--hot">Ets {a.nom}? Reclama el perfil</Link>
+  } else if (token) {
+    cta = (
+      <>
+        <AltaAmbEnllac token={token} nom={a.nom} demanaBio={data.falta.includes('la biografia')} />
+        <p className="text-xs text-white/55 mt-3">Ja tens compte? <Link to={`/compte/accedir?reclama=${encodeURIComponent(token)}`} className="underline">Entra</Link>.</p>
+      </>
+    )
   } else {
     cta = <Link to={registre} className="rd-btn rd-btn--hot">Ets {a.nom}? Reclama el perfil</Link>
   }

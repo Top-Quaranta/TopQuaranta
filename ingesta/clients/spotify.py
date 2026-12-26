@@ -63,7 +63,15 @@ class UserSpotifyClient:
     # (caught on the first wet OAuth on 2026-05-22). Keep all three
     # together; the staff oauth-start endpoint and `check_spotify_premium`
     # both rely on this constant.
-    OAUTH_SCOPES = "playlist-modify-private playlist-modify-public user-read-private"
+    # The last two (2026-12-26) let staff decide pending songs from the
+    # work-list playlist: reading what is still in it, and what was
+    # actually listened to. Tokens granted before then lack them and the
+    # two reads below answer 403 until staff re-authorises.
+    OAUTH_SCOPES = (
+        "playlist-modify-private playlist-modify-public user-read-private "
+        "playlist-read-private user-read-recently-played"
+    )
+    SCOPES_DECIDIR = ("playlist-read-private", "user-read-recently-played")
     # Spotify allows up to 100 URIs per add/replace call.
     PLAYLIST_TRACK_BATCH = 100
     # Default throttle (seconds) between API calls. Empirically the cron
@@ -265,6 +273,38 @@ class UserSpotifyClient:
                 return None
             raise
         return resp.json()
+
+    def playlist_track_ids(self, playlist_id: str) -> list[str]:
+        """Track ids currently in one of our playlists (needs
+        `playlist-read-private`). No `market`: with one, Spotify relinks
+        tracks and hands back different ids than the ones we pushed."""
+        ids: list[str] = []
+        path = f"/playlists/{playlist_id}/tracks"
+        params = {"fields": "items(track(id)),next", "limit": 100, "offset": 0}
+        while True:
+            data = self._request("GET", path, params=params).json()
+            ids += [
+                i["track"]["id"]
+                for i in data.get("items", [])
+                if i.get("track") and i["track"].get("id")
+            ]
+            if not data.get("next"):
+                return ids
+            params["offset"] += 100
+
+    def recently_played_ids(self, after_ms: int) -> set[str]:
+        """Tracks the account played (30 s or more) since `after_ms`
+        (needs `user-read-recently-played`). Spotify keeps the last 50."""
+        data = self._request(
+            "GET",
+            "/me/player/recently-played",
+            params={"limit": 50, "after": after_ms},
+        ).json()
+        return {
+            i["track"]["id"]
+            for i in data.get("items", [])
+            if i.get("track") and i["track"].get("id")
+        }
 
     def replace_playlist_tracks(self, playlist_id: str, uris: list[str]) -> None:
         """Replace the whole playlist in place.

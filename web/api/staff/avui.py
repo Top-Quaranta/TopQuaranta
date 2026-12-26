@@ -35,6 +35,15 @@ def fetes_avui() -> int:
     )
 
 
+def _pot_decidir_a_spotify() -> bool:
+    from ingesta.clients.spotify import UserSpotifyClient
+    from music.models import SpotifyAuth
+
+    auth = SpotifyAuth.load()
+    concedits = set((auth.scope if auth else "").split())
+    return set(UserSpotifyClient.SCOPES_DECIDIR) <= concedits
+
+
 def _url_llista() -> str:
     pl = SpotifyPlaylist.objects.filter(
         kind=SpotifyPlaylist.KIND_NOVETATS_PER_VERIFICAR
@@ -61,6 +70,10 @@ def avui(request: Request) -> Response:
             # The same songs, in the same order, as a Spotify playlist to
             # listen to anywhere (synced every two hours).
             "spotify_url": _url_llista(),
+            # True once staff has re-authorised Spotify with the two read
+            # scopes: removing a song from the playlist rejects it, and
+            # listening to it without removing it approves it.
+            "decidir_a_spotify": _pot_decidir_a_spotify(),
             "results": [
                 {
                     "pk": c.pk,

@@ -209,6 +209,18 @@ class Command(BaseCommand):
             f"\n[{pl.codi}] {pl.kind} territori={pl.territori or '-'}{extra}"
         )
 
+        if pl.kind == SpotifyPlaylist.KIND_NOVETATS_PER_VERIFICAR and not dry:
+            # Read staff's gestures on the playlist BEFORE rewriting it:
+            # what they removed and what they listened to are decisions.
+            from ingesta.decisions_spotify import decidir_des_de_la_llista
+
+            fet = decidir_des_de_la_llista(client, pl)
+            if fet:
+                self.stdout.write(
+                    f"  decidit des de Spotify: {fet['aprovades']} aprovades, "
+                    f"{fet['rebutjades']} rebutjades"
+                )
+
         cancons = self._select_cancons(pl)
         # Cache-only resolution: for each Canco, look at SpotifyMetadata
         # and use the cached spotify_id when present. Cançons in
@@ -216,10 +228,12 @@ class Command(BaseCommand):
         # Process B (enriquir_spotify) is responsible for filling them.
         uris: list[str] = []
         matched = 0
+        contingut: list[list] = []
         for canco in cancons:
             uri = self._resolve_uri_cache_only(canco)
             if uri:
                 uris.append(uri)
+                contingut.append([canco.pk, uri.rsplit(":", 1)[-1]])
                 matched += 1
 
         self.stdout.write(
@@ -257,8 +271,11 @@ class Command(BaseCommand):
             pl.last_sync_msg = error_msg
             pl.last_n_tracks = len(cancons)
             pl.last_n_matched = matched
+            if ok and pl.kind == SpotifyPlaylist.KIND_NOVETATS_PER_VERIFICAR:
+                pl.ultim_contingut = contingut
             pl.save(
                 update_fields=[
+                    "ultim_contingut",
                     "last_sync_at",
                     "last_sync_ok",
                     "last_sync_msg",

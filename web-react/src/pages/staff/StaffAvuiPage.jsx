@@ -85,7 +85,11 @@ export default function StaffAvuiPage() {
       {data?.spotify_url && (
         <p className="text-sm mb-4">
           <a className="underline text-tq-yellow" href={data.spotify_url} target="_blank" rel="noopener noreferrer">Les mateixes cançons, a Spotify ↗</a>
-          <span className="text-white/50"> · per escoltar-les senceres on vulguis; es decideixen aquí.</span>
+          <span className="text-white/50">
+            {data.decidir_a_spotify
+              ? ' · també s\'hi decideix: si treus una cançó de la llista queda rebutjada; si l\'escoltes i no la treus, aprovada. S\'aplica cada dues hores.'
+              : ' · per escoltar-les senceres on vulguis; es decideixen aquí.'}
+          </span>
         </p>
       )}
       <div className="h-2 rounded bg-white/10 mb-6 max-w-xl" role="progressbar" aria-valuemin={0} aria-valuemax={objectiu} aria-valuenow={Math.min(fetes, objectiu)}>

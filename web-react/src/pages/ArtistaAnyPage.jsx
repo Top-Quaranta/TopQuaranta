@@ -11,10 +11,10 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
-import { cancoUrl } from '../lib/urls'
 import { deezerImg } from '../lib/img'
 import { useAuth } from '../context/AuthContext'
 import useApi from '../hooks/useApi'
+import TaulaCancons from '../components/rd/TaulaCancons'
 import { Band, Glow, Glass, Kicker, Crit, Numeral, RdCover } from '../components/rd/primitives'
 import { terr, terrAccent, shade } from '../components/rd/terr'
 
@@ -104,9 +104,16 @@ function Evolucio({ evolucio }) {
   const [codi, setCodi] = useState(evolucio.tops[0].codi)
   const top = evolucio.tops.find(t => t.codi === codi) || evolucio.tops[0]
   const n = evolucio.setmanes.length
-  const W = 600, H = 220, PX = 26, PY = 12
+  const W = 600, H = 280, PX = 30, PY = 14, PB = 26
+  // Month marks: the first charted-axis week of each month.
+  const mesos = evolucio.setmanes.reduce((acc, d, i) => {
+    const m = d.slice(0, 7)
+    if (!acc.length || acc[acc.length - 1].m !== m) acc.push({ m, i })
+    return acc
+  }, [])
+  const NOM_MES = ['gen', 'feb', 'març', 'abr', 'maig', 'juny', 'jul', 'ag', 'set', 'oct', 'nov', 'des']
   const x = i => PX + (n > 1 ? (i / (n - 1)) * (W - PX - 8) : (W - PX - 8) / 2)
-  const y = p => PY + ((Math.min(p, 40) - 1) / 39) * (H - 2 * PY)
+  const y = p => PY + ((Math.min(p, 40) - 1) / 39) * (H - PY - PB)
   // Consecutive weeks join into one stroke; a gap starts a new one.
   const trams = punts => punts.reduce((acc, [i, p]) => {
     const darrer = acc[acc.length - 1]
@@ -130,22 +137,28 @@ function Evolucio({ evolucio }) {
       )}
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full mt-4" role="img"
         aria-label={`Posició de cada cançó al ${top.nom}, setmana a setmana: ${top.cancons.map(c => `«${c.nom}», ${c.punts.length} setmanes, millor lloc ${Math.min(...c.punts.map(p => p[1]))}`).join('; ')}`}>
+        {mesos.map(({ m, i }, k) => {
+          const fi = k + 1 < mesos.length ? mesos[k + 1].i : n - 1
+          return (
+            <g key={m}>
+              {k % 2 === 1 && <rect x={x(i)} y={PY} width={Math.max(0, x(fi) - x(i))} height={H - PY - PB} fill="rgba(255,255,255,0.035)" />}
+              <line x1={x(i)} x2={x(i)} y1={PY} y2={H - PB + 5} stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
+              <text x={x(i) + 4} y={H - 7} fontSize="12" fill="rgba(255,255,255,0.6)">{NOM_MES[+m.slice(5) - 1]}</text>
+            </g>
+          )
+        })}
         {[1, 10, 20, 30, 40].map(p => (
           <g key={p}>
             <line x1={PX} x2={W - 8} y1={y(p)} y2={y(p)} stroke="rgba(255,255,255,0.10)" strokeWidth="1" />
-            <text x={PX - 6} y={y(p) + 3.5} textAnchor="end" fontSize="10" fill="rgba(255,255,255,0.45)">{p}</text>
+            <text x={PX - 7} y={y(p) + 4} textAnchor="end" fontSize="12" fill="rgba(255,255,255,0.5)">{p}</text>
           </g>
         ))}
         {top.cancons.map((c, ci) => trams(c.punts).map((tr, ti) => (
           tr.length === 1
-            ? <circle key={`${c.slug}-${ti}`} cx={x(tr[0][0])} cy={y(tr[0][1])} r="3" fill={colLinia(ci)}><title>{c.nom}</title></circle>
-            : <polyline key={`${c.slug}-${ti}`} points={tr.map(([i, p]) => `${x(i)},${y(p)}`).join(' ')} fill="none" stroke={colLinia(ci)} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"><title>{c.nom}</title></polyline>
+            ? <circle key={`${c.slug}-${ti}`} cx={x(tr[0][0])} cy={y(tr[0][1])} r="4" fill={colLinia(ci)}><title>{c.nom}</title></circle>
+            : <polyline key={`${c.slug}-${ti}`} points={tr.map(([i, p]) => `${x(i)},${y(p)}`).join(' ')} fill="none" stroke={colLinia(ci)} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"><title>{c.nom}</title></polyline>
         )))}
       </svg>
-      <div className="flex justify-between text-[10px] text-white/45" style={{ paddingLeft: `${(PX / W) * 100}%` }}>
-        <span>{dataCurta(evolucio.setmanes[0])}</span>
-        <span>{dataCurta(evolucio.setmanes[n - 1])}</span>
-      </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-white/75">
         {top.cancons.map((c, ci) => (
           <li key={c.slug} className="flex items-center gap-1.5">
@@ -407,21 +420,7 @@ export default function ArtistaAnyPage() {
               <Glass className="rd-cc-card">
                 <Kicker color="var(--color-tq-yellow)">les cançons de l'any</Kicker>
                 <Crit as="h2" className="rd-cc-h2">AL TOP</Crit>
-                <ul className="flex flex-col gap-3 mt-3">
-                  {r.llista_cancons.map(c => (
-                    <li key={c.slug}>
-                      <Link to={cancoUrl({ cancoSlug: c.slug, artistaSlug: a.slug, albumSlug: c.album_slug })} className="rd-trow">
-                        <RdCover src={c.imatge_url ? deezerImg(c.imatge_url, 120) : null} label={c.nom} alt={c.nom} size={48} radius={8} />
-                        <div className="min-w-0 flex-1">
-                          <p className="rd-trow-title">{c.nom}</p>
-                          <p className="rd-trow-artist">
-                            Lloc {c.millor_posicio} del {c.millor_top} · {c.setmanes} {c.setmanes === 1 ? 'setmana' : 'setmanes'}
-                          </p>
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <TaulaCancons cancons={r.llista_cancons} artistaSlug={a.slug} />
               </Glass>
             )}
           </div>

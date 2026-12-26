@@ -7,9 +7,9 @@
  * because a label gets its artists approved by hand, one by one.
  */
 import { Link, useParams } from 'react-router-dom'
-import { cancoUrl } from '../lib/urls'
 import { deezerImg } from '../lib/img'
 import useApi from '../hooks/useApi'
+import TaulaCancons from '../components/rd/TaulaCancons'
 import { Band, Glow, Glass, Kicker, Crit, Numeral, RdCover } from '../components/rd/primitives'
 
 const dataCurta = (iso) => {
@@ -130,21 +130,7 @@ export default function SegellAnyPage() {
               <Glass className="rd-cc-card">
                 <Kicker color="var(--color-tq-yellow)">les cançons de l'any</Kicker>
                 <Crit as="h2" className="rd-cc-h2">AL TOP</Crit>
-                <ul className="flex flex-col gap-3 mt-3">
-                  {r.llista_cancons.map(c => (
-                    <li key={c.slug}>
-                      <Link to={cancoUrl({ cancoSlug: c.slug, artistaSlug: c.artista_slug, albumSlug: c.album_slug })} className="rd-trow">
-                        <RdCover src={c.imatge_url ? deezerImg(c.imatge_url, 120) : null} label={c.nom} alt={c.nom} size={48} radius={8} />
-                        <div className="min-w-0 flex-1">
-                          <p className="rd-trow-title">{c.nom}</p>
-                          <p className="rd-trow-artist">
-                            {c.artista} · lloc {c.millor_posicio} del {c.millor_top} · {c.setmanes} {c.setmanes === 1 ? 'setmana' : 'setmanes'}
-                          </p>
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <TaulaCancons cancons={r.llista_cancons} ambArtista />
               </Glass>
             )}
           </div>

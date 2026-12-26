@@ -35,6 +35,7 @@ from __future__ import annotations
 import datetime
 import html
 import logging
+import re
 import time
 
 import requests
@@ -299,6 +300,30 @@ def video_stats(video_ids: list[str]) -> dict[str, dict]:
             "likes": int(likes) if likes is not None else None,
             "published_at": _data_iso(publicat),
         }
+    return out
+
+
+def video_detalls(video_ids: list[str]) -> dict[str, dict]:
+    """`{video_id: {"title", "durada", "canal"}}` (seconds), any number of
+    ids, one quota unit per 50. What tells one edition's video from
+    another's when their titles are the same."""
+    out: dict[str, dict] = {}
+    for i in range(0, len(video_ids), 50):
+        data = _get(
+            "videos", part="snippet,contentDetails", id=",".join(video_ids[i : i + 50])
+        )
+        for item in data.get("items", []):
+            m = re.match(
+                r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?",
+                (item.get("contentDetails") or {}).get("duration") or "",
+            )
+            h, mi, se = (int(x or 0) for x in m.groups()) if m else (0, 0, 0)
+            snip = item.get("snippet") or {}
+            out[item["id"]] = {
+                "title": html.unescape(snip.get("title") or ""),
+                "durada": h * 3600 + mi * 60 + se,
+                "canal": snip.get("channelTitle") or "",
+            }
     return out
 
 

@@ -22,6 +22,17 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
+**Un vídeo és d'una sola cançó (26-12):** 143 Art Tracks eren a dues o
+més edicions de la mateixa cançó perquè l'aparellament comparava títols
+sense parèntesis; cada edició sumava la setmana sencera. Regla única a
+`ingesta/aparellament_youtube.py` (títol sencer → durada → primera
+edició; la resta és dubte), aplicada al descobriment, a la comanda
+`reparar_videos_compartits` i a `/staff/videos-dubtosos`. Descartat donar
+el vídeo a la més antiga: falla 37 de 89 vegades. Tres nivells: regla,
+passada assistida amb Claude, persona. **Pendent:** restricció d'unicitat
+a la base de dades quan no quedi cap compartit; decidir si es corregeixen
+les 2 entrades dobles de tops passats (setmanes del 13-04 i de l'1-06).
+
 **«Les 25 de hui» també a Spotify (26-12):** la llista permanent de
 revisió («Novetats per verificar», 100 novetats per data) passa a ser
 «TopQuaranta · les 25 de hui»: les mateixes cançons i el mateix ordre que

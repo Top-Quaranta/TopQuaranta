@@ -60,6 +60,7 @@ const StaffArtistesAlTopPage = lazy(() => import('./pages/staff/StaffArtistesAlT
 const StaffArtistesAfinsPage = lazy(() => import('./pages/staff/StaffArtistesAfinsPage'))
 const StaffSegellsPage = lazy(() => import('./pages/staff/StaffSegellsPage'))
 const StaffAvuiPage = lazy(() => import('./pages/staff/StaffAvuiPage'))
+const StaffVideosDubtososPage = lazy(() => import('./pages/staff/StaffVideosDubtososPage'))
 const StaffRebutjosAutoPage = lazy(() => import('./pages/staff/StaffRebutjosAutoPage'))
 const ArtistaCrearPage = lazy(() => import('./pages/staff/ArtistaCrearPage'))
 const ArtistaEditPage = lazy(() => import('./pages/staff/ArtistaEditPage'))
@@ -242,6 +243,7 @@ function AppContent() {
                   <Route path="/artistes/afins" element={<StaffArtistesAfinsPage />} />
                   <Route path="/segells" element={<StaffSegellsPage />} />
                   <Route path="/avui" element={<StaffAvuiPage />} />
+                  <Route path="/videos-dubtosos" element={<StaffVideosDubtososPage />} />
                   <Route path="/rebutjos-automatics" element={<StaffRebutjosAutoPage />} />
                   <Route path="/artistes/crear" element={<ArtistaCrearPage />} />
                   <Route path="/artistes/:pk" element={<ArtistaEditPage />} />

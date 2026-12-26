@@ -37,6 +37,7 @@ from django.core.management.base import BaseCommand
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from ingesta.aparellament_youtube import tria_canco, tria_edicio_del_videoclip
 from ingesta.clients import youtube as yt
 from ingesta.titols import normalize_track
 from music.constants import DIES_CADUCITAT
@@ -383,49 +384,98 @@ class Command(BaseCommand):
         cost += yt.COST_LIST * max(1, (len(videos) + 49) // 50)
 
         cancons = list(Canco.objects.filter(artista=artista))
+        ids = [v["video_id"] for v in videos]
+        # A video belongs to one song: skip the ones some song already
+        # has, as a lane or as its Art Track.
+        ocupats = set(
+            CancoYouTubeVideo.objects.filter(video_id__in=ids).values_list(
+                "video_id", flat=True
+            )
+        ) | set(
+            Canco.objects.filter(youtube_video_id__in=ids).values_list(
+                "youtube_video_id", flat=True
+            )
+        )
         nous = 0
         for v in videos:
+            if v["video_id"] in ocupats:
+                continue
             titol_norm = _norm(v["title"])
-            for c in cancons:
-                clau = _norm(c.nom)
-                # Guard against short/common titles swallowing unrelated
-                # videos: "Llibertat" must not match "Buscant la
-                # llibertat". See _conte_titol.
-                if len(clau) < 3 or not _conte_titol(
-                    titol_norm, clau, _norm(artista.nom)
-                ):
-                    continue
-                _, creat = CancoYouTubeVideo.objects.get_or_create(
-                    canco=c,
-                    video_id=v["video_id"],
-                    defaults={"titol": v["title"][:300]},
-                )
-                if creat:
-                    nous += 1
-                break
+            # Guard against short/common titles swallowing unrelated
+            # videos: "Llibertat" must not match "Buscant la llibertat".
+            # See _conte_titol.
+            possibles = [
+                c
+                for c in cancons
+                if len(_norm(c.nom)) >= 3
+                and _conte_titol(titol_norm, _norm(c.nom), _norm(artista.nom))
+            ]
+            c = tria_edicio_del_videoclip(v["title"], possibles)
+            if c is None:
+                continue
+            CancoYouTubeVideo.objects.create(
+                canco=c, video_id=v["video_id"], titol=v["title"][:300]
+            )
+            nous += 1
         self._aparella_oficial_count = nous
         return cost
 
     def _aparella(self, artista: Artista, videos: list[dict]) -> int:
-        """Link the artist's unmatched tracks to Art Tracks by title."""
-        per_titol: dict[str, str] = {}
-        for v in videos:
-            per_titol.setdefault(_norm(v["title"]), v["video_id"])
+        """Link the artist's unmatched tracks to Art Tracks.
 
-        n = 0
-        for canco in Canco.objects.filter(artista=artista, youtube_video_id=""):
-            vid = per_titol.get(_norm(canco.nom))
-            if not vid:
-                continue
-            canco.youtube_video_id = vid
-            canco.youtube_match = Canco.MATCH_EXACTE
-            canco.youtube_matched_at = timezone.now()
-            canco.save(
-                update_fields=[
-                    "youtube_video_id",
-                    "youtube_match",
-                    "youtube_matched_at",
-                ]
+        Each video goes to the ONE song it belongs to
+        (`ingesta.aparellament_youtube.tria_canco`: full title, then
+        length, then first release), judged against every song of the
+        artist — so «X (Remix)» goes to the remix even when «X» is the
+        one still missing a video. A video already on some song is never
+        given to another. What cannot be told is left unmatched."""
+        cancons = list(Canco.objects.filter(artista=artista))
+        if not any(c.youtube_video_id == "" for c in cancons):
+            return 0
+        ids = [v["video_id"] for v in videos]
+        ocupats = set(
+            Canco.objects.filter(youtube_video_id__in=ids).values_list(
+                "youtube_video_id", flat=True
             )
-            n += 1
+        ) | set(
+            CancoYouTubeVideo.objects.filter(video_id__in=ids).values_list(
+                "video_id", flat=True
+            )
+        )
+        lliures = [v for v in videos if v["video_id"] not in ocupats]
+        durades: dict[str, int] = {}
+        n = 0
+        for passada in (1, 2):
+            pendents_de_durada = []
+            for v in lliures:
+                canco, com = tria_canco(v["title"], durades.get(v["video_id"]), cancons)
+                if canco is None:
+                    if com == "cal la durada" and passada == 1:
+                        pendents_de_durada.append(v)
+                    continue
+                if canco.youtube_video_id:
+                    continue  # its song already has its Art Track
+                canco.youtube_video_id = v["video_id"]
+                canco.youtube_match = (
+                    Canco.MATCH_DURADA if "durada" in com else Canco.MATCH_EXACTE
+                )
+                canco.youtube_matched_at = timezone.now()
+                canco.save(
+                    update_fields=[
+                        "youtube_video_id",
+                        "youtube_match",
+                        "youtube_matched_at",
+                    ]
+                )
+                n += 1
+            if not pendents_de_durada:
+                break
+            # Same title on several editions: only the length can tell.
+            durades = {
+                k: d["durada"]
+                for k, d in yt.video_detalls(
+                    [v["video_id"] for v in pendents_de_durada]
+                ).items()
+            }
+            lliures = pendents_de_durada
         return n

@@ -42,8 +42,15 @@ def _base(territori: str | None) -> tuple[Image.Image, tuple, tuple]:
         T["glow"]["radii"],
     )
     R.apply_grain(img, T["grain"], seed=2026)
+    # Top-RIGHT: when an artist shares the card, Instagram draws their
+    # avatar and handle over the top-left corner.
     R.paste_logo(
-        img, h=T["logo"]["h"], x=T["margin"], y=T["logo"]["y"], hex_color="#ffffff"
+        img,
+        h=T["logo"]["h"],
+        x=T["size"][0] - T["margin"],
+        y=T["logo"]["y"],
+        align="right",
+        hex_color="#ffffff",
     )
     return img, F._col(brand["yellow"]), F._col(brand["white"])
 

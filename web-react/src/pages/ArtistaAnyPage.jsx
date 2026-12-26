@@ -94,17 +94,66 @@ function Mesos({ mesos, linia }) {
   )
 }
 
-/* Best position per charted week: the taller the bar, the higher the
-   place; the colour is the album of the song that got it. */
-function Linia({ linia }) {
+/* One line per song: how each one climbs and falls on the chosen top,
+   week by week. Position 1 is the top edge; a week off the chart breaks
+   the line. Colours cycle through the series palette. */
+const LINIES = ['var(--color-tq-yellow)', ...['BAL', 'CNO', 'CAT', 'AND', 'VAL', 'ALG', 'FRA'].map(terrAccent)]
+const colLinia = i => LINIES[i % LINIES.length]
+
+function Evolucio({ evolucio }) {
+  const [codi, setCodi] = useState(evolucio.tops[0].codi)
+  const top = evolucio.tops.find(t => t.codi === codi) || evolucio.tops[0]
+  const n = evolucio.setmanes.length
+  const W = 600, H = 220, PX = 26, PY = 12
+  const x = i => PX + (n > 1 ? (i / (n - 1)) * (W - PX - 8) : (W - PX - 8) / 2)
+  const y = p => PY + ((Math.min(p, 40) - 1) / 39) * (H - 2 * PY)
+  // Consecutive weeks join into one stroke; a gap starts a new one.
+  const trams = punts => punts.reduce((acc, [i, p]) => {
+    const darrer = acc[acc.length - 1]
+    if (darrer && darrer[darrer.length - 1][0] === i - 1) darrer.push([i, p])
+    else acc.push([[i, p]])
+    return acc
+  }, [])
+
   return (
-    <div className="flex items-end gap-[3px] mt-4" style={{ height: 96 }} role="img"
-      aria-label={`Millor posició de cada setmana, de ${dataCurta(linia[0].setmana)} a ${dataCurta(linia[linia.length - 1].setmana)}`}>
-      {linia.map(p => (
-        <div key={p.setmana} title={`Setmana del ${dataCurta(p.setmana)}: lloc ${p.posicio}`}
-          style={{ flex: 1, maxWidth: 18, height: `${((41 - Math.min(p.posicio, 40)) / 40) * 100}%`, minHeight: 3, borderRadius: 3, background: colAlbum(p.album) }} />
-      ))}
-    </div>
+    <>
+      {evolucio.tops.length > 1 && (
+        <div className="flex flex-wrap gap-2 mt-3" role="tablist" aria-label="Top">
+          {evolucio.tops.map(t => (
+            <button key={t.codi} type="button" role="tab" aria-selected={t.codi === top.codi} onClick={() => setCodi(t.codi)}
+              className={`rd-pill${t.codi === top.codi ? ' rd-pill-on' : ''}`}
+              style={t.codi === top.codi ? { background: 'var(--color-tq-yellow)', color: '#0a0a0a' } : undefined}>
+              {terr(t.codi).short}
+            </button>
+          ))}
+        </div>
+      )}
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full mt-4" role="img"
+        aria-label={`Posició de cada cançó al ${top.nom}, setmana a setmana: ${top.cancons.map(c => `«${c.nom}», ${c.punts.length} setmanes, millor lloc ${Math.min(...c.punts.map(p => p[1]))}`).join('; ')}`}>
+        {[1, 10, 20, 30, 40].map(p => (
+          <g key={p}>
+            <line x1={PX} x2={W - 8} y1={y(p)} y2={y(p)} stroke="rgba(255,255,255,0.10)" strokeWidth="1" />
+            <text x={PX - 6} y={y(p) + 3.5} textAnchor="end" fontSize="10" fill="rgba(255,255,255,0.45)">{p}</text>
+          </g>
+        ))}
+        {top.cancons.map((c, ci) => trams(c.punts).map((tr, ti) => (
+          tr.length === 1
+            ? <circle key={`${c.slug}-${ti}`} cx={x(tr[0][0])} cy={y(tr[0][1])} r="3" fill={colLinia(ci)}><title>{c.nom}</title></circle>
+            : <polyline key={`${c.slug}-${ti}`} points={tr.map(([i, p]) => `${x(i)},${y(p)}`).join(' ')} fill="none" stroke={colLinia(ci)} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"><title>{c.nom}</title></polyline>
+        )))}
+      </svg>
+      <div className="flex justify-between text-[10px] text-white/45" style={{ paddingLeft: `${(PX / W) * 100}%` }}>
+        <span>{dataCurta(evolucio.setmanes[0])}</span>
+        <span>{dataCurta(evolucio.setmanes[n - 1])}</span>
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-white/75">
+        {top.cancons.map((c, ci) => (
+          <li key={c.slug} className="flex items-center gap-1.5">
+            <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 9, background: colLinia(ci) }} />{c.nom}
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -335,13 +384,12 @@ export default function ArtistaAnyPage() {
               </Glass>
             )}
 
-            {r && r.linia.length > 1 && (
+            {r && r.evolucio.setmanes.length > 1 && (
               <Glass className="rd-cc-card">
                 <Kicker color="var(--color-tq-yellow)">setmana a setmana</Kicker>
                 <Crit as="h2" className="rd-cc-h2">L'EVOLUCIÓ</Crit>
-                <p className="text-xs text-white/55 mt-2">La millor posició de cada setmana. Com més alta la barra, més amunt; cada color és un àlbum.</p>
-                <Linia linia={r.linia} />
-                <Llegenda albums={r.albums} />
+                <p className="text-xs text-white/55 mt-2">Una línia per cançó: com puja i baixa cada setmana. A dalt de tot, el número 1.</p>
+                <Evolucio evolucio={r.evolucio} />
               </Glass>
             )}
 
@@ -349,8 +397,9 @@ export default function ArtistaAnyPage() {
               <Glass className="rd-cc-card">
                 <Kicker color="var(--color-tq-yellow)">mes a mes</Kicker>
                 <Crit as="h2" className="rd-cc-h2">ELS MESOS</Crit>
-                <p className="text-xs text-white/55 mt-2">Setmanes al top cada mes. El mes més fort: {r.mes_fort}.</p>
+                <p className="text-xs text-white/55 mt-2">Setmanes al top cada mes, amb el color de l'àlbum que hi era més amunt. El mes més fort: {r.mes_fort}.</p>
                 <Mesos mesos={r.mesos} linia={r.linia} />
+                <Llegenda albums={r.albums} />
               </Glass>
             )}
 

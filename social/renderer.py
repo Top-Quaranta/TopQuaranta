@@ -830,23 +830,19 @@ def _header_row(
     logo_w: int | None = None,
     logo_h: int | None = None,
 ):
-    """Slides 2/3/4/6 header: white logo left, SETMANA pill right, row
+    """Slides 2/3/4/6 header: SETMANA pill right (no logo, see below), row
     height ≈53 vertically centred at the top padding. Territorial slides
     add an accent territory pill left of the SETMANA pill; PPCC has none
     (byte-identical)."""
     t = _ST["common"]["header_row"]
-    if logo_w is None:
-        logo_w = t["logo_w"]
-    if logo_h is None:
-        logo_h = t["logo_h"]
-    left = _PAD_STD[3]
     right = STORY_W - _PAD_STD[1]
     top = _PAD_STD[0]
     row_h = t["row_h"]
     cy = top + row_h // 2
-    logo = _logo_white(logo_w)
-    if logo is not None:
-        img.paste(logo, (left, cy - logo.size[1] // 2), logo)
+    # No logo here: Instagram draws the poster's avatar and handle over
+    # this exact corner of every story, so a logo top-left is never seen
+    # (2026-12-26). The brand is that handle plus the footer URL; the
+    # slides with a centred logo (intro, hero, outro) keep theirs.
     setmana_w = _setmana_pill(img, right, cy, setmana)
     if territori != "PPCC":
         _territori_pill(img, right - setmana_w - t["pill_gap"], cy, territori)

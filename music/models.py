@@ -1089,6 +1089,13 @@ class Canco(models.Model):
             models.Index(fields=["verificada", "artista"]),
         ]
         constraints = [
+            # A song may have several videos; a video belongs to one song
+            # (2026-12-26: 143 Art Tracks sat on 2+ editions of a song).
+            models.UniqueConstraint(
+                fields=["youtube_video_id"],
+                condition=~models.Q(youtube_video_id=""),
+                name="canco_art_track_unic",
+            ),
             # D1: ISRC is the universal track key — once it's set, no two
             # Cancons may share it. Empty string is allowed for legacy
             # Last.fm-only entries that never got Deezer metadata.
@@ -1657,6 +1664,37 @@ class SpotifyMetadata(models.Model):
         return f"SpotifyMetadata({self.canco_id}, {self.enrichment_status})"
 
 
+class VideoPerAparellar(models.Model):
+    """A YouTube video whose song the rule could not tell.
+
+    Written by discovery instead of silently skipping the video
+    (`ingesta.aparellament_youtube`): same title on several editions and
+    neither the length nor the album settles it. The assisted pass looks
+    first; what it cannot settle either stays here for staff
+    (`/staff/videos-dubtosos`). `resolt_at` set = decided, whichever way
+    — a video judged to be of none of our songs is not asked about again.
+    """
+
+    video_id = models.CharField(max_length=16, unique=True)
+    artista = models.ForeignKey(
+        "Artista", on_delete=models.CASCADE, related_name="videos_per_aparellar"
+    )
+    titol = models.CharField(max_length=300, blank=True)
+    durada = models.PositiveIntegerField(null=True, blank=True)
+    album = models.CharField(max_length=300, blank=True)
+    motiu = models.CharField(max_length=120, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolt_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Vídeo de YouTube per aparellar"
+        verbose_name_plural = "Vídeos de YouTube per aparellar"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.video_id} · {self.titol}"
+
+
 class CancoYouTubeVideo(models.Model):
     """A video on the artist's OFFICIAL channel matched to a cançó.
 
@@ -1682,8 +1720,13 @@ class CancoYouTubeVideo(models.Model):
     class Meta:
         verbose_name = "Vídeo de YouTube d'una cançó"
         verbose_name_plural = "Vídeos de YouTube de cançons"
-        unique_together = [("canco", "video_id")]
         indexes = [models.Index(fields=["canco"])]
+        constraints = [
+            # A song may have several videos; a video belongs to one song.
+            models.UniqueConstraint(
+                fields=["video_id"], name="carril_youtube_video_unic"
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.canco} — {self.video_id}"

@@ -22,16 +22,20 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
-**Un vídeo és d'una sola cançó (26-12):** 143 Art Tracks eren a dues o
-més edicions de la mateixa cançó perquè l'aparellament comparava títols
-sense parèntesis; cada edició sumava la setmana sencera. Regla única a
-`ingesta/aparellament_youtube.py` (títol sencer → durada → primera
-edició; la resta és dubte), aplicada al descobriment, a la comanda
-`reparar_videos_compartits` i a `/staff/videos-dubtosos`. Descartat donar
-el vídeo a la més antiga: falla 37 de 89 vegades. Tres nivells: regla,
-passada assistida amb Claude, persona. **Pendent:** restricció d'unicitat
-a la base de dades quan no quedi cap compartit; decidir si es corregeixen
-les 2 entrades dobles de tops passats (setmanes del 13-04 i de l'1-06).
+**Un vídeo és d'una sola cançó (26-12):** 165 vídeos de YouTube (143 Art
+Tracks i 22 de canals propis) eren a dues o més edicions de la mateixa
+cançó perquè l'aparellament comparava títols sense parèntesis; cada edició
+sumava la setmana sencera. Tres nivells: la regla
+(`ingesta/aparellament_youtube.py`: títol sencer → àlbum que diu YouTube →
+durada → primera edició) en va decidir 158; la passada assistida amb
+Claude, els 7 restants llegint la descripció de cada vídeo; cap va arribar
+a una persona. Ara el descobriment apunta els dubtes
+(`VideoPerAparellar`, `/staff/videos-dubtosos`) en lloc de callar, i la
+base de dades impedeix que un vídeo sigui a dues cançons. Descartat donar
+el vídeo a l'edició més antiga: falla 37 de 89 vegades. **Pendent:**
+decidir si es corregeixen les 2 entrades dobles de tops passats (setmanes
+del 13-04 i de l'1-06); les edicions que han quedat sense vídeo el
+tornaran a buscar soles.
 
 **«Les 25 de hui» també a Spotify (26-12):** la llista permanent de
 revisió («Novetats per verificar», 100 novetats per data) passa a ser

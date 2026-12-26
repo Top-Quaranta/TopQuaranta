@@ -60,7 +60,7 @@ def test_recalculating_the_same_week_is_idempotent():
                 data=today - timedelta(days=off),
                 views=plays * mult,
                 n_videos=1,
-                views_per_video={"v1": plays * mult},
+                views_per_video={f"v{c.pk}": plays * mult},
                 error=False,
             )
 
@@ -150,7 +150,7 @@ def _canco_amb_senyal(territori, nom, *, plays_per_dia=50, dies=60, artista=None
             data=today - timedelta(days=off),
             views=views,
             n_videos=1,
-            views_per_video={"v1": views},
+            views_per_video={f"v{c.pk}": views},
             error=False,
         )
     return c

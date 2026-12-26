@@ -69,7 +69,7 @@ class TestCollaboratorTerritoryInclusion:
                 data=today - timedelta(days=dies),
                 views=views,
                 n_videos=1,
-                views_per_video={"v1": views},
+                views_per_video={f"v{collab_track.pk}": views},
                 error=False,
             )
 

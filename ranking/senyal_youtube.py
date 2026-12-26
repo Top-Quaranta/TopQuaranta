@@ -13,6 +13,11 @@ delta is how they drift, and this one has already been wrong twice:
    leaves and a big one arrives the count does not move and the jump
    still lands (Miquel, 2026-08-18).
 
+3. The same video matched to several **editions of one song** (remix,
+   live, remaster) gave each of them the full week: two or three chart
+   entries from one audience. A video now counts for one song only
+   (`_propietari_de_cada_video`).
+
 So the delta is the **sum of per-video differences** over the videos
 present in both snapshots. A video contributes nothing the day it
 appears — there is no baseline for it — and everything it earns from
@@ -76,6 +81,36 @@ def actiu(today: datetime.date, dies_minims: int) -> bool:
     return dies is not None and dies >= dies_minims
 
 
+def _propietari_de_cada_video(fotos: dict, today: datetime.date) -> dict[str, int]:
+    """`{video_id: canco_id}` for the videos more than one song carries.
+
+    The same recording gets re-issued — a remix, a live take, a
+    remaster, a version with a guest — and every edition is matched to
+    the same YouTube video. Counted per song, one week of views became
+    two or three chart entries (Siderland, 2026-12-14: «Tutu Turú» at #1
+    and #18 of the same chart with identical views). So a video's views
+    go to ONE song: the earliest released among those competing here,
+    lowest pk on a tie — the original, not whichever edition is newest.
+    """
+    cancons_per_video: dict[str, list[int]] = defaultdict(list)
+    for canco_id, dies_fotos in fotos.items():
+        if today in dies_fotos:
+            for video in dies_fotos[today][2]:
+                cancons_per_video[video].append(canco_id)
+    compartits = {v: ids for v, ids in cancons_per_video.items() if len(ids) > 1}
+    if not compartits:
+        return {}
+    dates = dict(
+        Canco.objects.filter(
+            pk__in={i for ids in compartits.values() for i in ids}
+        ).values_list("pk", "data_llancament")
+    )
+    return {
+        video: min(ids, key=lambda i: (dates.get(i) or datetime.date.max, i))
+        for video, ids in compartits.items()
+    }
+
+
 def visualitzacions_setmanals(
     canco_ids, today: datetime.date, *, dies: int = 7
 ) -> dict[int, float]:
@@ -120,11 +155,24 @@ def visualitzacions_setmanals(
         .values_list("pk", "youtube_video_id")
     )
 
+    propietari = _propietari_de_cada_video(fotos, today)
+
     out: dict[int, float] = {}
     for canco_id, dies_fotos in fotos.items():
         if today not in dies_fotos:
             continue
         total_avui, carrils_avui, detall_avui = dies_fotos[today]
+        if detall_avui:
+            # A video shared with another edition of the song counts for
+            # one of them only; a song left with no video of its own has
+            # no views to claim.
+            detall_avui = {
+                v: n
+                for v, n in detall_avui.items()
+                if propietari.get(v, canco_id) == canco_id
+            }
+            if not detall_avui:
+                continue
 
         # The fresh Art Track counts whole and is then set aside, so the
         # delta below can neither count it twice nor rescale it.
@@ -146,6 +194,11 @@ def visualitzacions_setmanals(
             continue
 
         total_base, carrils_base, detall_base = dies_fotos[base]
+        detall_base = {
+            v: n
+            for v, n in detall_base.items()
+            if propietari.get(v, canco_id) == canco_id
+        }
 
         if detall_avui and detall_base:
             comuns = (set(detall_avui) & set(detall_base)) - {

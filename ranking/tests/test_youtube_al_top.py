@@ -53,7 +53,8 @@ def _youtube(canco, delta, *, dies=7, detall=True):
             data=data,
             views=v,
             n_videos=1,
-            views_per_video={"v1": v} if detall else {},
+            # one video per song: a shared id would be the same video
+            views_per_video={f"v{canco.pk}": v} if detall else {},
             error=False,
         )
 
@@ -225,3 +226,61 @@ def test_the_other_lanes_of_a_premiere_keep_their_weekly_delta(cfg):
     _foto(estrena, 0, {"art": 300, "clip": 1_400})
 
     assert _senyal(estrena) == 700
+
+
+# ── one video, one song ───────────────────────────────────────────────
+
+
+def _edicio(original, nom, *, dies_despres):
+    """Another release of the same song by the same artist, later."""
+    data = original.data_llancament + datetime.timedelta(days=dies_despres)
+    alb = Album.objects.create(
+        artista=original.artista, nom=f"D {nom}", data_llancament=data
+    )
+    return Canco.objects.create(
+        artista=original.artista,
+        album=alb,
+        nom=nom,
+        data_llancament=data,
+        verificada=True,
+        activa=True,
+    )
+
+
+def test_a_video_shared_by_two_editions_counts_for_the_original_only(cfg):
+    """A remix matched to the original's video used to chart next to it
+    with the very same views (Siderland, 2026-12-14)."""
+    original = _canco("Tutu")
+    remix = _edicio(original, "Tutu (Remix)", dies_despres=10)
+    for c in (original, remix):
+        for data, v in ((FA_UNA_SETMANA, 1_000), (AVUI, 9_000)):
+            SenyalYouTube.objects.create(
+                canco=c,
+                data=data,
+                views=v,
+                n_videos=1,
+                views_per_video={"compartit": v},
+                error=False,
+            )
+    top = calcular_top_territori("VAL")
+    assert [r["canco_id"] for r in top] == [original.pk]
+
+
+def test_an_edition_keeps_the_views_of_its_own_video(cfg):
+    """Sharing one video does not silence the other lanes of a song."""
+    original = _canco("Tutu")
+    directe = _edicio(original, "Tutu (Directe)", dies_despres=10)
+    for c, extra in ((original, {}), (directe, {"propi": (100, 4_100)})):
+        for i, data in enumerate((FA_UNA_SETMANA, AVUI)):
+            detall = {"compartit": (1_000, 9_000)[i]}
+            detall.update({k: v[i] for k, v in extra.items()})
+            SenyalYouTube.objects.create(
+                canco=c,
+                data=data,
+                views=sum(detall.values()),
+                n_videos=len(detall),
+                views_per_video=detall,
+                error=False,
+            )
+    plays = {r["canco_id"]: r["weekly_plays"] for r in calcular_top_territori("VAL")}
+    assert plays[original.pk] == 8_000 and plays[directe.pk] == 4_000

@@ -56,6 +56,15 @@
   `::test_an_old_video_with_a_single_reading_still_waits`,
   `::test_a_fresh_art_track_is_counted_once_and_never_rescaled`,
   `::test_only_the_art_track_is_trusted_to_be_new`.
+- **A YouTube video counts for one song only.** Editions of the same
+  song (remix, live, remaster, version with a guest) are all matched to
+  the same video; counted per song they became two or three chart entries
+  from one audience (Siderland, 2026-12-14: #1 and #18 with identical
+  views). The video's views go to the earliest-released song among those
+  being ranked (lowest pk on a tie); an edition keeps the views of its
+  own videos, and one with no video of its own has none. Guarded by:
+  `test_youtube_al_top.py::test_a_video_shared_by_two_editions_counts_for_the_original_only`,
+  `::test_an_edition_keeps_the_views_of_its_own_video`.
 - **Weekly views = Σ per-video deltas over videos present in both
   snapshots.** A lane contributes from the day after it appears; a lane
   that vanishes subtracts nothing; a song without a comparable pair is

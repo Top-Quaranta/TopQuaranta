@@ -22,6 +22,14 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
+**Un vídeo, una cançó (26-12):** els 143 vídeos de YouTube assignats a
+més d'una cançó són tots edicions de la mateixa cançó del mateix artista
+(remescla, directe, remasterització); 79 tenen dues o més versions
+aprovades. `ranking/senyal_youtube.py` dona ara les visualitzacions d'un
+vídeo compartit a una sola cançó, la publicada abans; les altres edicions
+només compten pels vídeos propis. **Pendent (decisió):** netejar els tops
+passats on una cançó va entrar dues vegades.
+
 **«Les 25 de hui» també a Spotify (26-12):** la llista permanent de
 revisió («Novetats per verificar», 100 novetats per data) passa a ser
 «TopQuaranta · les 25 de hui»: les mateixes cançons i el mateix ordre que

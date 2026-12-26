@@ -11,6 +11,7 @@ from . import (
     comunitat_views,
     home_views,
     landing_routine,
+    manteniment_routine,
     mapa_views,
     newsletter_routine,
     social_public,
@@ -49,6 +50,16 @@ urlpatterns = [
         name="newsletter_routine_esborrany",
     ),
     # ── Landing (SEO) cloud routine (token-authed, NOT staff session) ──
+    path(
+        "manteniment-routine/brief/",
+        manteniment_routine.brief,
+        name="manteniment_routine_brief",
+    ),
+    path(
+        "manteniment-routine/video/",
+        manteniment_routine.video,
+        name="manteniment_routine_video",
+    ),
     path(
         "landing-routine/brief/",
         landing_routine.brief,

@@ -277,17 +277,20 @@ class UserSpotifyClient:
     def playlist_track_ids(self, playlist_id: str) -> list[str]:
         """Track ids currently in one of our playlists (needs
         `playlist-read-private`). No `market`: with one, Spotify relinks
-        tracks and hands back different ids than the ones we pushed."""
+        tracks and hands back different ids than the ones we pushed.
+
+        `/playlists/<id>/items`, each entry under `item`: the older
+        `/tracks` path (entries under `track`) answers 403 to this app
+        even with the scope (seen 2026-12-26)."""
         ids: list[str] = []
-        path = f"/playlists/{playlist_id}/tracks"
-        params = {"fields": "items(track(id)),next", "limit": 100, "offset": 0}
+        path = f"/playlists/{playlist_id}/items"
+        params = {"fields": "items(item(id),track(id)),next", "limit": 100, "offset": 0}
         while True:
             data = self._request("GET", path, params=params).json()
-            ids += [
-                i["track"]["id"]
-                for i in data.get("items", [])
-                if i.get("track") and i["track"].get("id")
-            ]
+            for i in data.get("items", []):
+                pista = i.get("item") or i.get("track") or {}
+                if pista.get("id"):
+                    ids.append(pista["id"])
             if not data.get("next"):
                 return ids
             params["offset"] += 100

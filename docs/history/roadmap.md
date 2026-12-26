@@ -7,35 +7,11 @@
 
 ---
 
-## Estratègia (proposta del 25-12, pendent que Miquel la faci seva)
+## Estratègia
 
-L'objectiu és el del `MANIFEST.md`: demostrar cada setmana, amb dades, que
-la música en català està viva i creix. Els gestors, els segells i les
-pàgines de l'any són mitjans: fan creïble el número (confirmen cançons,
-corregeixen el catàleg) i el fan viatjar (el comparteixen). No són
-l'objectiu, i no s'ha de construir per a ells res que no millori les dades
-o l'abast del top.
-
-Forat detectat: demostrem «viva», no «creix». Un top 40 sempre té 40
-cançons; per dir que creix cal una sèrie en el temps, i no la publiquem.
-
-Tres fronts, per ordre:
-
-1. **Protegir la mesura.** Vídeos de YouTube comptats per a més d'una
-   cançó (143; 3 ja han doblat entrada al top) i cançons que no ens
-   arriben perquè no són a Deezer. Va davant de qualsevol captació.
-2. **Ensenyar que creix.** Índex setmanal públic (visualitzacions totals
-   del catàleg, cançons noves, artistes nous) i, al gener, l'informe
-   «L'any de la música en català 2026».
-3. **Fer viatjar el número.** Artistes i segells (en marxa) i mitjans:
-   que un mitjà citi el top cada setmana val més que cinquanta gestors.
-
-Què no: tops per gènere (aparcat), funcions de gestor que no millorin les
-dades, res que ens converteixi en eina de promoció.
-
-Fites orientatives per al primer trimestre de 2027 (no surten de cap dada):
-error dels vídeos compartits arreglat, informe de l'any publicat al gener,
-60 gestors dels 221 artistes del top, tres segells, un mitjà que ens citi.
+Viu a `docs/product/estrategia.md` (proposta del 26-12): la tesi, cinc
+línies de treball (mesura, eines per a l'artista, segells, directes,
+abast), el roadmap de 2027 i les decisions que són de Miquel.
 
 ---
 
@@ -45,6 +21,18 @@ error dels vídeos compartits arreglat, informe de l'any publicat al gener,
 distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
+
+**Primera alta amb enllaç personal:** Alba Morena (lot 2), 25 minuts
+després de rebre el missatge, amb el formulari d'un sol correu. Va quedar
+gestora a l'instant; el correu a staff deia «nova sol·licitud» i semblava
+feina pendent (arreglat, #644: ara diu «nou gestor amb enllaç personal»).
+
+**Dissenys:** les làmines d'història ja no porten logo a dalt a l'esquerra
+(Instagram hi pinta l'avatar i el nom de qui publica) i les targetes de
+l'any el porten a la dreta; res més s'ha mogut (#643). La pàgina de l'any
+dibuixa una línia per cançó amb selector Global/territoris; el «mes a mes»
+continua per àlbum. **Pendent:** la targeta de gràfiques per a compartir
+encara és de barres per àlbum.
 
 **Lot 2 enviat (20), amb el text nou** (presentació de qui som + què
 guanyen; neutre en nombre, sense «tu/vosaltres»): Bocc, Cactus, Pere Janer

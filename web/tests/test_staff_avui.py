@@ -66,3 +66,17 @@ def test_the_working_day_mail_goes_to_staff_only_when_there_is_work(staff):
     call_command("enviar_les_25", "--send")
     assert [m.to for m in mail.outbox] == [["s@example.com"]]
     assert "/staff/avui" in mail.outbox[0].alternatives[0][0]
+
+
+@pytest.mark.django_db
+def test_the_mail_carries_the_videos_nobody_could_place(staff):
+    """A doubt must reach staff: it used to wait in the panel unseen."""
+    from music.models import VideoPerAparellar
+
+    a = Artista.objects.create(nom="Grup", slug="grup", aprovat=True)
+    VideoPerAparellar.objects.create(
+        video_id="vD", artista=a, titol="Meteorit", motiu="diverses edicions possibles"
+    )
+    call_command("enviar_les_25", "--send")  # no songs pending, one doubt
+    html = mail.outbox[0].alternatives[0][0]
+    assert "Meteorit" in html and "/staff/videos-dubtosos" in html

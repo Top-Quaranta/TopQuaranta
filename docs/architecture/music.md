@@ -154,9 +154,10 @@
   Guarded by: `test_ml_auto_decide.py::test_no_subtier_is_currently_auto`,
   `music/tests/test_services.py::TestAutoAprovarPerWhisper`.
 - **One automatic rejection exists, and it needs two voters**
-  (2026-12-26): class C **and** Whisper's top language ≠ `ca` with
-  `whisper_p >= WHISPER_AUTO_REJECT_P_ALTRA` (0.80), on a pending track
-  with an approved artist. Either signal alone, or no Whisper output,
+  (2026-12-26): class C **and** Whisper's top language ≠ `ca` at or
+  above that language's bar (`WHISPER_AUTO_REJECT_P`: English 0.90,
+  Spanish 0.80, any other 0.60 — Whisper's mistakes depend on the
+  language), on a pending track with an approved artist. Either signal alone, or no Whisper output,
   leaves it for staff. Motiu `auto_altra_llengua`; these rows are out of
   RF training (`MOTIUS_FORA_ENTRENAMENT`) because the RF is one of the
   voters, and each can be undone from `/staff/rebutjos-automatics`

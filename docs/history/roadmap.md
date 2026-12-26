@@ -24,7 +24,10 @@ registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 
 **Rebuig automàtic activat (26-12):** una cançó pendent es rebutja sola
 quan el classificador la posa a classe C i, a més, l'àudio es detecta en
-una altra llengua amb seguretat ≥ 0,80. S'aplica dins del recàlcul nocturn
+una altra llengua amb prou seguretat: 0,90 si és anglès, 0,80 si és
+castellà i 0,60 per a la resta (l'anglès entre 0,80 i 0,90 fallava 1 de
+cada 48 vegades; les 302 que s'havien rebutjat en aquesta franja han
+tornat a la cua). S'aplica dins del recàlcul nocturn
 (`recalcular_ml`, 05:45). Auditoria i desfer a
 `/staff/rebutjos-automatics` (mostra a l'atzar de 20, amb àudio). El
 llindar d'aprovació automàtica es queda a 0,90. **Pendent:** mirar la

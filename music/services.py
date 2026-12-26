@@ -328,7 +328,8 @@ def auto_aprovar_per_whisper(canco: Canco) -> bool:
 
 def auto_rebutjar_altra_llengua(canco: Canco) -> bool:
     """Two-signal gate: reject a pending track when the RF says class C
-    AND Whisper hears another language with p >= WHISPER_AUTO_REJECT_P_ALTRA.
+    AND Whisper hears another language, at or above that language's bar
+    (`WHISPER_AUTO_REJECT_P`; English needs more, distant languages less).
 
     Returns True iff it rejected. Either signal alone never does it, a
     track without Whisper output is left for staff, and an orphan (no
@@ -336,13 +337,20 @@ def auto_rebutjar_altra_llengua(canco: Canco) -> bool:
     `motiu=MOTIU_AUTO_ALTRA_LLENGUA` so every automatic rejection can be
     listed and undone (`desfer_rebuig_auto`). See the constant for the
     numbers behind it."""
-    from .constants import MOTIU_AUTO_ALTRA_LLENGUA, WHISPER_AUTO_REJECT_P_ALTRA
+    from .constants import (
+        MOTIU_AUTO_ALTRA_LLENGUA,
+        WHISPER_AUTO_REJECT_P,
+        WHISPER_AUTO_REJECT_P_ALTRES,
+    )
 
     if canco.verificada or not canco.activa or canco.ml_classe != "C":
         return False
     if not canco.whisper_lang or canco.whisper_lang == "ca":
         return False
-    if canco.whisper_p is None or canco.whisper_p < WHISPER_AUTO_REJECT_P_ALTRA:
+    llindar = WHISPER_AUTO_REJECT_P.get(
+        canco.whisper_lang, WHISPER_AUTO_REJECT_P_ALTRES
+    )
+    if canco.whisper_p is None or canco.whisper_p < llindar:
         return False
     if not has_approved_artist(canco):
         return False

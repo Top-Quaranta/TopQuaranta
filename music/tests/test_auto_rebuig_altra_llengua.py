@@ -24,7 +24,7 @@ def _canco(artista, n, **kw):
         artista=artista,
         album=album,
         deezer_id=n,
-        isrc=f"ES000000000{n}",
+        isrc=f"ES00000000{n:02d}",
         ml_classe="C",
         ml_confianca=0.1,
         whisper_lang="en",
@@ -39,7 +39,11 @@ def test_only_class_c_with_confident_other_language_is_rejected(artista):
     casos = {
         "classe B": _canco(artista, 2, ml_classe="B", ml_confianca=0.5),
         "àudio català": _canco(artista, 3, whisper_lang="ca"),
-        "àudio insegur": _canco(artista, 4, whisper_p=0.79),
+        "anglès per sota de 0,90": _canco(artista, 4, whisper_p=0.89),
+        "castellà per sota de 0,80": _canco(
+            artista, 7, whisper_lang="es", whisper_p=0.79
+        ),
+        "rus per sota de 0,60": _canco(artista, 8, whisper_lang="ru", whisper_p=0.59),
         "sense àudio": _canco(artista, 5, whisper_lang="", whisper_p=None),
         "artista no aprovat": _canco(
             Artista.objects.create(nom="Altre", slug="altre", aprovat=False), 6
@@ -51,6 +55,9 @@ def test_only_class_c_with_confident_other_language_is_rejected(artista):
     assert HistorialRevisio.objects.get(canco_isrc=clara.isrc).motiu == (
         MOTIU_AUTO_ALTRA_LLENGUA
     )
+    # the bar is per language: Spanish from 0.80, a distant one from 0.60
+    for n, lang, p in ((9, "es", 0.8), (10, "ru", 0.6)):
+        assert maybe_auto_decide(_canco(artista, n, whisper_lang=lang, whisper_p=p))
     for nom, c in casos.items():
         assert maybe_auto_decide(c) is None, nom
         c.refresh_from_db()

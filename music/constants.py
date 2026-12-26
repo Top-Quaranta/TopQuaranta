@@ -173,12 +173,17 @@ MOTIU_AUTO_WHISPER = "auto_whisper"
 # tracks, English at 0.80-0.90 was wrong 1 time in 48 (electronic and
 # remix tracks in Catalan heard as English) but 1 in 152 from 0.90;
 # Spanish held at 0.80 (0 of 38 below 0.90, 7 of 766 above); every other
-# language (ru, ja, pt, it, fr, de…) was wrong once in 874 down to 0.60.
+# language (ru, ja, pt, it, fr, de…) was wrong once in 589 from 0.80.
 # No language rejects on its own outside class C. Because the RF is one
 # of the two voters, these rows are kept OUT of RF training, like
 # `auto_ml`. Undo: `/staff/rebutjos-automatics`.
 WHISPER_AUTO_REJECT_P = {"en": 0.9, "es": 0.8}
-WHISPER_AUTO_REJECT_P_ALTRES = 0.6
+# The rest stay at 0.80. A 0.60 bar looked safe on past decisions (1 wrong
+# in 874) and was tried for an hour on 2026-12-26: of the 62 tracks it
+# rejected, two had plainly Catalan titles (Vidres a la Sang heard as
+# Latin, Clara Peya as Nynorsk) — growled or sparse vocals make Whisper
+# pick an odd language with middling confidence. Reverted the same day.
+WHISPER_AUTO_REJECT_P_ALTRES = 0.8
 MOTIU_AUTO_ALTRA_LLENGUA = "auto_altra_llengua"
 # Decisions the RF had a say in: never training labels for itself.
 MOTIUS_FORA_ENTRENAMENT = (MOTIU_AUTO_ML, MOTIU_AUTO_ALTRA_LLENGUA)

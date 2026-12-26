@@ -17,7 +17,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from comptes.notifications import _send, _staff_emails
-from music.models import HistorialRevisio
+from music.models import HistorialRevisio, VideoPerAparellar
 from music.services import cua_del_dia
 from web.api.staff.avui import AUTOMATICS, _url_llista
 
@@ -31,7 +31,15 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         qs = cua_del_dia()
         cua = qs.count()
-        if not cua:
+        # Videos nobody could put on a song (rule, then assisted pass):
+        # they would otherwise wait in the panel for someone to drop by.
+        dubtes = list(
+            VideoPerAparellar.objects.filter(resolt_at__isnull=True).select_related(
+                "artista"
+            )[:5]
+        )
+        n_dubtes = VideoPerAparellar.objects.filter(resolt_at__isnull=True).count()
+        if not cua and not n_dubtes:
             self.stdout.write("Cua buida: res a enviar.")
             return
         ahir = (
@@ -41,7 +49,9 @@ class Command(BaseCommand):
             .exclude(motiu__in=AUTOMATICS)
             .count()
         )
-        self.stdout.write(f"{cua} a la cua; ahir {ahir} decidides.")
+        self.stdout.write(
+            f"{cua} a la cua; ahir {ahir} decidides; {n_dubtes} vídeos dubtosos."
+        )
         if opts["send"]:
             _send(
                 subject="TopQuaranta · les 25 de hui",
@@ -52,6 +62,9 @@ class Command(BaseCommand):
                     "ahir": ahir,
                     "url": f"{settings.SITE_URL}/staff/avui",
                     "spotify_url": _url_llista(),
+                    "dubtes": dubtes,
+                    "n_dubtes": n_dubtes,
+                    "dubtes_url": f"{settings.SITE_URL}/staff/videos-dubtosos",
                 },
                 to=_staff_emails(),
             )

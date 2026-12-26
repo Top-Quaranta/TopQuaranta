@@ -4,6 +4,7 @@
 <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:900;color:#fff;margin:0 0 14px;line-height:1.2;">
   Les 25 de hui
 </h1>
+{% if cua %}
 <p style="margin:0 0 16px;">
   Hi ha <strong style="color:#facc15;">{{ cua }}</strong> cançons esperant decisió. Les 25 d'avui comencen per aquestes:
 </p>
@@ -17,9 +18,23 @@
     Escoltar i decidir
   </a>
 </p>
+{% endif %}
 {% if spotify_url %}
 <p style="margin:0 0 16px;text-align:center;font-size:14px;">
   <a href="{{ spotify_url }}" style="color:#facc15;">O escolta-les primer a Spotify</a>
+</p>
+{% endif %}
+{% if n_dubtes %}
+<p style="margin:18px 0 8px;">
+  I <strong style="color:#facc15;">{{ n_dubtes }}</strong> {% if n_dubtes == 1 %}vídeo de YouTube que no hem sabut{% else %}vídeos de YouTube que no hem sabut{% endif %} de quina cançó {% if n_dubtes == 1 %}és{% else %}són{% endif %}:
+</p>
+<ul style="margin:0 0 14px;padding-left:20px;color:#d1d5db;font-size:14px;line-height:1.6;">
+  {% for d in dubtes %}
+  <li><strong style="color:#fff;">{{ d.titol }}</strong> · {{ d.artista.nom }} · {{ d.motiu }}</li>
+  {% endfor %}
+</ul>
+<p style="margin:0 0 16px;font-size:14px;">
+  <a href="{{ dubtes_url }}" style="color:#facc15;">Tria de quina cançó és cadascun</a>
 </p>
 {% endif %}
 <p style="margin:0;color:#9ca3af;font-size:13px;line-height:1.5;">

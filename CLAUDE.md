@@ -115,7 +115,7 @@ is legacy — do not build on it. Territory palette single source:
 | YouTube as signal, Deezer as metadata; Last.fm retired for good | Spotify popularity deprecated 2024-11; Spotify API 403 for new apps; Last.fm API Pro-only since 2026-12-01 (ADR-0018). Deezer: public + 100 % ISRC. |
 | Algorithm ported, not rewritten; PPCC aggregates | Same 14-CTE math in `ranking/algorisme.py`; PPCC = top-40 of each territory + position penalty, deduped. |
 | Territory on artist (M2M), auto-synced from localitats | Legacy duplicated tracks per territory. |
-| Human approval for every auto-discovered artist | False positives (metal "Aion", anime "Animal"). ML pre-classifies; no sub-tier auto-decides today. |
+| Human approval for every auto-discovered artist | False positives (metal "Aion", anime "Animal"). ML pre-classifies; no sub-tier decides alone. Songs: Whisper `p_ca > 0.90` auto-approves; class C + another language (≥ 0.80) auto-rejects, undoable. |
 | **aprovat ⇒ Deezer ID OR MBID** | An artist needs ≥ 1 external anchor (Crim-style Deezer collisions). |
 | MusicBrainz = disambiguation oracle; auto-match by name + PPCC area, never Lucene score | "Casual" bug (US rapper at score 100). Cron re-validates MBIDs against localitats. |
 | ISRC on every Canco; 12-month track cutoff (`DIES_CADUCITAT`) | Universal key; current music only. |

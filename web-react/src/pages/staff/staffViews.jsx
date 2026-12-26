@@ -120,6 +120,12 @@ export const STAFF_GROUPS = [
         desc: "Segells amb més artistes al top: a qui escriure primer.",
       },
       {
+        to: "/staff/rebutjos-automatics",
+        label: "Rebutjos automàtics",
+        title: "Rebutjos automàtics",
+        desc: "Mostra de les cançons rebutjades soles, per escoltar-les i desfer les que siguin en català.",
+      },
+      {
         to: "/staff/cancons",
         label: "Cançons",
         title: "Cançons",

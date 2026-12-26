@@ -202,6 +202,16 @@ urlpatterns = [
     path("staff/artistes/", staff_views.artistes_list, name="staff_artistes_list"),
     path("staff/segells/", staff_views.segells_list, name="staff_segells"),
     path(
+        "staff/rebutjos-automatics/",
+        staff_views.rebutjos_auto_list,
+        name="staff_rebutjos_auto",
+    ),
+    path(
+        "staff/rebutjos-automatics/<int:pk>/desfer/",
+        staff_views.rebuig_auto_desfer,
+        name="staff_rebuig_auto_desfer",
+    ),
+    path(
         "staff/artistes/afins/",
         staff_views.artistes_afins,
         name="staff_artistes_afins",

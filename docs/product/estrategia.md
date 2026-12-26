@@ -200,6 +200,8 @@ manuals i donava la primera regla per molt més segura del que és.)
     amb àudio en una altra llengua:* resol 1.635 i s'equivoca 1 de cada
     138; l'error és perdre una cançó en català, i el gestor la pot
     reclamar.
+    **Decidit el 26-12:** el llindar d'aprovació es queda a 0,90; el
+    rebuig automàtic s'activa.
 0b. Aplicar-les cada nit, amb registre de cada decisió automàtica i un
     botó per desfer-la.
 0c. Les dubtoses: una passada setmanal assistida (Claude proposa amb el

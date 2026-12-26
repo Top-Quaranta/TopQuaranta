@@ -8,6 +8,8 @@ with transaction.atomic() as needed.
 
 import logging
 
+from django.db.models import Q
+
 from .models import Album, Artista, Canco, HistorialRevisio
 from .verificacio import crear_historial
 
@@ -322,6 +324,59 @@ def auto_aprovar_per_whisper(canco: Canco) -> bool:
         p_ca,
     )
     return True
+
+
+def auto_rebutjar_altra_llengua(canco: Canco) -> bool:
+    """Two-signal gate: reject a pending track when the RF says class C
+    AND Whisper hears another language with p >= WHISPER_AUTO_REJECT_P_ALTRA.
+
+    Returns True iff it rejected. Either signal alone never does it, a
+    track without Whisper output is left for staff, and an orphan (no
+    approved artist) is not ours to decide. Recorded with
+    `motiu=MOTIU_AUTO_ALTRA_LLENGUA` so every automatic rejection can be
+    listed and undone (`desfer_rebuig_auto`). See the constant for the
+    numbers behind it."""
+    from .constants import MOTIU_AUTO_ALTRA_LLENGUA, WHISPER_AUTO_REJECT_P_ALTRA
+
+    if canco.verificada or not canco.activa or canco.ml_classe != "C":
+        return False
+    if not canco.whisper_lang or canco.whisper_lang == "ca":
+        return False
+    if canco.whisper_p is None or canco.whisper_p < WHISPER_AUTO_REJECT_P_ALTRA:
+        return False
+    if not has_approved_artist(canco):
+        return False
+    rebutjar_canco(canco, MOTIU_AUTO_ALTRA_LLENGUA)
+    logger.info(
+        "[altra-llengua] auto-rejected canco %s '%s' (%s p=%.2f)",
+        canco.pk,
+        canco.nom,
+        canco.whisper_lang,
+        canco.whisper_p,
+    )
+    return True
+
+
+def desfer_rebuig_auto(historial) -> Canco | None:
+    """A person says an automatic rejection was wrong: the song is in
+    Catalan. Lifts the block (`reconsiderada`), brings the track back and
+    approves it by hand. Returns the Canco, or None if it no longer
+    exists (the historial row is still marked, so a re-ingest is not
+    blocked)."""
+    historial.reconsiderada = True
+    historial.save(update_fields=["reconsiderada"])
+    q = Q()
+    if historial.canco_isrc:
+        q |= Q(isrc=historial.canco_isrc)
+    if historial.canco_deezer_id:
+        q |= Q(deezer_id=historial.canco_deezer_id)
+    canco = Canco.objects.filter(q).first() if q else None
+    if canco is None:
+        return None
+    canco.activa = True
+    canco.save(update_fields=["activa"])
+    aprovar_canco(canco)
+    return canco
 
 
 def rebutjar_album(album: Album, motiu: str) -> int:

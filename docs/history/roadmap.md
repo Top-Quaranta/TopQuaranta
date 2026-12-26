@@ -22,6 +22,15 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
+**Rebuig automàtic activat (26-12):** una cançó pendent es rebutja sola
+quan el classificador la posa a classe C i, a més, l'àudio es detecta en
+una altra llengua amb seguretat ≥ 0,80. S'aplica dins del recàlcul nocturn
+(`recalcular_ml`, 05:45). Auditoria i desfer a
+`/staff/rebutjos-automatics` (mostra a l'atzar de 20, amb àudio). El
+llindar d'aprovació automàtica es queda a 0,90. **Pendent:** mirar la
+mostra cada setmana les primeres setmanes; passada assistida per a les
+dubtoses; canviar el correu diari per un de setmanal.
+
 **Prioritat nova (26-12): la cua de pendents.** 3.504 cançons esperen
 decisió i el correu diari no es llegeix. Estudi i proposta de dues regles
 automàtiques a `docs/product/estrategia.md` (tanda 0); cal la decisió de

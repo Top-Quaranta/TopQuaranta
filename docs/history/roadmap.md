@@ -39,7 +39,44 @@ error dels vídeos compartits arreglat, informe de l'any publicat al gener,
 
 ---
 
-## Per a demà (26-12) — on ho vam deixar
+## Fet el 26-12
+
+**Lot 1, un dia després:** uns 15 dels 20 han obert el seu enllaç (IPs
+distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
+registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
+és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
+
+**Lot 2 enviat (20), amb el text nou** (presentació de qui som + què
+guanyen; neutre en nombre, sense «tu/vosaltres»): Bocc, Cactus, Pere Janer
+i Tesa (sense la presentació, ja han col·laborat), Leonmanso, Sentonze,
+Alba Morena, Alfred García, Amulet, Bexnil, Ceaxe, El Pony Pisador, Ernest
+Prana, Gava y Nico, Gavina.mp3, Ginestà, La Colla Pirata, LaFrancesssa, La
+Ludwig Band i Mama Dousha. Següents candidats: Marasme, Max Navarro, Mon
+DJ, NAINA i la resta de `/staff/artistes/afins` sense gestor. **Abans d'un
+lot 3 cal veure si el lot 2 converteix**: si tampoc, el problema és la
+proposta (què guanyen), no el text.
+
+**Correu de dijous amb l'avanç del top: descartat per a posicions.**
+Provisional de divendres contra oficial de dissabte (cas més favorable):
+al top global canvien 5 de 40 cançons, només 11 queden al mateix lloc i
+el top 10 coincideix en 8. Serviria com a molt per a un «vas camí d'entrar»
+a qui va ben amunt.
+
+**Històries d'Instagram: el logo queda tapat.** La interfície d'Instagram
+posa l'avatar i el nom de qui publica dalt a l'esquerra (fins a y≈170 de
+1920), just on va el nostre logo (y 96–149); la píndola «SETMANA» queda
+davall del botó de tancar i la URL del peu davall de la barra de resposta.
+Afecta totes les làmines d'història i les targetes de l'any. **Pendent:**
+baixar la capçalera i pujar el peu a la zona segura (≈250 px dalt i baix)
+làmina per làmina, mirant cada render.
+
+**Segells:** noms nets («Produccions Blau», «Música Global»…) i portada
+quan l'artista no té foto. Càrrega de segells acabada (queden 160 àlbums
+que Deezer no resol). Pilot per correu encara sense enviar.
+
+---
+
+## Notes del 25-12 (ja superades en part pel bloc de dalt)
 
 Ordre proposat. Res d'això està enviat.
 

@@ -42,11 +42,29 @@ _CUA = re.compile(
     r"\s*(distributed by|under exclusive|exclusively distributed|[/,;|]).*$", re.I
 )
 _RUIDO = re.compile(r"^(\d+\s+)?records dk\d*$|^\d+$", re.I)
+# Company suffixes are not part of the name («Produccions BLAU S.L»).
+_SOCIETAT = re.compile(r"[\s,]+s\.?\s?(l|a)\.?(\s?u\.?)?$", re.I)
+# How the house writes its own name, where Deezer's spelling is not it.
+NOMS = {
+    "produccions-blau": "Produccions Blau",
+    "propaganda-pel-fet": "Propaganda pel Fet!",
+    "musica-global": "Música Global",
+    "montebello": "Montebello",
+    "guspira-records": "Guspira Records",
+}
+
+
+def _net(label: str) -> str:
+    return _SOCIETAT.sub("", _CUA.sub("", label or "").strip()).strip()
+
+
+def nom_segell(slug: str, label: str) -> str:
+    return NOMS.get(slug) or _net(label)
 
 
 def slug_segell(label: str) -> str:
     """Slug of the label an album string belongs to; "" when it is none."""
-    net = _CUA.sub("", label or "").strip()
+    net = _net(label)
     if not net or net == "?" or _RUIDO.match(net):
         return ""
     s = slugify(net)
@@ -87,7 +105,7 @@ def segells(year: int) -> list[dict]:
         if not s or _es_autoedicio(label, anom):
             continue
         artistes[s].add(aid)
-        nom.setdefault(s, _CUA.sub("", label).strip())
+        nom.setdefault(s, nom_segell(s, label))
     files = [
         {
             "slug": s,
@@ -115,7 +133,7 @@ def resum(slug: str, year: int) -> dict | None:
     files = [
         f for f in files if not _es_autoedicio(f.canco.album.label, f.canco.artista.nom)
     ]
-    nom = _CUA.sub("", labels[0]).strip()
+    nom = nom_segell(slug, labels[0])
     if not files:
         return {"nom": nom, "resum": None}
     per_artista = defaultdict(list)
@@ -134,7 +152,10 @@ def resum(slug: str, year: int) -> dict | None:
             {
                 "nom": m.canco.artista.nom,
                 "slug": m.canco.artista.slug,
-                "imatge_url": m.canco.artista.imatge_url or "",
+                # No artist photo → the cover of their best song.
+                "imatge_url": m.canco.artista.imatge_url
+                or m.canco.album.imatge_url
+                or "",
                 "setmanes": len({f.setmana for f in fs}),
                 "millor_posicio": m.posicio,
                 "millor_canco": m.canco.nom,

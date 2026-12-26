@@ -7,12 +7,15 @@ from rest_framework.test import APIClient
 
 from music.models import Album, Artista, Canco
 from ranking.models import TopSetmanal
-from ranking.resum_segell import segells, slug_segell
+from ranking.resum_segell import nom_segell, segells, slug_segell
 
 
 def test_distributor_suffixes_and_non_labels_fold_away():
     assert slug_segell("Halley Records distributed by Altafonte") == "halley-records"
     assert slug_segell("Halley Records") == "halley-records"
+    assert slug_segell("Produccions BLAU S.L") == "produccions-blau"
+    assert nom_segell("produccions-blau", "Produccions BLAU S.L") == "Produccions Blau"
+    assert nom_segell("casa-nova", "Casa Nova, S.A.") == "Casa Nova"
     for cap in ("", "?", "Independent", "La Cúpula Music", "7472782 Records DK"):
         assert slug_segell(cap) == ""
 

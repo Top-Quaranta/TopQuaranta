@@ -1544,6 +1544,10 @@ class SpotifyPlaylist(models.Model):
     # [[canco_pk, spotify_track_id], …]. Only kept for the work list:
     # comparing it with what is there now tells which songs staff removed.
     ultim_contingut = models.JSONField(default=list, blank=True)
+    # When staff last listened to something on the work list, as seen by a
+    # sync. A recent one means they are working down the list from the
+    # top, so an unplayed song above a played one was skipped, not unseen.
+    darrera_escolta_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["codi"]

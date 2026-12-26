@@ -134,13 +134,18 @@
 - **The work-list playlist is also an input** (2026-12-26): at the start
   of its sync, before rewriting it, `ingesta/decisions_spotify.py`
   compares the playlist with what the last sync pushed
-  (`SpotifyPlaylist.ultim_contingut`). A song staff removed is rejected; a
-  song they listened to (recently-played) and left in is approved; the
-  rest stays pending. It decides **nothing** when the read fails (missing
-  `playlist-read-private` / `user-read-recently-played` → 403), when the
-  playlist comes back empty, or when there is no previous push. These are
-  hand decisions (motius `ok` / `desvincular_canco`, audit `via=spotify`).
-  Guarded by: `ingesta/tests/test_decisions_spotify.py`.
+  (`SpotifyPlaylist.ultim_contingut`). A song Spotify logged as played is
+  approved; a song staff removed is rejected; a song **skipped** — not
+  logged, still there, and between listened ones in list order — is
+  rejected; anything after the last listened one stays pending. Spotify
+  logs only plays that ran most of the track (a skip at 0:40 leaves no
+  trace), hence the positional inference; songs above the first listened
+  one count as skipped only mid-session (`darrera_escolta_at` within
+  4 h). It decides **nothing** when the read fails (missing scopes →
+  403), when the playlist comes back empty, or without a previous push.
+  The playlist is read through `/playlists/<id>/items` (`/tracks` → 403).
+  These are hand decisions (motius `ok` / `desvincular_canco`, audit
+  `via=spotify`). Guarded by: `ingesta/tests/test_decisions_spotify.py`.
 - **A playlist whose write to Spotify fails makes the run exit non-zero**
   (after trying every playlist). Why: the per-row `last_sync_ok=False`
   was the only trace, the cron exited 0 and `tq-health` showed green for

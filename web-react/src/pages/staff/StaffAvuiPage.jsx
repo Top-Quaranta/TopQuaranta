@@ -87,7 +87,7 @@ export default function StaffAvuiPage() {
           <a className="underline text-tq-yellow" href={data.spotify_url} target="_blank" rel="noopener noreferrer">Les mateixes cançons, a Spotify ↗</a>
           <span className="text-white/50">
             {data.decidir_a_spotify
-              ? ' · també s\'hi decideix: si treus una cançó de la llista queda rebutjada; si l\'escoltes i no la treus, aprovada. S\'aplica cada dues hores.'
+              ? ' · també s\'hi decideix, escoltant en ordre: la que escoltes queda aprovada; la que saltes o treus, rebutjada. S\'aplica cada dues hores.'
               : ' · per escoltar-les senceres on vulguis; es decideixen aquí.'}
           </span>
         </p>

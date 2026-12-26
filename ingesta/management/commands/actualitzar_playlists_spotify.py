@@ -56,19 +56,19 @@ from ranking.models import TopProvisional, TopSetmanal
 NO_VERIF_WINDOW = 600
 NO_VERIF_CHUNK_SIZE = 100
 
-# The permanent work list is «les 25 de hui»: the same songs, in the same
-# order, as the staff page /staff/avui (`music.services.cua_del_dia`),
-# limited to the ones Spotify has. Until 2026-12-26 it was the 100 most
+# The permanent work list follows the staff page /staff/avui: the same
+# songs in the same order (`music.services.cua_del_dia`), the first 50
+# that Spotify has (the page's daily goal stays at 25). Until 2026-12-26 it was the 100 most
 # recent unverified releases under the name «Novetats per verificar».
-NOVETATS_PER_VERIFICAR_SIZE = 25
+NOVETATS_PER_VERIFICAR_SIZE = 50
 
 # Exact name + description Process A pushes to the playlist on every
 # sync, so a rename flows through the sanctioned pipeline.
-NOVETATS_PER_VERIFICAR_NOM = "TopQuaranta · les 25 de hui"
+NOVETATS_PER_VERIFICAR_NOM = "TopQuaranta · per decidir"
 NOVETATS_PER_VERIFICAR_DESC = (
-    "Les cançons pendents que toca decidir avui, primer les que poden "
-    "entrar al top. Llista de treball: s'actualitza sola cada dues hores. "
-    "Es decideixen a topquaranta.cat/staff/avui."
+    "Cançons pendents, primer les que poden entrar al top. Escolta-les en "
+    "ordre: la que escoltes queda aprovada, la que saltes o treus queda "
+    "rebutjada. S'actualitza sola cada dues hores."
 )
 
 
@@ -218,7 +218,8 @@ class Command(BaseCommand):
             if fet:
                 self.stdout.write(
                     f"  decidit des de Spotify: {fet['aprovades']} aprovades, "
-                    f"{fet['rebutjades']} rebutjades"
+                    f"{fet['rebutjades']} rebutjades "
+                    f"({fet['saltades']} per saltades)"
                 )
 
         cancons = self._select_cancons(pl)

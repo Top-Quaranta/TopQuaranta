@@ -175,6 +175,30 @@ Cada passet cap en una sessió i deixa alguna cosa que es pot veure. Estan
 en l'ordre en què els faríem; els marcats amb ✋ necessiten Miquel (una
 decisió o parlar amb algú), la resta es poden fer sols.
 
+**Tanda 0 — tenir primer tot el que cal (la cua de pendents)**
+
+El 26-12 hi ha 3.504 cançons d'artistes aprovats pendents de decidir (la
+meitat fa més d'un mes que esperen) i un correu diari que no es llegeix.
+Una cançó que no s'aprova no pot entrar al top: és la mesura, no un
+tràmit. Què diuen les 9.900 decisions ja preses a mà:
+
+| Què diu el sistema | Aprovades | Rebutjades | Pendents avui |
+|---|---|---|---|
+| Àudio detectat com a català, amb seguretat ≥ 0,8 | 3.804 | 2 | 110 |
+| Classe C i àudio detectat en una altra llengua, ≥ 0,8 | 17 | 2.792 | 1.635 |
+| Tota la resta (dubtoses de veritat) | — | — | unes 1.760 |
+
+0a. ✋ Decidir si aquestes dues regles poden decidir soles. La primera
+    s'equivoca 1 de cada 1.900 vegades; la segona, 1 de cada 165, i un
+    rebuig és més difícil de desfer.
+0b. Aplicar-les cada nit, amb registre de cada decisió automàtica i un
+    botó per desfer-la.
+0c. Les dubtoses: una passada setmanal assistida (Claude proposa amb el
+    motiu; Miquel confirma en bloc) en lloc del correu diari.
+0d. Canviar el correu diari per un de setmanal que només parli del que
+    necessita una persona.
+0e. Mateix estudi per als 6.298 artistes pendents de revisió.
+
 **Tanda 1 — la mesura no pot fallar**
 
 1. Llistar els 143 vídeos compartits i classificar-los: mateixa cançó
@@ -249,9 +273,65 @@ decisió o parlar amb algú), la resta es poden fer sols.
 30. Giny incrustable del top per a webs de mitjans.
 31. Nota setmanal automàtica el dissabte. ✋ a quins mitjans.
 
-Les tandes 1 i 2 van primer perquè sostenen tota la resta; la 3 i la 4 són
+La tanda 0 va davant de tot: sense cançons aprovades no hi ha res a
+mesurar. Les tandes 1 i 2 la segueixen perquè sostenen tota la resta; la 3 i la 4 són
 les que donen motius per ser gestor; la 5 és la més llarga i la que més
 depèn d'altres.
+
+## 4 ter. Els senyals: què tenim i què podem afegir
+
+Comprovat el 26-12 amb les nostres credencials:
+
+| Font | Què dona avui | Serveix per al top? |
+|---|---|---|
+| YouTube | Visualitzacions i «m'agrada» diaris per vídeo | Sí: és l'únic senyal obert, per cançó i universal |
+| Spotify | Només metadades (ISRC, dates). Popularitat, seguidors i gèneres tornen buits | No. Només hi ha xifres a Spotify for Artists, que és de cada artista |
+| Deezer | Un «rang» que no baixa de 100.000 per a cançons petites; fans d'artista | No: massa gruixut |
+| Last.fm | Tancat (ADR-0018) | No, i no es torna a plantejar |
+
+Per tant el top continua sent de YouTube, i dir-ho clar és part de la
+credibilitat. El que sí es pot fer és construir **indicadors al costat
+del top**, que no hi entren però expliquen millor una cançó:
+
+1. **Ràdio.** iCat, Catalunya Ràdio, À Punt i IB3 publiquen què sona. És
+   el segon senyal més fort d'aquesta escena i són fets públics. Cal
+   recerca emissora per emissora abans de prometre res.
+2. **Dades donades pels artistes.** Un gestor pot pujar l'exportació del
+   seu Spotify for Artists. No pot alimentar el top (no la tenim de
+   tothom), però sí la seva fitxa i el seu tauler, i és un motiu més per
+   ser gestor.
+3. **Directes.** Concerts per mes (línia D) com a mesura d'activitat.
+4. **Instagram.** L'abast de les nostres publicacions per artista, que ja
+   recollim.
+
+El risc real és dependre d'una sola font: si YouTube tanca o canvia la
+quota, no hi ha top. Per això convé desar sempre el senyal en brut i tenir
+la ràdio estudiada com a pla B.
+
+## 4 quater. Idees obertes (26-12)
+
+- **Agenda mantinguda amb Claude.** Passada setmanal que busca concerts
+  dels artistes del catàleg i els proposa perquè Miquel els aprovi. No
+  depèn de cap acord. Límit: homònims i dates, cal revisió.
+- **Llistes de premsa.** Una adreça `premsa@` i un correu a segells,
+  promotores i gabinets perquè ens hi afegeixin: llançaments i gires
+  arriben sols.
+- **Mitjà de dades, no mitjà musical.** Una peça setmanal curta («què diu
+  el top») i l'informe anual; ser la font que els mitjans citen.
+- **Institucions** (ICEC, IVC, IEB, Plataforma per la Llengua): després de
+  l'informe de l'any, amb alguna cosa a ensenyar.
+- **Reconeixements sense jurat**, trets de les dades («la revelació de
+  l'any» = qui més ha pujat), dins l'informe. Un concurs amb jurat xoca
+  amb el manifest.
+- **La Veu del País Valencià.** Envien «La Veu dels Llibres» amb Mailchimp
+  des d'`info@gruplaveu.info`, i el domini té una política DMARC estricta
+  (`p=quarantine`, alineació estricta) sense haver autenticat Mailchimp:
+  el seu propi domini envia el butlletí a la brossa. S'arregla afegint
+  els registres DKIM de Mailchimp al domini (diagnòstic fet des del DNS
+  públic, sense veure'n les capçaleres). Proposta: dir-los-ho i oferir un
+  butlletí musical. **Abans** cal definir-lo: no pot ser la llista del
+  top; hauria de ser una peça amb criteri (què entra i per què, novetats
+  valencianes, concerts de la setmana, una dada). ✋ Miquel.
 
 ## 5. Què no farem
 

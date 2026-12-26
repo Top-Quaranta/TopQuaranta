@@ -22,6 +22,12 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
+**Prioritat nova (26-12): la cua de pendents.** 3.504 cançons esperen
+decisió i el correu diari no es llegeix. Estudi i proposta de dues regles
+automàtiques a `docs/product/estrategia.md` (tanda 0); cal la decisió de
+Miquel abans d'activar res. Al mateix document: què donen avui Spotify i
+Deezer (res d'útil per al top) i les idees obertes, inclosa La Veu.
+
 **Pilot de segells enviat (26-12):** correu des d'info@topquaranta.cat
 (pel relleu del servidor, amb còpia oculta a la mateixa bústia) a
 Propaganda pel Fet!, Produccions Blau i Delirics, amb la pàgina de l'any

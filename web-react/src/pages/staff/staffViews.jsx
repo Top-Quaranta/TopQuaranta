@@ -120,6 +120,12 @@ export const STAFF_GROUPS = [
         desc: "Segells amb més artistes al top: a qui escriure primer.",
       },
       {
+        to: "/staff/avui",
+        label: "Les 25 de hui",
+        title: "Les 25 de hui",
+        desc: "La ració diària de cançons pendents: escolta i decideix, una darrere l'altra.",
+      },
+      {
         to: "/staff/rebutjos-automatics",
         label: "Rebutjos automàtics",
         title: "Rebutjos automàtics",

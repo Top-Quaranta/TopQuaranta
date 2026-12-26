@@ -1,0 +1,23 @@
+{% extends "comptes/email_base.html" %}
+{% block pretitle %}Les 25 de hui{% endblock %}
+{% block content %}
+<h1 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:900;color:#fff;margin:0 0 14px;line-height:1.2;">
+  Les 25 de hui
+</h1>
+<p style="margin:0 0 16px;">
+  Hi ha <strong style="color:#facc15;">{{ cua }}</strong> cançons esperant decisió. Les 25 d'avui comencen per aquestes:
+</p>
+<ul style="margin:0 0 18px;padding-left:20px;color:#d1d5db;font-size:14px;line-height:1.6;">
+  {% for c in primeres %}
+  <li><strong style="color:#fff;">{{ c.nom }}</strong> · {{ c.artista.nom }}</li>
+  {% endfor %}
+</ul>
+<p style="margin:24px 0;text-align:center;">
+  <a href="{{ url }}" style="display:inline-block;background:#facc15;color:#0a0a0a;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">
+    Escoltar i decidir
+  </a>
+</p>
+<p style="margin:0;color:#9ca3af;font-size:13px;line-height:1.5;">
+  Uns set minuts. Ahir se'n van decidir {{ ahir }}.
+</p>
+{% endblock %}

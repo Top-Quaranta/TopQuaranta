@@ -1540,6 +1540,10 @@ class SpotifyPlaylist(models.Model):
     last_sync_msg = models.TextField(blank=True)
     last_n_tracks = models.IntegerField(default=0)
     last_n_matched = models.IntegerField(default=0)
+    # What the last successful sync left in the playlist, as
+    # [[canco_pk, spotify_track_id], …]. Only kept for the work list:
+    # comparing it with what is there now tells which songs staff removed.
+    ultim_contingut = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["codi"]

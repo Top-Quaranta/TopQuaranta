@@ -326,6 +326,25 @@ def auto_aprovar_per_whisper(canco: Canco) -> bool:
     return True
 
 
+def cua_del_dia():
+    """Pending songs of approved artists, most worth deciding first:
+    those that already have a YouTube video (they can enter a top this
+    week), then the most recently released. One order for the staff page
+    «les 25 de hui» and for the Spotify playlist that mirrors it."""
+    from django.db.models import F
+
+    return (
+        Canco.objects.filter(verificada=False, activa=True, artista__aprovat=True)
+        .select_related("artista", "album")
+        .annotate(te_video=Q(youtube_video_id__gt=""))
+        .order_by(
+            F("te_video").desc(),
+            F("data_llancament").desc(nulls_last=True),
+            "-pk",
+        )
+    )
+
+
 def auto_rebutjar_altra_llengua(canco: Canco) -> bool:
     """Two-signal gate: reject a pending track when the RF says class C
     AND Whisper hears another language, at or above that language's bar

@@ -82,6 +82,12 @@ export default function StaffAvuiPage() {
     <section>
       <PageHeader title="Les 25 de hui" subtitle={subtitle} />
       {error && <p className="text-sm text-red-300 mb-4">{error}</p>}
+      {data?.spotify_url && (
+        <p className="text-sm mb-4">
+          <a className="underline text-tq-yellow" href={data.spotify_url} target="_blank" rel="noopener noreferrer">Les mateixes cançons, a Spotify ↗</a>
+          <span className="text-white/50"> · per escoltar-les senceres on vulguis; es decideixen aquí.</span>
+        </p>
+      )}
       <div className="h-2 rounded bg-white/10 mb-6 max-w-xl" role="progressbar" aria-valuemin={0} aria-valuemax={objectiu} aria-valuenow={Math.min(fetes, objectiu)}>
         <div className="h-2 rounded bg-tq-yellow" style={{ width: `${Math.min(100, (fetes / objectiu) * 100)}%` }} />
       </div>

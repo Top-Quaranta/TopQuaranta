@@ -11,7 +11,6 @@ each decision should be a clean label.
 
 from __future__ import annotations
 
-from django.db.models import F, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
@@ -19,7 +18,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from music.constants import MOTIU_AUTO_WHISPER, MOTIUS_FORA_ENTRENAMENT
-from music.models import Canco, HistorialRevisio
+from music.models import Canco, HistorialRevisio, SpotifyPlaylist
+from music.services import cua_del_dia
 from web.api.staff._common import IsStaff
 
 OBJECTIU = 25
@@ -35,20 +35,13 @@ def fetes_avui() -> int:
     )
 
 
-def cua_del_dia():
-    """Pending songs of approved artists, most worth deciding first:
-    those that already have a YouTube video (they can enter a top this
-    week), then the most recently released."""
-    return (
-        Canco.objects.filter(verificada=False, activa=True, artista__aprovat=True)
-        .select_related("artista", "album")
-        .annotate(te_video=Q(youtube_video_id__gt=""))
-        .order_by(
-            F("te_video").desc(),
-            F("data_llancament").desc(nulls_last=True),
-            "-pk",
-        )
-    )
+def _url_llista() -> str:
+    pl = SpotifyPlaylist.objects.filter(
+        kind=SpotifyPlaylist.KIND_NOVETATS_PER_VERIFICAR
+    ).first()
+    if pl is None or not pl.spotify_playlist_id:
+        return ""
+    return f"https://open.spotify.com/playlist/{pl.spotify_playlist_id}"
 
 
 @api_view(["GET"])
@@ -65,6 +58,9 @@ def avui(request: Request) -> Response:
             "objectiu": OBJECTIU,
             "fetes": fetes,
             "cua": qs.count(),
+            # The same songs, in the same order, as a Spotify playlist to
+            # listen to anywhere (synced every two hours).
+            "spotify_url": _url_llista(),
             "results": [
                 {
                     "pk": c.pk,

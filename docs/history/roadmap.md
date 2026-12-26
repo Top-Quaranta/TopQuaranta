@@ -22,6 +22,17 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
+**«Les 25 de hui» també a Spotify (26-12):** la llista permanent de
+revisió («Novetats per verificar», 100 novetats per data) passa a ser
+«TopQuaranta · les 25 de hui»: les mateixes cançons i el mateix ordre que
+`/staff/avui`, entre les que Spotify té (91 % de la cua). Es continuen
+sincronitzant les altres sis llistes de triatge. Decidir **des de**
+Spotify (treure de la llista = rebutjar; escoltada i no treta = aprovar)
+no és possible amb els permisos d'ara: llegir el contingut de la llista i
+l'historial d'escolta tornen 403. Caldria reautoritzar amb
+`playlist-read-private` i `user-read-recently-played`. **Pendent:**
+decisió de Miquel.
+
 **«Les 25 de hui» (26-12):** entren unes 270 cançons per setmana i, amb
 les regles automàtiques, unes 108 necessiten una persona (22 per dia
 feiner). `/staff/avui` serveix la ració diària com una llista de

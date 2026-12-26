@@ -17,6 +17,11 @@
     Escoltar i decidir
   </a>
 </p>
+{% if spotify_url %}
+<p style="margin:0 0 16px;text-align:center;font-size:14px;">
+  <a href="{{ spotify_url }}" style="color:#facc15;">O escolta-les primer a Spotify</a>
+</p>
+{% endif %}
 <p style="margin:0;color:#9ca3af;font-size:13px;line-height:1.5;">
   Uns set minuts. Ahir se'n van decidir {{ ahir }}.
 </p>

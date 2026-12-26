@@ -31,6 +31,14 @@ Django-side error pages and RSS feeds. -->
 - **A proposal's Deezer field takes the number, the profile URL or Deezer's share link (only `link.deezer.com` / `deezer.page.link` are ever fetched), and an ID Deezer positively says does not exist is refused; if Deezer is unreachable the proposal goes through.** Why: 2026-12-24 an artist who only had the share link typed a number that was no Deezer ID and the proposal reached staff pointing at nobody. Guarded by: `web/tests/test_proposta_deezer.py`.
 - **`/staff/artistes/afins` is derived, never stored: every column is counted from the table that already records the interaction (`InvitacioColaboracioIG`, `SondaStoryIG`, `SenyalDM`, `UserArtista`, `PropostaArtista`), and an artist with no positive signal is not listed. The order is `proximitat`: each interaction's weight halved every 180 days, so recency beats volume.** Guarded by: `web/tests/test_staff_artistes_afins.py`.
 
+- **The daily maintenance routine sees production through two endpoints
+  only** (`manteniment-routine/brief/` read, `manteniment-routine/video/`
+  write; bearer `NEWSLETTER_ROUTINE_TOKEN`). The write settles one
+  doubtful video — on a song of that video's artist, or on none — demands
+  the reason, and is audited `via="rutina"`. It can do nothing a person
+  could not do at `/staff/videos-dubtosos`. Guarded by:
+  `web/tests/test_manteniment_routine.py`.
+
 ### RGPD
 - **`exportar-dades` content is the contract: account, perfil, gestió, propostes, feedback, community rows, `StaffAuditLog` rows targeting the user, axes login history (block always present, `[]` when axes absent) — and never another user's moderation history.** Guarded by: `web/tests/test_export_rgpd_contingut.py`.
 - **Newsletter and avis-top unsubscribe tokens are `signing` tokens with `max_age` = 1 year (salts `newsletter-baixa`, `avis-top-baixa`); GET and POST both accepted (RFC 8058).** Guarded by: `comptes/tests/test_auth_flow.py::NewsletterTokenExpiryTest`, `web/tests/test_legal_endpoints.py::test_baixa_avis_top_token_older_than_a_year_is_refused`, `::test_baixa_newsletter_rejects_token_for_other_salt`.

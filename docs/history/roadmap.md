@@ -22,6 +22,14 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
+**Rutina diària de manteniment (26-12):** tasca al núvol, cada dia a les
+06:30, a l'estil de la de Cèrcol. Llegeix l'informe del dia
+(`manteniment-routine/brief/`: vídeos dubtosos, crons que no van bé, mida
+de les cues), decideix els vídeos quan la prova és clara, mira els crons
+malalts al codi, pot obrir com a molt un PR (mai el fusiona ni desplega) i
+deixa un comentari al fil de registre de GitHub. Els dubtes que no resol
+arriben a Miquel al correu dels matins.
+
 **Un vídeo és d'una sola cançó (26-12):** 165 vídeos de YouTube (143 Art
 Tracks i 22 de canals propis) eren a dues o més edicions de la mateixa
 cançó perquè l'aparellament comparava títols sense parèntesis; cada edició

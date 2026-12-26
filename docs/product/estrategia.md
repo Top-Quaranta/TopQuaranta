@@ -242,11 +242,11 @@ rebutjaria 840 i en deixaria 850 a mà. Tres coses que en surten:
 
 **Tanda 1 — la mesura no pot fallar**
 
-1. Llistar els 143 vídeos compartits i classificar-los: mateixa cançó
-   reeditada, versió amb convidat, o error d'assignació.
-2. Regla al càlcul: un vídeo compta per a una sola cançó (la més antiga
-   amb aquell vídeo). *Fet quan:* cap top nou té dues entrades amb el
-   mateix vídeo, amb test.
+1. ~~Classificar els 143 vídeos compartits.~~ Fet (26-12): l'error era
+   de l'aparellament, que comparava títols sense parèntesis.
+2. ~~Un vídeo és d'una sola cançó.~~ Fet (26-12): regla única (títol
+   sencer, durada, primera edició), reparació i cua de dubtosos; la
+   passada assistida amb Claude va abans de la persona.
 3. Netejar els tops passats afectats (3 vídeos) com es va fer amb
    Siderland. ✋ confirmar que es poden tocar tops publicats.
 4. Desar el càlcul fins al lloc 100 (no només 40). *Fet quan:* la setmana

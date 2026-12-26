@@ -158,3 +158,7 @@ from web.api.staff.rebutjos_auto import (  # noqa: F401,E402
     rebutjos_auto_list,
 )
 from web.api.staff.segells import segells_list  # noqa: F401,E402
+from web.api.staff.videos_dubtosos import (  # noqa: F401,E402
+    video_dubtos_assignar,
+    videos_dubtosos_list,
+)

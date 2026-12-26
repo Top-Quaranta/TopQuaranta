@@ -126,6 +126,12 @@ export const STAFF_GROUPS = [
         desc: "La ració diària de cançons pendents: escolta i decideix, una darrere l'altra.",
       },
       {
+        to: "/staff/videos-dubtosos",
+        label: "Vídeos dubtosos",
+        title: "Vídeos dubtosos",
+        desc: "Vídeos de YouTube que encara són a més d'una cançó: tria de quina és cadascun.",
+      },
+      {
         to: "/staff/rebutjos-automatics",
         label: "Rebutjos automàtics",
         title: "Rebutjos automàtics",

@@ -203,6 +203,16 @@ urlpatterns = [
     path("staff/segells/", staff_views.segells_list, name="staff_segells"),
     path("staff/avui/", staff_views.avui, name="staff_avui"),
     path(
+        "staff/videos-dubtosos/",
+        staff_views.videos_dubtosos_list,
+        name="staff_videos_dubtosos",
+    ),
+    path(
+        "staff/videos-dubtosos/assignar/",
+        staff_views.video_dubtos_assignar,
+        name="staff_video_dubtos_assignar",
+    ),
+    path(
         "staff/cancons/<int:pk>/preview/",
         staff_views.canco_preview,
         name="staff_canco_preview",

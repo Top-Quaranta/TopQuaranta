@@ -212,6 +212,11 @@ def test_year_charts_know_which_album_led_each_week(artista):
     r = APIClient().get(f"/api/v1/artistes/{artista.slug}/any/2026/").json()["resum"]
     assert [a["nom"] for a in r["albums"]] == ["Nou", "Vell"]
     assert [p["album"] for p in r["linia"]] == [1, 0, 0]
+    # the line chart gets each song's path, per top, with gaps left out
+    ev = r["evolucio"]
+    assert len(ev["setmanes"]) == 3 and [t["codi"] for t in ev["tops"]] == ["VAL"]
+    per_nom = {c["nom"]: c["punts"] for c in ev["tops"][0]["cancons"]}
+    assert per_nom == {"A": [[0, 5], [2, 30]], "B": [[1, 9], [2, 9]]}
     assert (
         APIClient()
         .get(f"/api/v1/artistes/{artista.slug}/any/2026/imatge/2.jpg")

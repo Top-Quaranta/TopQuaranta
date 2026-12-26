@@ -8,6 +8,7 @@ that year — callers decide what to show then.
 
 from __future__ import annotations
 
+import datetime
 from collections import defaultdict
 
 from ranking.models import TopSetmanal
@@ -120,6 +121,32 @@ def resum(artista, year: int) -> dict | None:
         }
         for d in setmanes
     ]
+    # Week by week, song by song, top by top: what the line chart draws.
+    # `punts` are [index into `setmanes`, position]; a week off the chart
+    # is simply absent, so the line breaks there.
+    # The axis is every week from the first to the last charted one, so
+    # time off the charts shows as a gap, not as two neighbouring points.
+    eix = [
+        setmanes[0] + datetime.timedelta(weeks=i)
+        for i in range((setmanes[-1] - setmanes[0]).days // 7 + 1)
+    ]
+    idx = {d: i for i, d in enumerate(eix)}
+    evolucio = []
+    for t in sorted(per_top, key=lambda t: (t != "PPCC", -len(per_top[t]))):
+        per_c = defaultdict(list)
+        for f in per_top[t]:
+            per_c[f.canco_id].append(f)
+        cs = [
+            {
+                "nom": fs[0].canco.nom,
+                "slug": fs[0].canco.slug,
+                "punts": sorted([idx[f.setmana], f.posicio] for f in fs),
+            }
+            for fs in per_c.values()
+        ]
+        cs.sort(key=lambda c: (-len(c["punts"]), c["nom"]))
+        evolucio.append({"codi": t, "nom": nom_top(t), "cancons": cs})
+
     mesos = []
     for m in range(1, 13):
         del_mes = [p for p in linia if p["setmana"].month == m]
@@ -161,6 +188,7 @@ def resum(artista, year: int) -> dict | None:
         "primera_canco": primera.canco.nom,
         "ratxa": _ratxa(setmanes),
         "linia": linia,
+        "evolucio": {"setmanes": eix, "tops": evolucio},
         "albums": albums,
         "mesos": mesos,
         "mes_fort": mes_fort["mes"],

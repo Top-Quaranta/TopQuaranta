@@ -17,6 +17,17 @@
   rows of the *same territori* at pos ≤ 40; `monopoli = (1−p_album)^n ×
   (1−p_artista)^n` over rows already ranked above in this pass. Guarded by:
   `ranking/tests/test_coherencia_ranking.py` (age, past-top, monopoly, ordering).
+- **A `TopSetmanal` row means "was in the top 40". Positions 41-100 live
+  in `TopPortes`, written in the same transaction, and nothing public
+  reads them.** Why: every reader of the archive (past-top, year pages,
+  social) would otherwise need a `posicio <= 40` it does not have.
+  Guarded by: `ranking/tests/test_portes_i_index.py`.
+- **`IndexSetmanal` is recomputed whole (`calcular_index`, daily) with
+  the ranking's own `visualitzacions_setmanals`, read on the Saturday.**
+  `visualitzacions` is NULL, never 0, for a week with no comparable
+  snapshots (all before 2026-08-19); always read it next to
+  `cancons_mesurades`, because the sum also grows when we match more
+  videos. Guarded by: `test_portes_i_index.py::test_l_index_d_una_setmana`.
 - **Every `TopSetmanal` read excludes the week being computed**
   (`_setmana_en_curs`, `setmana__lt`): past-top penalty, `canvi_posicio`,
   soft-cap median. Why: otherwise a re-run reads the rows it just saved

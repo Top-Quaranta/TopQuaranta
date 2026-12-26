@@ -152,4 +152,8 @@ ranking_list = top_list
 ranking_accio = top_accio
 canco_ranking_breakdown = canco_top_breakdown
 RANKING_TERRITORIS = TOP_TERRITORIS
+from web.api.staff.rebutjos_auto import (  # noqa: F401,E402
+    rebuig_auto_desfer,
+    rebutjos_auto_list,
+)
 from web.api.staff.segells import segells_list  # noqa: F401,E402

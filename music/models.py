@@ -1187,6 +1187,7 @@ class HistorialRevisio(models.Model):
         ("ok", "Aprovada"),
         ("auto_ml", "Aprovada per ML"),
         ("auto_whisper", "Aprovada per Whisper (LID català)"),
+        ("auto_altra_llengua", "Rebutjada sola: classe C i àudio en una altra llengua"),
         ("desvincular_canco", "Desvincular la cançó"),
         ("desvincular_album", "Desvincular l'àlbum"),
         ("desvincular_artista", "Desvincular l'artista"),

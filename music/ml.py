@@ -31,7 +31,7 @@ from .constants import (
     ML_CLASSE_A_THRESHOLD,
     ML_CLASSE_B_THRESHOLD,
     ML_SUBTIERS,
-    MOTIU_AUTO_ML,
+    MOTIUS_FORA_ENTRENAMENT,
     RATIO_PRIOR_K,
     RATIO_PRIOR_P,
     TFIDF_MAX_FEATURES,
@@ -727,7 +727,7 @@ def entrenar_model() -> bool:
     # Exclude ML auto-decisions from training: a model that learns
     # from its own outputs reinforces its biases and over-fits to the
     # easy cases. Auto-approvals carry motiu=MOTIU_AUTO_ML.
-    recs = list(HistorialRevisio.objects.exclude(motiu=MOTIU_AUTO_ML))
+    recs = list(HistorialRevisio.objects.exclude(motiu__in=MOTIUS_FORA_ENTRENAMENT))
     if len(recs) < MIN_TRAINING_SAMPLES:
         logger.info(
             "Not enough training data (%d < %d)", len(recs), MIN_TRAINING_SAMPLES
@@ -939,7 +939,12 @@ def maybe_auto_decide(canco) -> str | None:
 
         aprovar_canco_auto_ml(canco)
         return "aprovada"
-    # No auto-reject sub-tier graduated yet (see ML_AUTO_REJECT_SUBTIERS).
+    # No ML sub-tier rejects on its own (ML_AUTO_REJECT_SUBTIERS); class C
+    # rejects only together with Whisper hearing another language.
+    from music.services import auto_rebutjar_altra_llengua
+
+    if auto_rebutjar_altra_llengua(canco):
+        return "rebutjada"
     return None
 
 

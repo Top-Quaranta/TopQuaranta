@@ -148,11 +148,20 @@
   independent oracle). Guarded by:
   `music/tests/test_ml_auto_decide.py::test_auto_ml_decisions_excluded_from_training`
   (inclusion side untested).
-- **No ML sub-tier auto-decides today** (`ML_AUTO_*_SUBTIERS = ()`); the
+- **No ML sub-tier auto-decides on its own** (`ML_AUTO_*_SUBTIERS = ()`); the
   only auto-approval is Whisper `p_ca > WHISPER_AUTO_APPROVE_P_CA` (0.90,
   strict, from `whisper_all_probs["ca"]`) with an approved artist anchor.
   Guarded by: `test_ml_auto_decide.py::test_no_subtier_is_currently_auto`,
   `music/tests/test_services.py::TestAutoAprovarPerWhisper`.
+- **One automatic rejection exists, and it needs two voters**
+  (2026-12-26): class C **and** Whisper's top language ≠ `ca` with
+  `whisper_p >= WHISPER_AUTO_REJECT_P_ALTRA` (0.80), on a pending track
+  with an approved artist. Either signal alone, or no Whisper output,
+  leaves it for staff. Motiu `auto_altra_llengua`; these rows are out of
+  RF training (`MOTIUS_FORA_ENTRENAMENT`) because the RF is one of the
+  voters, and each can be undone from `/staff/rebutjos-automatics`
+  (unblocks, restores and approves). Guarded by:
+  `music/tests/test_auto_rebuig_altra_llengua.py`.
 - **Rejection ratios are Bayesian-smoothed** (`RATIO_PRIOR_K=5, P=0.5`);
   the pair key is `(artista_deezer_id, artista_spotify_id)` with fallbacks.
   Guarded by: `music/tests/test_ml_pair_rejection_ratio.py`.

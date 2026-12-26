@@ -165,6 +165,20 @@ MOTIU_AUTO_ML = "auto_ml"
 WHISPER_AUTO_APPROVE_P_CA = 0.9
 MOTIU_AUTO_WHISPER = "auto_whisper"
 
+# Auto-rejection gate (2026-12-26): a pending track is rejected without
+# staff when TWO independent signals agree it is not in Catalan — the RF
+# puts it in class C AND Whisper's top language is another one with
+# probability >= this. On the 2 907 hand decisions matching both, 2 886
+# were rejections (99.3 %); the 21 approvals were electronic/remix/sparse
+# lyrics tracks Whisper misheard. It halves a queue nobody was reading
+# (1 635 of 3 504 pendents). Because the RF is one of the two voters,
+# these rows are kept OUT of RF training, like `auto_ml`. Undo:
+# `/staff/rebutjos-automatics`.
+WHISPER_AUTO_REJECT_P_ALTRA = 0.8
+MOTIU_AUTO_ALTRA_LLENGUA = "auto_altra_llengua"
+# Decisions the RF had a say in: never training labels for itself.
+MOTIUS_FORA_ENTRENAMENT = (MOTIU_AUTO_ML, MOTIU_AUTO_ALTRA_LLENGUA)
+
 # Bayesian smoothing on the three "ratio_rebuig_*" ML features. With
 # few decisions the raw ratio rej/total is extremely noisy (two
 # rejections in a row push it to 100 % and feed a reinforcement loop).

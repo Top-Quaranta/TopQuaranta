@@ -7,9 +7,13 @@ import datetime
 import pytest
 from rest_framework.test import APIClient
 
-from ingesta.aparellament_youtube import tria_canco, tria_edicio_del_videoclip
-from ingesta.videos_compartits import repara, videos_compartits
-from music.models import Album, Artista, Canco, CancoYouTubeVideo
+from ingesta.aparellament_youtube import (
+    NO_ES_NOSTRE,
+    tria_canco,
+    tria_edicio_del_videoclip,
+)
+from ingesta.videos_compartits import assigna, creuats
+from music.models import Album, Artista, Canco, CancoYouTubeVideo, VideoPerAparellar
 
 D = datetime.date(2026, 1, 10)
 
@@ -76,46 +80,59 @@ def test_a_videoclip_goes_to_the_edition_it_names_else_to_the_first(artista):
 
 
 @pytest.mark.django_db
-def test_repair_leaves_each_video_on_one_song_and_lists_the_doubts(artista):
-    original = _canco(artista, "Amor Perdut", dies=30, video="vA")
-    remix = _canco(artista, "Amor perdut (Remix)", dies=0, video="vA")
-    d1 = _canco(artista, "Meteorit", segons=214, video="vD")
-    d2 = _canco(artista, "Meteorit", segons=484, dies=40, video="vD")
-    clip1 = _canco(artista, "Cançó", dies=0)
-    clip2 = _canco(artista, "Cançó (Directe)", dies=10)
-    for c in (clip1, clip2):
-        CancoYouTubeVideo.objects.create(canco=c, video_id="vL", titol="Grup - Cançó")
-    detalls = {
-        "vA": {"title": "Amor perdut (Remix)", "durada": 200},
-        "vD": {"title": "Meteorit", "durada": 415},  # fits neither edition
-        "vL": {"title": "Grup - Cançó (Videoclip)", "durada": 210},
-    }
-    assert set(videos_compartits()) == {"vA", "vD", "vL"}
-
-    sec = repara(detalls, aplica=False)
-    assert set(videos_compartits()) == {"vA", "vD", "vL"}  # dry-run touches nothing
-    assert [d["video_id"] for d in sec["dubtes"]] == ["vD"]
-
-    repara(detalls, aplica=True)
-    assert set(videos_compartits()) == {"vD"}  # only the doubt is left
-    original.refresh_from_db()
-    remix.refresh_from_db()
-    assert remix.youtube_video_id == "vA" and original.youtube_video_id == ""
-    assert original.youtube_cercat_at is None  # goes back to discovery
-    assert list(CancoYouTubeVideo.objects.values_list("canco_id", flat=True)) == [
-        clip1.pk
-    ]
+def test_the_album_youtube_names_breaks_a_tie_or_says_it_is_not_ours(artista):
+    senzill = _canco(artista, "Ala de Corb", segons=0, dies=0)
+    disc = _canco(artista, "Ala de Corb", segons=0, dies=7)
+    disc.album.nom = "Obrint el Taüt"
+    disc.album.save(update_fields=["nom"])
+    cs = [senzill, disc]
+    assert tria_canco("Ala De Corb", 350, cs, "Obrint El Taüt") == (disc, "àlbum")
+    # a record none of the editions is on: an answer, not a doubt
+    canco, com = tria_canco("Ala De Corb", 350, cs, "Un altre disc")
+    assert canco is None and com in NO_ES_NOSTRE
+    # no album and nothing to go by: a real doubt
+    canco, com = tria_canco("Ala De Corb", 350, cs)
+    assert canco is None and com not in NO_ES_NOSTRE
 
 
 @pytest.mark.django_db
-def test_staff_settles_a_doubt_with_one_click(artista, django_user_model, monkeypatch):
-    from ingesta.clients import youtube as yt
+def test_the_database_refuses_a_video_on_two_songs(artista):
+    from django.db import IntegrityError, transaction
 
-    d1 = _canco(artista, "Meteorit", segons=214, video="vD")
-    d2 = _canco(artista, "Meteorit", segons=484, dies=40, video="vD")
+    a = _canco(artista, "Una", video="v1")
+    b = _canco(artista, "Dues")
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Canco.objects.filter(pk=b.pk).update(youtube_video_id="v1")
+    CancoYouTubeVideo.objects.create(canco=a, video_id="clip")
+    with pytest.raises(IntegrityError), transaction.atomic():
+        CancoYouTubeVideo.objects.create(canco=b, video_id="clip")
+    # songs without a video are as many as needed
+    assert Canco.objects.filter(youtube_video_id="").count() >= 1
+    _canco(artista, "Tres")
+
+
+@pytest.mark.django_db
+def test_discovery_writes_the_doubt_down_and_staff_settles_it(
+    artista, django_user_model, monkeypatch
+):
+    from ingesta.clients import youtube as yt
+    from ingesta.management.commands.descobrir_youtube import Command
+
+    d1 = _canco(artista, "Meteorit", segons=214)
+    d2 = _canco(artista, "Meteorit", segons=484, dies=40)
     monkeypatch.setattr(
-        yt, "video_detalls", lambda ids: {"vD": {"title": "Meteorit", "durada": 415}}
+        yt,
+        "video_detalls",
+        lambda ids: {"vD": {"title": "Meteorit", "durada": 415, "album": ""}},
     )
+    videos = [{"video_id": "vD", "title": "Meteorit"}]
+    assert Command()._aparella(artista, videos) == 0
+    dubte = VideoPerAparellar.objects.get(video_id="vD")
+    assert dubte.resolt_at is None and dubte.durada == 415
+    # asked once: the next run neither matches it nor asks again
+    assert Command()._aparella(artista, videos) == 0
+    assert VideoPerAparellar.objects.count() == 1
+
     api = APIClient()
     assert api.get("/api/v1/staff/videos-dubtosos/").status_code in (401, 403)
     api.force_authenticate(
@@ -124,17 +141,47 @@ def test_staff_settles_a_doubt_with_one_click(artista, django_user_model, monkey
         )
     )
     fila = api.get("/api/v1/staff/videos-dubtosos/").json()["results"][0]
-    assert fila["video_id"] == "vD" and len(fila["cancons"]) == 2
+    assert fila["video_id"] == "vD"
+    assert {c["pk"] for c in fila["cancons"]} == {d1.pk, d2.pk}
     r = api.post(
         "/api/v1/staff/videos-dubtosos/assignar/",
         {"video_id": "vD", "canco": d2.pk},
         format="json",
     )
-    assert r.json() == {"ok": True, "perden": 1}
+    assert r.status_code == 200
     d1.refresh_from_db()
     d2.refresh_from_db()
     assert (d1.youtube_video_id, d2.youtube_video_id) == ("", "vD")
     assert api.get("/api/v1/staff/videos-dubtosos/").json()["results"] == []
+
+
+@pytest.mark.django_db
+def test_a_video_of_none_of_our_songs_is_settled_as_such(artista, monkeypatch):
+    from ingesta.clients import youtube as yt
+    from ingesta.management.commands.descobrir_youtube import Command
+
+    _canco(artista, "Punxes", segons=199)
+    _canco(artista, "Punxes", segons=133, dies=30)
+    monkeypatch.setattr(
+        yt,
+        "video_detalls",
+        lambda ids: {"vJ": {"title": "Punxes", "durada": 165, "album": "Jam 2024"}},
+    )
+    assert Command()._aparella(artista, [{"video_id": "vJ", "title": "Punxes"}]) == 0
+    # YouTube names a record we do not hold: nothing for anyone to look at
+    assert VideoPerAparellar.objects.count() == 0
+    assert not Canco.objects.exclude(youtube_video_id="").exists()
+
+
+@pytest.mark.django_db
+def test_an_art_track_that_is_another_songs_lane_is_listed_and_settled(artista):
+    """The one sharing a constraint cannot see."""
+    a = _canco(artista, "Cançó", video="vX")
+    b = _canco(artista, "Cançó (Directe)")
+    CancoYouTubeVideo.objects.create(canco=b, video_id="vX")
+    assert list(creuats()) == ["vX"]
+    assigna("vX", a)
+    assert creuats() == {} and not CancoYouTubeVideo.objects.exists()
 
 
 @pytest.mark.django_db

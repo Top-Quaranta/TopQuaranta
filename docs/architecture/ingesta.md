@@ -133,17 +133,22 @@
   `::test_freq_*`.
 - **A song may have several YouTube videos; a video belongs to one
   song.** Art Tracks were matched on the title with parentheses stripped,
-  so «X» and «X (Remix)» both took the first video found: 143 videos sat
-  on 2+ editions, each scoring the whole week (2026-12-26). One rule
-  decides the owner everywhere (`ingesta/aparellament_youtube.py`): the
-  video's FULL title equals one song's; else, among same-titled songs,
-  the one whose length matches (±2 s); if several do it is one recording
-  released twice and the first release keeps it; anything else is a
-  doubt, never a guess. Discovery never hands out a video some song
-  already has (Art Track or lane); `reparar_videos_compartits` applies the
-  rule to existing data and the doubts stay listed at
+  so «X» and «X (Remix)» both took the first video found: 165 videos sat
+  on 2+ editions, each scoring the whole week (2026-12-26). Three layers
+  hold it now. (1) The database: `canco_art_track_unic` and
+  `carril_youtube_video_unic`. (2) One rule decides the owner
+  (`ingesta/aparellament_youtube.py`): the video's FULL title equals one
+  song's; else, among same-titled songs, the album its description names;
+  else the one whose length matches (±2 s); if several do it is one
+  recording released twice and the first release keeps it. Discovery
+  never hands out a video some song already has. (3) What the rule
+  cannot tell is neither guessed nor dropped: a video of a record we do
+  not hold is an answer (`NO_ES_NOSTRE`); a real tie is written to
+  `VideoPerAparellar` for the assisted pass and then
   `/staff/videos-dubtosos`. «The oldest edition gets it» was tried and is
-  wrong 4 times in 10. Guarded by: `ingesta/tests/test_videos_compartits.py`.
+  wrong 4 times in 10. The one sharing no constraint sees — one song's
+  Art Track being another's lane — is `videos_compartits.creuats()`.
+  Guarded by: `ingesta/tests/test_videos_compartits.py`.
 - **The work-list playlist is also an input** (2026-12-26): at the start
   of its sync, before rewriting it, `ingesta/decisions_spotify.py`
   compares the playlist with what the last sync pushed

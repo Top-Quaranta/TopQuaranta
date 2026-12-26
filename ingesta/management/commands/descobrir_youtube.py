@@ -37,11 +37,15 @@ from django.core.management.base import BaseCommand
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from ingesta.aparellament_youtube import tria_canco, tria_edicio_del_videoclip
+from ingesta.aparellament_youtube import (
+    NO_ES_NOSTRE,
+    tria_canco,
+    tria_edicio_del_videoclip,
+)
 from ingesta.clients import youtube as yt
 from ingesta.titols import normalize_track
 from music.constants import DIES_CADUCITAT
-from music.models import Artista, Canco, CancoYouTubeVideo
+from music.models import Artista, Canco, CancoYouTubeVideo, VideoPerAparellar
 
 logger = logging.getLogger(__name__)
 
@@ -424,58 +428,79 @@ class Command(BaseCommand):
         """Link the artist's unmatched tracks to Art Tracks.
 
         Each video goes to the ONE song it belongs to
-        (`ingesta.aparellament_youtube.tria_canco`: full title, then
-        length, then first release), judged against every song of the
-        artist — so «X (Remix)» goes to the remix even when «X» is the
-        one still missing a video. A video already on some song is never
-        given to another. What cannot be told is left unmatched."""
-        cancons = list(Canco.objects.filter(artista=artista))
+        (`ingesta.aparellament_youtube.tria_canco`: full title, album,
+        length, first release), judged against every song of the artist —
+        so «X (Remix)» goes to the remix even when «X» is the one still
+        missing a video. A video already on some song is never given to
+        another. What the rule cannot tell is written down as a doubt
+        (`VideoPerAparellar`) for the assisted pass and staff, never
+        guessed and never silently dropped."""
+        cancons = list(Canco.objects.filter(artista=artista).select_related("album"))
         if not any(c.youtube_video_id == "" for c in cancons):
             return 0
         ids = [v["video_id"] for v in videos]
-        ocupats = set(
-            Canco.objects.filter(youtube_video_id__in=ids).values_list(
-                "youtube_video_id", flat=True
+        ocupats = (
+            set(
+                Canco.objects.filter(youtube_video_id__in=ids).values_list(
+                    "youtube_video_id", flat=True
+                )
             )
-        ) | set(
-            CancoYouTubeVideo.objects.filter(video_id__in=ids).values_list(
-                "video_id", flat=True
+            | set(
+                CancoYouTubeVideo.objects.filter(video_id__in=ids).values_list(
+                    "video_id", flat=True
+                )
+            )
+            # already asked about (settled or still waiting): not again
+            | set(
+                VideoPerAparellar.objects.filter(video_id__in=ids).values_list(
+                    "video_id", flat=True
+                )
             )
         )
-        lliures = [v for v in videos if v["video_id"] not in ocupats]
-        durades: dict[str, int] = {}
         n = 0
-        for passada in (1, 2):
-            pendents_de_durada = []
-            for v in lliures:
-                canco, com = tria_canco(v["title"], durades.get(v["video_id"]), cancons)
-                if canco is None:
-                    if com == "cal la durada" and passada == 1:
-                        pendents_de_durada.append(v)
-                    continue
-                if canco.youtube_video_id:
-                    continue  # its song already has its Art Track
-                canco.youtube_video_id = v["video_id"]
-                canco.youtube_match = (
-                    Canco.MATCH_DURADA if "durada" in com else Canco.MATCH_EXACTE
+        indecisos = []
+        for v in videos:
+            if v["video_id"] in ocupats:
+                continue
+            canco, com = tria_canco(v["title"], None, cancons)
+            if canco is not None:
+                n += self._assigna_art_track(canco, v["video_id"], com)
+            elif com not in NO_ES_NOSTRE:
+                indecisos.append(v)
+        if not indecisos:
+            return n
+        # Same title on several editions: the video's own length and the
+        # album its description names are what can tell them apart.
+        detalls = yt.video_detalls([v["video_id"] for v in indecisos])
+        for v in indecisos:
+            d = detalls.get(v["video_id"]) or {}
+            canco, com = tria_canco(
+                v["title"], d.get("durada"), cancons, d.get("album", "")
+            )
+            if canco is not None:
+                n += self._assigna_art_track(canco, v["video_id"], com)
+            elif com not in NO_ES_NOSTRE:
+                VideoPerAparellar.objects.get_or_create(
+                    video_id=v["video_id"],
+                    defaults={
+                        "artista": artista,
+                        "titol": v["title"][:300],
+                        "durada": d.get("durada"),
+                        "album": (d.get("album") or "")[:300],
+                        "motiu": com,
+                    },
                 )
-                canco.youtube_matched_at = timezone.now()
-                canco.save(
-                    update_fields=[
-                        "youtube_video_id",
-                        "youtube_match",
-                        "youtube_matched_at",
-                    ]
-                )
-                n += 1
-            if not pendents_de_durada:
-                break
-            # Same title on several editions: only the length can tell.
-            durades = {
-                k: d["durada"]
-                for k, d in yt.video_detalls(
-                    [v["video_id"] for v in pendents_de_durada]
-                ).items()
-            }
-            lliures = pendents_de_durada
         return n
+
+    def _assigna_art_track(self, canco: Canco, video_id: str, com: str) -> int:
+        if canco.youtube_video_id:
+            return 0  # its song already has its Art Track
+        canco.youtube_video_id = video_id
+        canco.youtube_match = (
+            Canco.MATCH_EXACTE if com.startswith("títol") else Canco.MATCH_DURADA
+        )
+        canco.youtube_matched_at = timezone.now()
+        canco.save(
+            update_fields=["youtube_video_id", "youtube_match", "youtube_matched_at"]
+        )
+        return 1

@@ -304,7 +304,7 @@ def video_stats(video_ids: list[str]) -> dict[str, dict]:
 
 
 def video_detalls(video_ids: list[str]) -> dict[str, dict]:
-    """`{video_id: {"title", "durada", "canal"}}` (seconds), any number of
+    """`{video_id: {"title", "durada", "canal", "album"}}` (seconds), any number of
     ids, one quota unit per 50. What tells one edition's video from
     another's when their titles are the same."""
     out: dict[str, dict] = {}
@@ -323,8 +323,22 @@ def video_detalls(video_ids: list[str]) -> dict[str, dict]:
                 "title": html.unescape(snip.get("title") or ""),
                 "durada": h * 3600 + mi * 60 + se,
                 "canal": snip.get("channelTitle") or "",
+                "album": _album_de_la_descripcio(snip.get("description") or ""),
             }
     return out
+
+
+def _album_de_la_descripcio(descripcio: str) -> str:
+    """The album an Art Track says it comes from. The distributor's
+    description is always the same four lines — «Provided to YouTube by
+    X», «Title · Artists», the ALBUM, «℗ …» — and the album is what
+    tells two editions with the same title and length apart. "" for a
+    video that is not an Art Track."""
+    linies = [x.strip() for x in descripcio.split("\n") if x.strip()]
+    if len(linies) < 3 or not linies[0].startswith("Provided to YouTube"):
+        return ""
+    album = linies[2]
+    return "" if album.startswith(("℗", "Released on")) else album
 
 
 def _data_iso(valor: str) -> datetime.date | None:

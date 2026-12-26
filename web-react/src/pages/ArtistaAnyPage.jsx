@@ -143,7 +143,10 @@ function Evolucio({ evolucio }) {
             <g key={m}>
               {k % 2 === 1 && <rect x={x(i)} y={PY} width={Math.max(0, x(fi) - x(i))} height={H - PY - PB} fill="rgba(255,255,255,0.035)" />}
               <line x1={x(i)} x2={x(i)} y1={PY} y2={H - PB + 5} stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-              <text x={x(i) + 4} y={H - 7} fontSize="12" fill="rgba(255,255,255,0.6)">{NOM_MES[+m.slice(5) - 1]}</text>
+              {/* A month with a single week has no room for its name. */}
+              {(k + 1 === mesos.length ? W - 8 - x(i) : x(fi) - x(i)) >= 30 && (
+                <text x={x(i) + 4} y={H - 7} fontSize="12" fill="rgba(255,255,255,0.6)">{NOM_MES[+m.slice(5) - 1]}</text>
+              )}
             </g>
           )
         })}

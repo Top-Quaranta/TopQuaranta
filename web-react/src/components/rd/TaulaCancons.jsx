@@ -39,7 +39,7 @@ export default function TaulaCancons({ cancons, artistaSlug, ambArtista = false,
                   </span>
                 </Link>
               </td>
-              <td className="py-2 pr-2 align-middle text-white/65 hidden sm:table-cell first-letter:uppercase">{c.millor_top}</td>
+              <td className="py-2 pr-2 align-middle text-xs text-white/65 hidden sm:table-cell whitespace-nowrap first-letter:uppercase">{c.millor_top}</td>
               <td className="py-2 align-middle text-right tabular-nums text-white/85">{c.setmanes}</td>
             </tr>
           ))}

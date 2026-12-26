@@ -295,19 +295,24 @@ class UserSpotifyClient:
                 return ids
             params["offset"] += 100
 
-    def recently_played_ids(self, after_ms: int) -> set[str]:
-        """Tracks the account played (30 s or more) since `after_ms`
-        (needs `user-read-recently-played`). Spotify keeps the last 50."""
+    def recently_played(self, after_ms: int) -> dict[str, str]:
+        """{track id: played_at} for what the account listened to since
+        `after_ms` (needs `user-read-recently-played`; Spotify keeps the
+        last 50). In practice only plays that ran most of the track show
+        up: a song skipped at 0:40 leaves no trace (seen 2026-12-26)."""
         data = self._request(
             "GET",
             "/me/player/recently-played",
             params={"limit": 50, "after": after_ms},
         ).json()
         return {
-            i["track"]["id"]
+            i["track"]["id"]: i.get("played_at", "")
             for i in data.get("items", [])
             if i.get("track") and i["track"].get("id")
         }
+
+    def recently_played_ids(self, after_ms: int) -> set[str]:
+        return set(self.recently_played(after_ms))
 
     def replace_playlist_tracks(self, playlist_id: str, uris: list[str]) -> None:
         """Replace the whole playlist in place.

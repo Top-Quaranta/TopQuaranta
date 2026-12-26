@@ -20,15 +20,15 @@ class Fals:
             raise self.error
         return list(self.ara)
 
-    def recently_played_ids(self, _after):
-        return set(self.escoltades)
+    def recently_played(self, _after):
+        return {sid: "2026-12-26T15:00:00Z" for sid in self.escoltades}
 
 
 @pytest.fixture
 def llista(db):
     a = Artista.objects.create(nom="Grup", slug="grup", aprovat=True)
     cs = []
-    for n in range(1, 5):
+    for n in range(1, 7):
         al = Album.objects.create(nom=f"A{n}", slug=f"a{n}", artista=a)
         cs.append(
             Canco.objects.create(
@@ -51,19 +51,22 @@ def _estat(c):
 
 
 @pytest.mark.django_db
-def test_removed_is_rejected_listened_is_approved_the_rest_waits(llista):
-    pl, (treta, escoltada, intacta, ja_decidida) = llista
+def test_listened_approves_removed_rejects_and_what_follows_waits(llista):
+    pl, (escoltada, treta, intacta, ja_decidida, *_) = llista
     ja_decidida.verificada = True
     ja_decidida.save(update_fields=["verificada"])
-    client = Fals(
-        ara=[f"s{escoltada.pk}", f"s{intacta.pk}"],  # `treta` and `ja_decidida` gone
-        escoltades=[f"s{escoltada.pk}", f"s{treta.pk}"],  # removed wins over played
-    )
-    assert decidir_des_de_la_llista(client, pl) == {"aprovades": 1, "rebutjades": 1}
-    assert [_estat(c) for c in (treta, escoltada, intacta, ja_decidida)] == [
-        "rebutjada",
+    ara = [sid for pk, sid in pl.ultim_contingut if pk != treta.pk]
+    client = Fals(ara=ara, escoltades=[f"s{escoltada.pk}", f"s{treta.pk}"])
+    # `treta` was played and then removed: the removal wins
+    assert decidir_des_de_la_llista(client, pl) == {
+        "aprovades": 1,
+        "rebutjades": 1,
+        "saltades": 0,
+    }
+    assert [_estat(c) for c in (escoltada, treta, intacta, ja_decidida)] == [
         "aprovada",
-        "pendent",
+        "rebutjada",
+        "pendent",  # after the last listened one: not reached yet
         "aprovada",
     ]
     # decisions made by a person: they feed training like any other
@@ -74,10 +77,47 @@ def test_removed_is_rejected_listened_is_approved_the_rest_waits(llista):
 
 
 @pytest.mark.django_db
+def test_a_song_skipped_between_listened_ones_is_rejected(llista):
+    """Spotify logs no trace of a skip, so it is read from position:
+    unplayed, still there, and between two played songs."""
+    pl, cs = llista
+    tot = [sid for _, sid in pl.ultim_contingut]
+    client = Fals(ara=tot, escoltades=[f"s{cs[1].pk}", f"s{cs[4].pk}"])
+    res = decidir_des_de_la_llista(client, pl)
+    assert res == {"aprovades": 2, "rebutjades": 2, "saltades": 2}
+    assert [_estat(c) for c in cs] == [
+        "pendent",  # above the first listened one: they started at song 2
+        "aprovada",
+        "rebutjada",
+        "rebutjada",
+        "aprovada",
+        "pendent",  # below the last listened one
+    ]
+
+
+@pytest.mark.django_db
+def test_mid_session_the_top_of_the_list_counts_as_gone_through(llista):
+    """After a sync in the middle of a session the songs they skipped sit
+    at the top with nothing listened above them: still skipped."""
+    pl, cs = llista
+    pl.darrera_escolta_at = timezone.now()
+    pl.save(update_fields=["darrera_escolta_at"])
+    tot = [sid for _, sid in pl.ultim_contingut]
+    client = Fals(ara=tot, escoltades=[f"s{cs[2].pk}"])
+    assert decidir_des_de_la_llista(client, pl)["saltades"] == 2
+    assert [_estat(c) for c in cs[:4]] == [
+        "rebutjada",
+        "rebutjada",
+        "aprovada",
+        "pendent",
+    ]
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize(
     "client",
     [
-        Fals(ara=[], escoltades=[]),  # emptied playlist is not 4 rejections
+        Fals(ara=[], escoltades=[]),  # an emptied playlist rejects nothing
         Fals(ara=["x"], escoltades=[], error=requests.HTTPError("403")),  # no scope
     ],
 )

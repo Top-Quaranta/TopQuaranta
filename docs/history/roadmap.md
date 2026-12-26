@@ -27,14 +27,13 @@ revisió («Novetats per verificar», 100 novetats per data) passa a ser
 «TopQuaranta · les 25 de hui»: les mateixes cançons i el mateix ordre que
 `/staff/avui`, entre les que Spotify té (91 % de la cua). Es continuen
 sincronitzant les altres sis llistes de triatge. Decidir **des de**
-Spotify està preparat i inactiu: treure una cançó de la llista la
-rebutja; escoltar-la (30 s o més) sense treure-la l'aprova; la resta
-espera. S'aplica cada dues hores, abans de reescriure la llista. Amb els
-permisos d'ara Spotify torna 403 i no es decideix res. **Pendent
-(Miquel):** reautoritzar a `/staff/social/spotify/` per concedir
-`playlist-read-private` i `user-read-recently-played`; després, mirar la
-primera sincronització. Risc conegut: una llista sonant de fons aprova
-tot el que soni.
+Spotify està actiu (reautoritzat el 26-12 amb el compte «Top Quaranta»):
+la llista es diu «TopQuaranta · per decidir» i porta 50 cançons. Escoltant
+en ordre, la que s'escolta queda aprovada, la que es treu o se salta queda
+rebutjada, i el que hi ha després de l'última escoltada espera. La saltada
+es dedueix per posició, perquè Spotify només apunta les escoltes llargues
+(una cançó passada al segon 40 no deixa rastre). S'aplica cada dues hores.
+**Pendent:** mirar les primeres sincronitzacions; no escoltar en aleatori.
 
 **«Les 25 de hui» (26-12):** entren unes 270 cançons per setmana i, amb
 les regles automàtiques, unes 108 necessiten una persona (22 per dia

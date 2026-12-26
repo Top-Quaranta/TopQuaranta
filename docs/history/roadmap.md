@@ -22,6 +22,13 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
+**Estudi de puntuació única (26-12):** una sola puntuació (àudio + historial
+de l'artista) decidiria sola el 71 % a un 99 % d'encert, contra el 54 % de
+les regles d'avui; el classificador actual hi aporta molt poc. Detall i
+passos (a l'ombra primer) a `docs/product/estrategia.md`, tanda 0. De pas:
+la regla de rebuig falla un 1,5 %, no un 0,7 % — la primera xifra comptava
+el lot del 20-11, decidit de cop amb un criteri semblant.
+
 **Rebuig automàtic activat (26-12):** una cançó pendent es rebutja sola
 quan el classificador la posa a classe C i, a més, l'àudio es detecta en
 una altra llengua amb prou seguretat: 0,90 si és anglès i 0,80 per a

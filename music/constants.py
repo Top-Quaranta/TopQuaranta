@@ -167,19 +167,22 @@ MOTIU_AUTO_WHISPER = "auto_whisper"
 
 # Auto-rejection gate (2026-12-26): a pending track is rejected without
 # staff when TWO independent signals agree it is not in Catalan — the RF
-# puts it in class C AND Whisper's top language is another one, with a
-# probability at or above that language's bar. The bar depends on the
-# language because Whisper's mistakes do: on hand decisions for class-C
-# tracks, English at 0.80-0.90 was wrong 1 time in 48 (electronic and
-# remix tracks in Catalan heard as English) but 1 in 152 from 0.90;
-# Spanish held at 0.80 (0 of 38 below 0.90, 7 of 766 above); every other
-# language (ru, ja, pt, it, fr, de…) was wrong once in 589 from 0.80.
-# No language rejects on its own outside class C. Because the RF is one
-# of the two voters, these rows are kept OUT of RF training, like
-# `auto_ml`. Undo: `/staff/rebutjos-automatics`.
+# puts it in class C AND Whisper's top language is another one, at or
+# above that language's bar (English needs more: it is where Whisper
+# mishears Catalan electronic and remix tracks).
+#
+# Honest accuracy: on the 908 INDIVIDUAL hand decisions matching the rule,
+# 14 were approvals → wrong 1.5 % of the time (en 6/287, es 7/438, rest
+# 1/183). The first figure quoted for it (99.3 %, 2 907 decisions) was
+# inflated: 1 977 of those rejections came from one console batch on
+# 2026-11-20 that used much the same criterion, so it agreed with itself.
+# Any future threshold study must drop that day.
+#
+# Because the RF is one of the two voters, these rows are kept OUT of RF
+# training, like `auto_ml`. Undo: `/staff/rebutjos-automatics`.
 WHISPER_AUTO_REJECT_P = {"en": 0.9, "es": 0.8}
-# The rest stay at 0.80. A 0.60 bar looked safe on past decisions (1 wrong
-# in 874) and was tried for an hour on 2026-12-26: of the 62 tracks it
+# The rest stay at 0.80. A 0.60 bar looked safe on past decisions and was
+# tried for an hour on 2026-12-26: of the 62 tracks it
 # rejected, two had plainly Catalan titles (Vidres a la Sang heard as
 # Latin, Clara Peya as Nynorsk) — growled or sparse vocals make Whisper
 # pick an odd language with middling confidence. Reverted the same day.

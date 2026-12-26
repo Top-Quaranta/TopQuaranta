@@ -199,7 +199,7 @@ manuals i donava la primera regla per molt més segura del que és.)
     (una cançó en castellà o italià al top). *Rebuig automàtic de classe C
     amb àudio en una altra llengua:* resol 1.635 i s'equivoca 1 de cada
     138; l'error és perdre una cançó en català, i el gestor la pot
-    reclamar.
+    reclamar. (Mesurat després sense el lot del 20-11: falla un 1,5 %.)
     **Decidit el 26-12:** el llindar d'aprovació es queda a 0,90; el
     rebuig automàtic s'activa, amb llindar per llengua (anglès 0,90, la
     resta 0,80).
@@ -210,6 +210,35 @@ manuals i donava la primera regla per molt més segura del que és.)
 0d. Canviar el correu diari per un de setmanal que només parli del que
     necessita una persona.
 0e. Mateix estudi per als 6.298 artistes pendents de revisió.
+
+**Estudi del 26-12: una sola puntuació en lloc de regles.** Amb les 5.391
+decisions manuals que tenen àudio analitzat (sense el lot del 20-11, que
+es va decidir de cop per consola i falseja qualsevol mesura), validant per
+blocs de temps:
+
+| Sistema | Aprova sol | Rebutja sol | Queda a mà |
+|---|---|---|---|
+| Regles d'avui (àudio > 0,90; classe C + altra llengua) | 37 % | 17 % | 47 % |
+| Classificador actual sol, a 99 % d'encert | 6 % | 4 % | 90 % |
+| Àudio sol (probabilitat de català), a 99 % | 53 % | 0 % | 47 % |
+| **Puntuació única (àudio + historial de l'artista), a 99 %** | 55 % | 16 % | 29 % |
+
+Sobre la cua del 26-12 (2.171): la puntuació única n'aprovaria 481, en
+rebutjaria 840 i en deixaria 850 a mà. Tres coses que en surten:
+
+- Gairebé tot el pes és la probabilitat de català de l'àudio i l'historial
+  de l'artista; el classificador actual hi afegeix molt poc.
+- Rebutjar és menys segur que aprovar: cap puntuació arriba al 99,5 % en
+  rebutjos. La regla de rebuig activa falla un 1,5 % (14 de 908), no el
+  0,7 % que es va dir primer.
+- Les decisions passades es van prendre veient la classe del classificador,
+  o sigui que les etiquetes no són del tot independents.
+
+0f. Construir la puntuació única com cal (validació per artista,
+    calibratge) i tenir-la dues o tres setmanes **a l'ombra**: puntua però
+    no decideix, i es compara amb el que decideix Miquel.
+0g. ✋ Si a l'ombra aguanta, substitueix les dues regles i el classificador
+    actual: un sol número, dos llindars.
 
 **Tanda 1 — la mesura no pot fallar**
 

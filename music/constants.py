@@ -167,14 +167,18 @@ MOTIU_AUTO_WHISPER = "auto_whisper"
 
 # Auto-rejection gate (2026-12-26): a pending track is rejected without
 # staff when TWO independent signals agree it is not in Catalan — the RF
-# puts it in class C AND Whisper's top language is another one with
-# probability >= this. On the 2 907 hand decisions matching both, 2 886
-# were rejections (99.3 %); the 21 approvals were electronic/remix/sparse
-# lyrics tracks Whisper misheard. It halves a queue nobody was reading
-# (1 635 of 3 504 pendents). Because the RF is one of the two voters,
-# these rows are kept OUT of RF training, like `auto_ml`. Undo:
-# `/staff/rebutjos-automatics`.
-WHISPER_AUTO_REJECT_P_ALTRA = 0.8
+# puts it in class C AND Whisper's top language is another one, with a
+# probability at or above that language's bar. The bar depends on the
+# language because Whisper's mistakes do: on hand decisions for class-C
+# tracks, English at 0.80-0.90 was wrong 1 time in 48 (electronic and
+# remix tracks in Catalan heard as English) but 1 in 152 from 0.90;
+# Spanish held at 0.80 (0 of 38 below 0.90, 7 of 766 above); every other
+# language (ru, ja, pt, it, fr, de…) was wrong once in 874 down to 0.60.
+# No language rejects on its own outside class C. Because the RF is one
+# of the two voters, these rows are kept OUT of RF training, like
+# `auto_ml`. Undo: `/staff/rebutjos-automatics`.
+WHISPER_AUTO_REJECT_P = {"en": 0.9, "es": 0.8}
+WHISPER_AUTO_REJECT_P_ALTRES = 0.6
 MOTIU_AUTO_ALTRA_LLENGUA = "auto_altra_llengua"
 # Decisions the RF had a say in: never training labels for itself.
 MOTIUS_FORA_ENTRENAMENT = (MOTIU_AUTO_ML, MOTIU_AUTO_ALTRA_LLENGUA)

@@ -93,15 +93,29 @@ def _send(
 
 
 def notify_admins_nova_solicitud_gestio(user_artista) -> None:
-    """A user has just opened a gestió request. Pings staff."""
+    """A user has just opened a gestió request, or a personal link has
+    just made them the manager. Pings staff, and says which of the two:
+    «nova sol·licitud» for a link-approved manager read as work to do
+    (2026-12-26, Alba Morena)."""
+    from comptes.models import UserArtista
+
+    fet = user_artista.verificat and user_artista.estat == UserArtista.ESTAT_APROVAT
+    nom = user_artista.artista.nom
     _send(
-        subject=f"TopQuaranta · nova sol·licitud de gestió: {user_artista.artista.nom}",
+        subject=(
+            f"TopQuaranta · nou gestor amb enllaç personal: {nom}"
+            if fet
+            else f"TopQuaranta · nova sol·licitud de gestió: {nom}"
+        ),
         template="comptes/email_admin_nova_solicitud.html",
         context={
-            "artista_nom": user_artista.artista.nom,
+            "artista_nom": nom,
             "usuari_email": user_artista.usuari.email,
             "missatge": user_artista.sollicitud_text,
             "staff_url": f"{_site_url()}/staff/solicituds",
+            "fet": fet,
+            "actiu": user_artista.usuari.is_active,
+            "subject": "Nou gestor" if fet else "Nova sol·licitud de gestió",
         },
         to=_staff_emails(),
     )

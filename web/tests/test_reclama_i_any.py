@@ -37,9 +37,16 @@ def _registra(email, **extra):
 
 @pytest.mark.django_db
 def test_personal_link_makes_the_new_user_a_verified_manager(artista):
+    Usuari.objects.create(
+        username="s", email="staff@example.com", is_staff=True, is_active=True
+    )
+    mail.outbox.clear()
     assert _registra("a@example.com", reclama=token_reclama(artista)).status_code == 201
     ua = UserArtista.objects.get(usuari__email="a@example.com", artista=artista)
     assert ua.verificat and ua.estat == UserArtista.ESTAT_APROVAT
+    # staff are told it is done, not asked to review it
+    avis = next(m for m in mail.outbox if "Puja Amunt" in m.subject)
+    assert "nou gestor" in avis.subject and "sol·licitud" not in avis.subject
     # and the public page says the artist looks after it
     assert APIClient().get(f"/api/v1/artistes/{artista.slug}/").json()["gestionat"]
 

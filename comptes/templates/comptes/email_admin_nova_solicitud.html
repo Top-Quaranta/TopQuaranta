@@ -1,9 +1,21 @@
 {% extends "comptes/email_base.html" %}
-{% block pretitle %}Nova sol·licitud de gestió{% endblock %}
+{% block pretitle %}{% if fet %}Nou gestor{% else %}Nova sol·licitud de gestió{% endif %}{% endblock %}
 {% block content %}
 <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:900;color:#fff;margin:0 0 14px;line-height:1.2;">
-  Nova sol·licitud de gestió
+  {% if fet %}Nou gestor: {{ artista_nom }}{% else %}Nova sol·licitud de gestió{% endif %}
 </h1>
+{% if fet %}
+<p style="margin:0 0 16px;">
+  <strong style="color:#facc15;">{{ usuari_email }}</strong> ja és gestor de
+  <strong>{{ artista_nom }}</strong>: ha fet servir l'enllaç personal i
+  s'ha aprovat sol. No has de fer res.
+</p>
+{% if not actiu %}
+<p style="margin:0 0 16px;color:#d1d5db;font-size:14px;line-height:1.5;">
+  Encara ha d'obrir l'enllaç del correu d'activació per entrar per primera vegada.
+</p>
+{% endif %}
+{% else %}
 <p style="margin:0 0 16px;">
   <strong style="color:#facc15;">{{ usuari_email }}</strong> demana
   gestió de <strong>{{ artista_nom }}</strong>.
@@ -11,9 +23,10 @@
 {% if missatge %}
 <div style="border-left:3px solid #facc15;padding:10px 14px;background:#0a0a0a;color:#d1d5db;font-size:14px;line-height:1.5;margin-bottom:18px;white-space:pre-wrap;">{{ missatge }}</div>
 {% endif %}
+{% endif %}
 <p style="margin:24px 0;text-align:center;">
   <a href="{{ staff_url }}" style="display:inline-block;background:#facc15;color:#0a0a0a;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">
-    Revisar al panel staff
+    {% if fet %}Veure al panell{% else %}Revisar al panell{% endif %}
   </a>
 </p>
 {% endblock %}

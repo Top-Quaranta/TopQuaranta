@@ -9,9 +9,10 @@ For each configured `SpotifyPlaylist`:
     activa=True), ordered by ml_confianca desc, sliced into 6 non-
     overlapping chunks of 100. Mirrors the /staff/cancons workbench
     exactly (single source of truth via Canco.objects.pendents()).
-  * kind=novetats_per_verificar: a single PERMANENT work list of the 100
-    most recent unverified releases (Canco.objects.pendents() ordered by
-    data_llancament desc, NULLs last). Process A also pushes its name +
+  * kind=novetats_per_verificar: a single PERMANENT work list, «les 25 de
+    hui»: the first 25 of `music.services.cua_del_dia()` that Spotify has
+    (pending songs of approved artists; with a YouTube video first, then
+    by release date). Process A also pushes its name +
     description so the rename flows through the sanctioned pipeline.
 
 DESIGN: This command is the DISTRIBUTION half of the Process A / B
@@ -55,16 +56,19 @@ from ranking.models import TopProvisional, TopSetmanal
 NO_VERIF_WINDOW = 600
 NO_VERIF_CHUNK_SIZE = 100
 
-# Size of the permanent "Novetats per verificar" work list.
-NOVETATS_PER_VERIFICAR_SIZE = 100
+# The permanent work list is «les 25 de hui»: the same songs, in the same
+# order, as the staff page /staff/avui (`music.services.cua_del_dia`),
+# limited to the ones Spotify has. Until 2026-12-26 it was the 100 most
+# recent unverified releases under the name «Novetats per verificar».
+NOVETATS_PER_VERIFICAR_SIZE = 25
 
-# Exact name + description Process A pushes to the repurposed playlist
-# on every sync, so the rename flows through the sanctioned pipeline.
-NOVETATS_PER_VERIFICAR_NOM = "Novetats per verificar"
+# Exact name + description Process A pushes to the playlist on every
+# sync, so a rename flows through the sanctioned pipeline.
+NOVETATS_PER_VERIFICAR_NOM = "TopQuaranta · les 25 de hui"
 NOVETATS_PER_VERIFICAR_DESC = (
-    "Les 100 novetats en català més recents pendents de verificació, "
-    "ordenades per data de llançament. Llista de treball, s'actualitza "
-    "automàticament."
+    "Les cançons pendents que toca decidir avui, primer les que poden "
+    "entrar al top. Llista de treball: s'actualitza sola cada dues hores. "
+    "Es decideixen a topquaranta.cat/staff/avui."
 )
 
 
@@ -323,13 +327,14 @@ class Command(BaseCommand):
             return self._no_verif_window[start:end]
 
         if pl.kind == SpotifyPlaylist.KIND_NOVETATS_PER_VERIFICAR:
-            # Permanent work list: the most recent unverified releases by
-            # data_llancament. NULL release dates sort last so they never
-            # jump ahead of dated novetats.
+            # Permanent work list = today's share of the queue, in the
+            # page's own order, among the songs Spotify has.
+            from music.services import cua_del_dia
+
             return list(
-                Canco.objects.pendents().order_by(
-                    F("data_llancament").desc(nulls_last=True)
-                )[:NOVETATS_PER_VERIFICAR_SIZE]
+                cua_del_dia().filter(spotify__enrichment_status="found")[
+                    :NOVETATS_PER_VERIFICAR_SIZE
+                ]
             )
 
         return []

@@ -3,7 +3,7 @@
     python manage.py enviar_les_25 [--send]
 
 DRY-RUN by default. Says nothing when the queue is empty. The list and
-its order are the page's own (`web.api.staff.avui.cua_del_dia`).
+its order are the page's own (`music.services.cua_del_dia`).
 
 # Spec: docs/architecture/comptes.md
 """
@@ -18,7 +18,8 @@ from django.utils import timezone
 
 from comptes.notifications import _send, _staff_emails
 from music.models import HistorialRevisio
-from web.api.staff.avui import AUTOMATICS, cua_del_dia
+from music.services import cua_del_dia
+from web.api.staff.avui import AUTOMATICS, _url_llista
 
 
 class Command(BaseCommand):
@@ -50,6 +51,7 @@ class Command(BaseCommand):
                     "primeres": list(qs[:5]),
                     "ahir": ahir,
                     "url": f"{settings.SITE_URL}/staff/avui",
+                    "spotify_url": _url_llista(),
                 },
                 to=_staff_emails(),
             )

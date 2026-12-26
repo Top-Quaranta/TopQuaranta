@@ -599,9 +599,10 @@ def test_freq_flag_filters_playlists(auth_present, client_mock):
 def test_novetats_per_verificar_recent_by_release_and_pushes_name(
     auth_present, client_mock
 ):
-    """The repurposed permanent work list returns the most recent
-    unverified releases ordered by data_llancament desc (NULL last) and
-    pushes its exact name + description through Process A."""
+    """The permanent work list is «les 25 de hui»: pending songs of an
+    approved artist, the ones with a YouTube video first, then by
+    data_llancament desc (NULL last); it pushes its exact name +
+    description through Process A."""
     import datetime
 
     from ingesta.management.commands.actualitzar_playlists_spotify import (
@@ -609,7 +610,7 @@ def test_novetats_per_verificar_recent_by_release_and_pushes_name(
         NOVETATS_PER_VERIFICAR_NOM,
     )
 
-    artista = Artista.objects.create(nom="EXEMPLE NPV")
+    artista = Artista.objects.create(nom="EXEMPLE NPV", aprovat=True)
     album = Album.objects.create(artista=artista, nom="EXEMPLE NPV Album")
     dates = {
         1: datetime.date(2026, 6, 1),
@@ -621,7 +622,9 @@ def test_novetats_per_verificar_recent_by_release_and_pushes_name(
     for ord_idx, dl in dates.items():
         c = _make_canco(artista, album, ord_idx, ml_confianca=0.1)
         c.data_llancament = dl
-        c.save(update_fields=["data_llancament"])
+        # the oldest one already has a video: it can chart, so it leads
+        c.youtube_video_id = "vid" if ord_idx == 1 else ""
+        c.save(update_fields=["data_llancament", "youtube_video_id"])
 
     SpotifyPlaylist.objects.all().delete()  # wipe migration seeds
     SpotifyPlaylist.objects.create(
@@ -634,8 +637,8 @@ def test_novetats_per_verificar_recent_by_release_and_pushes_name(
 
     pushed = client_mock.replace_playlist_tracks.call_args_list[0].args[1]
     order = [uri.removeprefix("spotify:track:URI-ZZ00X")[-1] for uri in pushed]
-    # data_llancament desc, NULL (ord 4) last.
-    assert order == ["2", "5", "3", "1", "4"]
+    # with video first, then data_llancament desc, NULL (ord 4) last.
+    assert order == ["1", "2", "5", "3", "4"]
     # Name + description pushed through the sanctioned pipeline.
     client_mock.update_playlist_details.assert_called_once_with(
         "fake-npv", NOVETATS_PER_VERIFICAR_NOM, NOVETATS_PER_VERIFICAR_DESC

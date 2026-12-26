@@ -17,6 +17,15 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
 
 ## Fet el 26-12
 
+**Les portes i l'índex (passets 4 i 5):** `calcular_top` desa les
+posicions 41–100 a `TopPortes` (taula a banda; res públic la llig) i
+`calcular_index` (cada dia a les 12:00 UTC) ompli `IndexSetmanal`:
+visualitzacions de la setmana, cançons mesurades, cançons noves i
+artistes que debuten al top. Les visualitzacions només existeixen des de
+la setmana del 31-08 (abans no hi ha detall per vídeo). Pendent: la
+pàgina pública (passet 6) i decidir com s'explica que la suma també puja
+quan aparellem més vídeos.
+
 **Lot 1, un dia després:** uns 15 dels 20 han obert el seu enllaç (IPs
 distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús

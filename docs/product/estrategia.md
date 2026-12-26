@@ -249,13 +249,13 @@ rebutjaria 840 i en deixaria 850 a mà. Tres coses que en surten:
    passada assistida amb Claude va abans de la persona.
 3. Netejar els tops passats afectats (3 vídeos) com es va fer amb
    Siderland. ✋ confirmar que es poden tocar tops publicats.
-4. Desar el càlcul fins al lloc 100 (no només 40). *Fet quan:* la setmana
-   següent hi ha files 41–100 a la base, sense canviar res del que es veu.
+4. ~~Desar el càlcul fins al lloc 100.~~ Fet (26-12): taula a banda
+   (`TopPortes`); les primeres files, amb el top del 02-01-2027.
 
 **Tanda 2 — ensenyar que creix**
 
-5. Sèrie setmanal de l'índex: visualitzacions totals del catàleg, cançons
-   noves i artistes nous, des del 13-04-2026.
+5. ~~Sèrie setmanal de l'índex.~~ Fet (26-12): visualitzacions (només
+   des del 31-08; abans no hi ha dades), cançons noves i debuts al top.
 6. Pàgina pública `/index` amb les tres sèries i una frase que les llegeixi.
 7. Esborrany de l'informe «La música en català el 2026» amb les dades que
    ja tenim (artistes, cançons, comarques, segells). ✋ revisar-ne el to.

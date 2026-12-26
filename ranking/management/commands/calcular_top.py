@@ -17,6 +17,7 @@ from ranking.algorisme import (
 from ranking.models import (
     ConfiguracioGlobal,
     SenyalYouTube,
+    TopPortes,
     TopProvisional,
     TopSetmanal,
 )
@@ -203,6 +204,9 @@ class Command(BaseCommand):
                         TopSetmanal.objects.filter(
                             territori=territori, setmana=setmana
                         ).delete()
+                        TopPortes.objects.filter(
+                            territori=territori, setmana=setmana
+                        ).delete()
                 if territori in (TERRITORIS_AGREGATS | TERRITORIS_OPCIONALS):
                     self.stdout.write(
                         f"  No data for {territori} — cleared stale rows."
@@ -225,7 +229,12 @@ class Command(BaseCommand):
                     f"  Saved {len(top40)} provisional positions for {territori}"
                 )
             else:
-                self._save_ranking(territori, setmana, top40)
+                self._save_ranking(
+                    territori,
+                    setmana,
+                    top40,
+                    [r for r in results if r["posicio"] > 40],
+                )
                 self.stdout.write(f"  Saved {len(top40)} positions for {territori}")
 
         # Summary
@@ -257,8 +266,13 @@ class Command(BaseCommand):
                 f"  {r['posicio']:3d}  {score:7.2f}  {canvi_str:>5s}  {nom}"
             )
 
-    def _save_ranking(self, territori: str, setmana: date, rows: list[dict]) -> None:
+    def _save_ranking(
+        self, territori: str, setmana: date, rows: list[dict], portes: list[dict]
+    ) -> None:
         """Replace ranking results for (territori, setmana) with the new top 40.
+
+        `portes` are positions 41-100: stored apart in `TopPortes`, in the
+        same transaction, so the two tables always describe the same run.
 
         Each row carries (R1) the algorithm version + config snapshot and
         (R2) denormalised name snapshots for survivability across later
@@ -296,6 +310,18 @@ class Command(BaseCommand):
                     )
                 )
             TopSetmanal.objects.bulk_create(objs)
+            TopPortes.objects.filter(territori=territori, setmana=setmana).delete()
+            TopPortes.objects.bulk_create(
+                TopPortes(
+                    canco_id=r["canco_id"],
+                    territori=territori,
+                    setmana=setmana,
+                    posicio=r["posicio"],
+                    score_setmanal=r["score_setmanal"] or 0.0,
+                    weekly_plays=r.get("weekly_plays"),
+                )
+                for r in portes
+            )
 
     def _save_provisional(self, territori: str, rows: list[dict]) -> None:
         """Replace provisional ranking for a territory.

@@ -622,6 +622,58 @@ class TopSetmanal(models.Model):
         return f"#{self.posicio} {nom} ({self.territori}) — {self.setmana}"
 
 
+class TopPortes(models.Model):
+    """Positions 41-100 of a weekly top: computed, never published.
+
+    A table of its own and not more rows in `TopSetmanal`: every reader of
+    the archive (past-top penalty, year pages, "weeks at the top", social)
+    takes a row there to mean "was in the top 40". Keeping the tail apart
+    means none of them has to learn otherwise. This is working data to
+    tell an artist how close they came, not archive: it dies with the song.
+    """
+
+    canco = models.ForeignKey(Canco, on_delete=models.CASCADE, related_name="portes")
+    territori = models.CharField(max_length=4)
+    setmana = models.DateField()
+    posicio = models.PositiveSmallIntegerField()
+    score_setmanal = models.FloatField()
+    weekly_plays = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        unique_together = [("canco", "territori", "setmana")]
+        ordering = ["territori", "setmana", "posicio"]
+        indexes = [models.Index(fields=["territori", "setmana", "posicio"])]
+
+    def __str__(self) -> str:
+        return f"#{self.posicio} {self.canco} ({self.territori}) — {self.setmana}"
+
+
+class IndexSetmanal(models.Model):
+    """One row per week: how much the catalogue was watched and how it grew.
+
+    Recomputed whole by `calcular_index` (see `ranking/index.py`), because
+    a song approved today changes the weeks it was already being watched.
+    """
+
+    setmana = models.DateField(unique=True)
+    # Views of the week the top measured (Saturday to Saturday), summed
+    # over every verified song with a comparable pair of snapshots. NULL
+    # before 2026-08: there is no per-video history to compute it from.
+    visualitzacions = models.BigIntegerField(null=True)
+    # How many songs that sum covers. Without it a rise in views cannot
+    # be told from a rise in what we measure.
+    cancons_mesurades = models.PositiveIntegerField(default=0)
+    cancons_noves = models.PositiveIntegerField(default=0)
+    artistes_debut = models.PositiveIntegerField(default=0)
+    calculat_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["setmana"]
+
+    def __str__(self) -> str:
+        return f"Índex {self.setmana}"
+
+
 class TopProvisional(models.Model):
     """
     Rolling daily ranking. Recalculated every day at 07:00.

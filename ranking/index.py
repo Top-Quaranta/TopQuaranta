@@ -1,0 +1,94 @@
+"""The weekly index: is the catalogue watched more, and does it grow?
+
+Three series, one row per week (`IndexSetmanal`):
+
+- `visualitzacions`: views of the week the top measured, summed over
+  every verified song. Same function the ranking uses, read on the same
+  day (the Saturday), so the index and the top never disagree on a week.
+  `cancons_mesurades` travels with it: the sum grows when the audience
+  grows AND when we match more videos, and only the count tells which.
+- `cancons_noves`: verified songs released that week.
+- `artistes_debut`: artists whose first week ever in any top is this one.
+  Not "first release": the catalogue only reaches back to 2025, so the
+  first release we hold says when we started looking, not when they did.
+
+Everything is recomputed on each run: approving a song today changes the
+weeks it was already being watched.
+
+# Spec: docs/architecture/ranking.md
+"""
+
+from __future__ import annotations
+
+import datetime
+
+from django.db import transaction
+from django.db.models import Min
+
+from music.models import Canco
+from ranking import senyal_youtube
+from ranking.models import IndexSetmanal, TopSetmanal
+
+# First published top. The index has nothing to say before it.
+PRIMERA_SETMANA = datetime.date(2026, 4, 13)
+# The top is computed on Saturday: Monday + 5.
+DIA_DEL_TOP = 5
+
+
+def setmanes_completes(today: datetime.date) -> list[datetime.date]:
+    """Mondays from the first top up to the last week whose Saturday has passed."""
+    out, setmana = [], PRIMERA_SETMANA
+    while setmana + datetime.timedelta(days=DIA_DEL_TOP) <= today:
+        out.append(setmana)
+        setmana += datetime.timedelta(days=7)
+    return out
+
+
+def calcular(today: datetime.date | None = None) -> list[IndexSetmanal]:
+    """Recompute and store every complete week. Returns the rows, oldest first."""
+    today = today or datetime.date.today()
+    setmanes = setmanes_completes(today)
+    verificades = list(
+        Canco.objects.filter(verificada=True).values_list(
+            "pk", "data_llancament", "artista_id"
+        )
+    )
+    ids = [pk for pk, _, _ in verificades]
+
+    # {Monday: songs released Monday..Sunday}
+    noves: dict[datetime.date, int] = {}
+    for _, llancament, _ in verificades:
+        if llancament:
+            dilluns = llancament - datetime.timedelta(days=llancament.weekday())
+            noves[dilluns] = noves.get(dilluns, 0) + 1
+
+    # {Monday: artists whose first top row is that week}. Collaborators
+    # are not counted: a row in the top names its main artist.
+    debuts: dict[datetime.date, int] = {}
+    for fila in (
+        TopSetmanal.objects.filter(canco__isnull=False)
+        .values("canco__artista_id")
+        .annotate(primera=Min("setmana"))
+    ):
+        debuts[fila["primera"]] = debuts.get(fila["primera"], 0) + 1
+
+    files = []
+    for setmana in setmanes:
+        vistes = senyal_youtube.visualitzacions_setmanals(
+            ids, setmana + datetime.timedelta(days=DIA_DEL_TOP)
+        )
+        files.append(
+            IndexSetmanal(
+                setmana=setmana,
+                # No comparable snapshots at all is "we do not know",
+                # never "nobody watched".
+                visualitzacions=round(sum(vistes.values())) if vistes else None,
+                cancons_mesurades=len(vistes),
+                cancons_noves=noves.get(setmana, 0),
+                artistes_debut=debuts.get(setmana, 0),
+            )
+        )
+    with transaction.atomic():
+        IndexSetmanal.objects.all().delete()
+        IndexSetmanal.objects.bulk_create(files)
+    return files

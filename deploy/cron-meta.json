@@ -261,6 +261,11 @@
     "max_age_hours": 26,
     "skip_concern": 1
   },
+  "calcular_index": {
+    "frequency_label": "Cada dia 12:00",
+    "max_age_hours": 26,
+    "skip_concern": 1
+  },
   "enviar_les_25": {
     "frequency_label": "Feiners 07:15",
     "max_age_hours": 80,

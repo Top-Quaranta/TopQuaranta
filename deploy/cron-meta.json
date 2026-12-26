@@ -260,5 +260,10 @@
     "frequency_label": "Cada nit 02:45",
     "max_age_hours": 26,
     "skip_concern": 1
+  },
+  "enviar_les_25": {
+    "frequency_label": "Feiners 07:15",
+    "max_age_hours": 80,
+    "skip_concern": 1
   }
 }

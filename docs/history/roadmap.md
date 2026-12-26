@@ -22,6 +22,16 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
+**«Les 25 de hui» (26-12):** entren unes 270 cançons per setmana i, amb
+les regles automàtiques, unes 108 necessiten una persona (22 per dia
+feiner). `/staff/avui` serveix la ració diària com una llista de
+reproducció: fragment d'àudio fresc, «és en català / no ho és / no ho sé»
+(tecles A, R, S), primer les que ja tenen vídeo i poden entrar al top, i
+sense mostrar la classe del classificador perquè cada decisió sigui una
+etiqueta neta. Correu a staff de dilluns a divendres a les 07:15 UTC
+(`enviar_les_25`). **Pendent:** veure si l'hàbit s'aguanta dues setmanes;
+decidir què es fa amb el correu diari antic.
+
 **Estudi de puntuació única (26-12):** una sola puntuació (àudio + historial
 de l'artista) decidiria sola el 71 % a un 99 % d'encert, contra el 54 % de
 les regles d'avui; el classificador actual hi aporta molt poc. Detall i

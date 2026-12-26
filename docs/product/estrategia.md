@@ -180,17 +180,26 @@ decisió o parlar amb algú), la resta es poden fer sols.
 El 26-12 hi ha 3.504 cançons d'artistes aprovats pendents de decidir (la
 meitat fa més d'un mes que esperen) i un correu diari que no es llegeix.
 Una cançó que no s'aprova no pot entrar al top: és la mesura, no un
-tràmit. Què diuen les 9.900 decisions ja preses a mà:
+tràmit. Ja hi ha una regla automàtica: si l'àudio es detecta com a català
+amb probabilitat superior a 0,90 i l'artista és aprovat, la cançó s'aprova
+sola (`auto_whisper`, 1.661 fins ara). Què diuen les decisions preses **a
+mà** (sense comptar les automàtiques) sobre ampliar-ho:
 
-| Què diu el sistema | Aprovades | Rebutjades | Pendents avui |
+| Què diu el sistema | Aprovades a mà | Rebutjades a mà | Pendents avui |
 |---|---|---|---|
-| Àudio detectat com a català, amb seguretat ≥ 0,8 | 3.804 | 2 | 110 |
-| Classe C i àudio detectat en una altra llengua, ≥ 0,8 | 17 | 2.792 | 1.635 |
+| Àudio català, probabilitat 0,80–0,90 | 290 | 4 | 110 |
+| Classe C i àudio en una altra llengua, ≥ 0,80 | 21 | 2.886 | 1.635 |
 | Tota la resta (dubtoses de veritat) | — | — | unes 1.760 |
 
-0a. ✋ Decidir si aquestes dues regles poden decidir soles. La primera
-    s'equivoca 1 de cada 1.900 vegades; la segona, 1 de cada 165, i un
-    rebuig és més difícil de desfer.
+(Una primera versió d'aquesta taula barrejava decisions automàtiques amb
+manuals i donava la primera regla per molt més segura del que és.)
+
+0a. ✋ Decidir dues coses. *Baixar el llindar d'aprovació de 0,90 a 0,80:*
+    resol 110 cançons i s'equivoca 1 de cada 74 vegades; l'error és greu
+    (una cançó en castellà o italià al top). *Rebuig automàtic de classe C
+    amb àudio en una altra llengua:* resol 1.635 i s'equivoca 1 de cada
+    138; l'error és perdre una cançó en català, i el gestor la pot
+    reclamar.
 0b. Aplicar-les cada nit, amb registre de cada decisió automàtica i un
     botó per desfer-la.
 0c. Les dubtoses: una passada setmanal assistida (Claude proposa amb el

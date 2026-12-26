@@ -94,3 +94,21 @@ def test_without_a_previous_push_there_is_nothing_to_compare(llista):
     pl.save(update_fields=["ultim_contingut"])
     assert decidir_des_de_la_llista(Fals(ara=["s1"], escoltades=["s1"]), pl) is None
     assert {_estat(c) for c in cs} == {"pendent"}
+
+
+def test_playlist_reading_uses_the_items_endpoint_and_both_entry_shapes():
+    """Spotify answers 403 on /tracks for this app; /items carries each
+    entry under `item` (older responses under `track`)."""
+    from unittest import mock
+
+    from ingesta.clients.spotify import UserSpotifyClient
+
+    c = UserSpotifyClient(auth=None, throttle_s=0)
+    resposta = mock.Mock()
+    resposta.json.return_value = {
+        "items": [{"item": {"id": "a"}}, {"track": {"id": "b"}}, {"item": None}],
+        "next": None,
+    }
+    with mock.patch.object(c, "_request", return_value=resposta) as req:
+        assert c.playlist_track_ids("pl") == ["a", "b"]
+    assert req.call_args.args[1] == "/playlists/pl/items"

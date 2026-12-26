@@ -169,6 +169,90 @@ comparació any contra any)
 gestors, 8 segells, 500 concerts a l'agenda, un mitjà que ens cita cada
 setmana, i l'índex publicat 52 setmanes seguides.
 
+## 4 bis. Passets
+
+Cada passet cap en una sessió i deixa alguna cosa que es pot veure. Estan
+en l'ordre en què els faríem; els marcats amb ✋ necessiten Miquel (una
+decisió o parlar amb algú), la resta es poden fer sols.
+
+**Tanda 1 — la mesura no pot fallar**
+
+1. Llistar els 143 vídeos compartits i classificar-los: mateixa cançó
+   reeditada, versió amb convidat, o error d'assignació.
+2. Regla al càlcul: un vídeo compta per a una sola cançó (la més antiga
+   amb aquell vídeo). *Fet quan:* cap top nou té dues entrades amb el
+   mateix vídeo, amb test.
+3. Netejar els tops passats afectats (3 vídeos) com es va fer amb
+   Siderland. ✋ confirmar que es poden tocar tops publicats.
+4. Desar el càlcul fins al lloc 100 (no només 40). *Fet quan:* la setmana
+   següent hi ha files 41–100 a la base, sense canviar res del que es veu.
+
+**Tanda 2 — ensenyar que creix**
+
+5. Sèrie setmanal de l'índex: visualitzacions totals del catàleg, cançons
+   noves i artistes nous, des del 13-04-2026.
+6. Pàgina pública `/index` amb les tres sèries i una frase que les llegeixi.
+7. Esborrany de l'informe «La música en català el 2026» amb les dades que
+   ja tenim (artistes, cançons, comarques, segells). ✋ revisar-ne el to.
+8. Publicar l'informe i preparar-ne la nota per a mitjans. ✋ a qui s'envia.
+
+**Tanda 3 — a les portes i l'espenteta**
+
+9. Anàlisi: què distingeix les cançons que entren de les que es queden
+   entre el 41 i el 100 (vídeo propi, dia de publicació, col·laboració,
+   canal reclamat). Sortida: un document curt amb xifres.
+10. Al tauler del gestor: «aquesta setmana has quedat el N; t'han faltat
+    X visualitzacions».
+11. Llista «què li falta al teu perfil per comptar bé», calculada.
+12. Correu setmanal per al gestor que queda entre el 41 i el 60.
+
+**Tanda 4 — segells**
+
+13. Seguiment del pilot (enviat el 26-12 a Propaganda pel Fet!,
+    Produccions Blau i Delirics): qui contesta, qui obre la pàgina.
+14. Compte de segell: un usuari, molts artistes, aprovats un a un des del
+    panell amb un sol clic per artista.
+15. Comparar el catàleg de Spotify amb el de Deezer per artista i llistar
+    el que no ens arriba.
+16. Mostrar-ho al gestor i al segell («no són a Deezer»).
+17. Segona tanda de segells: Música Global, Bankrobber, U98, Montebello i
+    Guspira. ✋ trobar contacte dels dos últims.
+
+**Tanda 5 — el directe**
+
+18. Model `Concert` i formulari per al gestor (data, municipi, sala,
+    enllaç). Surt a la fitxa de l'artista.
+19. Agenda pública setmanal i concerts al mapa; exportació en dades
+    obertes.
+20. ✋ Escriure a Altaveu i a Viasona proposant l'intercanvi.
+21. Importar l'agenda cultural de la Generalitat casant títols amb el
+    catàleg; revisar a mà les primeres cent coincidències.
+22. Taula de festivals (uns 100) a partir de Wikidata; fitxa i mapa.
+23. Cartells: quins artistes del catàleg toquen a cada festival, i el
+    percentatge de música en català. ✋ curadoria manual, decidir quanta.
+24. Calendari de concursos i ajuts (unes 30 convocatòries) i avís als
+    gestors quan se n'obre una.
+
+**Tanda 6 — col·laboracions i nexe**
+
+25. Anàlisi: una col·laboració porta més visualitzacions? A qui? Document
+    curt amb xifres.
+26. «Grups propers» al tauler: mateixa comarca o veïna, mida semblant,
+    amics de col·laboradors. ✋ públic o només per al gestor.
+27. Directori per comarca.
+28. Missatges entre gestors verificats.
+
+**Tanda 7 — abast**
+
+29. Targeta setmanal per artista («aquesta setmana, al lloc N») per
+    compartir.
+30. Giny incrustable del top per a webs de mitjans.
+31. Nota setmanal automàtica el dissabte. ✋ a quins mitjans.
+
+Les tandes 1 i 2 van primer perquè sostenen tota la resta; la 3 i la 4 són
+les que donen motius per ser gestor; la 5 és la més llarga i la que més
+depèn d'altres.
+
 ## 5. Què no farem
 
 - Tops per gènere mentre no sapiguem definir gèneres.

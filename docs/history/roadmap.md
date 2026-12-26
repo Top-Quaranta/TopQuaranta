@@ -22,6 +22,17 @@ distintes al registre de Caddy; la xifra és aproximada) i ningú s'ha
 registrat. Respostes: agraïments (Julen, CAR, a més dels d'ahir). L'embús
 és entre veure la pàgina i donar-se d'alta, no en obrir l'enllaç.
 
+**Pilot de segells enviat (26-12):** correu des d'info@topquaranta.cat
+(pel relleu del servidor, amb còpia oculta a la mateixa bústia) a
+Propaganda pel Fet!, Produccions Blau i Delirics, amb la pàgina de l'any
+del segell i l'oferta d'un compte per a tot el catàleg. Les respostes
+arribaran a info@.
+
+**Pàgina de l'any:** mesos a l'eix de la gràfica i cançons en taula, també
+a la pàgina de segell (#646). El selector de top només mostra els tops on
+l'artista ha estat. Els passos següents són els «passets» de
+`docs/product/estrategia.md` §4 bis.
+
 **Primera alta amb enllaç personal:** Alba Morena (lot 2), 25 minuts
 després de rebre el missatge, amb el formulari d'un sol correu. Va quedar
 gestora a l'instant; el correu a staff deia «nova sol·licitud» i semblava

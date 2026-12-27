@@ -61,6 +61,11 @@ urlpatterns = [
         name="manteniment_routine_video",
     ),
     path(
+        "manteniment-routine/part/",
+        manteniment_routine.part,
+        name="manteniment_routine_part",
+    ),
+    path(
         "landing-routine/brief/",
         landing_routine.brief,
         name="landing_routine_brief",

@@ -31,9 +31,11 @@ Django-side error pages and RSS feeds. -->
 - **A proposal's Deezer field takes the number, the profile URL or Deezer's share link (only `link.deezer.com` / `deezer.page.link` are ever fetched), and an ID Deezer positively says does not exist is refused; if Deezer is unreachable the proposal goes through.** Why: 2026-12-24 an artist who only had the share link typed a number that was no Deezer ID and the proposal reached staff pointing at nobody. Guarded by: `web/tests/test_proposta_deezer.py`.
 - **`/staff/artistes/afins` is derived, never stored: every column is counted from the table that already records the interaction (`InvitacioColaboracioIG`, `SondaStoryIG`, `SenyalDM`, `UserArtista`, `PropostaArtista`), and an artist with no positive signal is not listed. The order is `proximitat`: each interaction's weight halved every 180 days, so recency beats volume.** Guarded by: `web/tests/test_staff_artistes_afins.py`.
 
-- **The daily maintenance routine sees production through two endpoints
-  only** (`manteniment-routine/brief/` read, `manteniment-routine/video/`
-  write; bearer `NEWSLETTER_ROUTINE_TOKEN`). The write settles one
+- **The daily maintenance routine sees production through three
+  endpoints only** (`manteniment-routine/brief/` read,
+  `manteniment-routine/video/` write, `manteniment-routine/part/` mails
+  its plain-text report to staff, whose address it never learns; bearer
+  `NEWSLETTER_ROUTINE_TOKEN`). The write settles one
   doubtful video — on a song of that video's artist, or on none — demands
   the reason, and is audited `via="rutina"`. It can do nothing a person
   could not do at `/staff/videos-dubtosos`. Guarded by:

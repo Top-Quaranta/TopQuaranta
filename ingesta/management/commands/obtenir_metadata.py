@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from ingesta.caducitat import caducitat_cutoff, is_caducat
 from ingesta.clients import deezer
+from ingesta.reedicions import data_alta
 from music.constants import DIES_CADUCITAT
 from music.models import Album, Artista, ArtistaDeezer, Canco, HistorialRevisio
 from music.titlecase_catala import normalize_apostrophes
@@ -520,6 +521,32 @@ class Command(BaseCommand):
                 isrc_check or "—",
             )
             return False
+
+        # The door for re-issues (`ingesta/reedicions.py`): a new song is
+        # born with the recording's original date, and is not born at all
+        # if that is past the window. An existing row never gets younger.
+        if will_be_insert:
+            defaults["data_llancament"] = data_alta(album.data_llancament, isrc_check)
+            if is_caducat(defaults["data_llancament"], caducitat_cutoff()):
+                logger.info(
+                    "Skipping track «%s» (deezer_id=%s isrc=%s) — re-issue of a "
+                    "recording from %s.",
+                    data.get("title", "?"),
+                    data["id"],
+                    isrc_check,
+                    defaults["data_llancament"],
+                )
+                return False
+        else:
+            vella = (
+                Canco.objects.filter(deezer_id=data["id"])
+                .values_list("data_llancament", flat=True)
+                .first()
+            )
+            if vella and (
+                not defaults["data_llancament"] or vella < defaults["data_llancament"]
+            ):
+                defaults["data_llancament"] = vella
 
         # ISRC collisions on Deezer are routine and harmless: a single
         # is reissued inside a full album, or a featuring track is

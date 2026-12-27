@@ -25,6 +25,25 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
 
 ---
 
+## Fet el 27-12
+
+- **El part de la rutina per correu** (#667): la rutina diària envia 1-3
+  línies en text pla a staff. Comprovat: ha arribat.
+- **Recordatori d'activació** (#668, #669): un correu per compte, als
+  comptes que fa entre 7 i 30 dies que no s'han activat.
+- **Una cançó compta des de la primera publicació de la gravació.** Abans
+  comptàvem la data del llançament de Deezer que havíem ingerit: un senzill
+  de l'octubre del 2025 dins d'un disc de l'abril del 2026 era «nou». Ara
+  la ingesta pregunta a Deezer per l'ISRC en crear la cançó, i
+  `detectar_reedicions --aplicar` corregeix les que ja teníem (360 de
+  3.492; 302 passen de l'any i deixen de ser elegibles; 15 eren en algun
+  top, entre elles «Les Coses Senzilles» de Ginestà, Catalunya 4). Els tops
+  publicats no es toquen. El registre de dates antigues és a
+  `/var/log/topquaranta/reedicions-aplicades.txt`.
+- **Pendent:** la pista de YouTube i la fitxa germana només les veu
+  l'informe, no la porta; convé tornar a passar `detectar_reedicions` de
+  tant en tant. Escoltar «Cuando sale el sol (Live)» (pot ser en castellà).
+
 ## Fet el 26-12
 
 **Les portes i l'índex (passets 4 i 5):** `calcular_top` desa les

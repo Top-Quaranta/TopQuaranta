@@ -24,3 +24,11 @@ def _bypass_singleton_lock():
 
     with patch("music.locks.SingletonLock", _noop_lock):
         yield
+
+
+@pytest.fixture(autouse=True)
+def _no_deezer_isrc_lookup():
+    """The re-issue door (`ingesta/reedicions.data_alta`) asks Deezer for
+    every new song; no test may reach the network for it."""
+    with patch("ingesta.clients.deezer.get_release_date_by_isrc", return_value=None):
+        yield

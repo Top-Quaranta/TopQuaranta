@@ -30,6 +30,8 @@ def _make_artista(
 
 
 RECENT = date.today() - timedelta(days=30)
+# An ISRC assigned this year: one from 2012 would be a re-issue (the door).
+ISRC = f"ES000{date.today():%y}34567"
 
 MOCK_ALBUM = {
     "id": 100,
@@ -43,7 +45,7 @@ MOCK_TRACK = {
     "id": 500,
     "title": "Cançó 1",
     "duration": 200,
-    "isrc": "ES0001234567",
+    "isrc": ISRC,
     "artist_id": 98469,
     "artist_name": "Zoo",
 }
@@ -68,7 +70,7 @@ class TestIngestarMetadataDeezer:
         assert Canco.objects.count() == 1
         canco = Canco.objects.first()
         assert canco.nom == "Cançó 1"
-        assert canco.isrc == "ES0001234567"
+        assert canco.isrc == ISRC
         assert canco.deezer_id == 500
 
     @patch("ingesta.management.commands.obtenir_metadata.deezer")
@@ -101,7 +103,7 @@ class TestIngestarMetadataDeezer:
             nom="Old Track",
             album=album,
             artista=artista,
-            isrc="ES0001234567",
+            isrc=ISRC,
         )
 
         mock_deezer.search_artist.return_value = {"id": 98469, "name": "ZOO"}
@@ -124,7 +126,7 @@ class TestIngestarMetadataDeezer:
                     "id": 901,
                     "title": "Match",
                     "duration": 180,
-                    "isrc": "ES0001234567",
+                    "isrc": ISRC,
                     "artist_id": 98469,
                     "artist_name": "Zoo",
                 }

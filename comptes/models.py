@@ -374,6 +374,9 @@ class PerfilUsuari(models.Model):
     # or explicitly dismisses it; used by the React AuthContext to know
     # whether to auto-route to /onboarding on first session.
     onboarding_complet = models.BooleanField(default=False)
+    # Set when `recordar_activacio` re-sends the activation mail: one
+    # reminder per account, ever.
+    recordatori_activacio_at = models.DateTimeField(null=True, blank=True)
 
     # ── Legal consent tracking (Sprint J) ──
     # Recorded on registration. We store the version of the legal docs

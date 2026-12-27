@@ -266,6 +266,16 @@ def get_album_tracks(album_id: int) -> list[dict]:
     return tracks
 
 
+def get_release_date_by_isrc(isrc: str) -> date | None:
+    """Release date of the track Deezer answers for this ISRC. It is
+    often the first publication of the recording (a 2023 single), not
+    the re-issue we ingested (the 2026 album that includes it)."""
+    if not isrc:
+        return None
+    data = _get(f"{API_BASE}/track/isrc:{isrc}")
+    return _parse_date(data.get("release_date", "")) if data else None
+
+
 def _parse_date(date_str: str) -> date | None:
     """Parse YYYY-MM-DD date string."""
     if not date_str:

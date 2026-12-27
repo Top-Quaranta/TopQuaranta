@@ -40,6 +40,23 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   top, entre elles «Les Coses Senzilles» de Ginestà, Catalunya 4). Els tops
   publicats no es toquen. El registre de dates antigues és a
   `/var/log/topquaranta/reedicions-aplicades.txt`.
+- **Lot 2 mesurat (27-12, un dia després):** les 20 pàgines de l'any han
+  tingut visites humanes des de l'enviament (entre 1 i 7 cadascuna, segons
+  `MetricaEsdeveniment`; no sabem separar-ne les nostres) i 2 altes amb
+  enllaç (Alba Morena, Leonmanso), cap activada encara. El lot 1 en va fer
+  0 de 20. El registre de Caddy només guarda un dia: les IP distintes s'han
+  de comptar l'endemà o es perden. Respostes d'Instagram: no mirades.
+- **Lot 3, llista preparada i NO enviada** (decidir el 4-1). Dels afins que
+  queden quasi cap ha entrat al top enguany, així que el criteri passa a
+  ser: al top del 2026, sense gestor, amb Instagram, i de mida que porte el
+  compte ell mateix. Rock per Xics, Max Navarro, Tardor, ROMÀNTIC DIMONI,
+  Socunbohemio, Ouineta, NAINA, Malifeta, Flashy Ice Cream, Sandra Monfort,
+  Maria Jaume, Rudymentari, Quinto, Abril., Fades, Xanguito, Suc i Sopes,
+  Plan-et, K-Zu i Júlia Colom. Fora a posta: els grans amb agència (La
+  Fúmiga, Miki Núñez, The Tyets, 31 FAM, Doctor Prats…), que toquen pel
+  front dels segells. NAINA, Quinto, Maria Jaume i Suc i Sopes perden
+  cançons del top el 2-1 pel canvi de dates: millor escriure'ls després.
+  Queden 167 candidats amb aquest criteri.
 - **Pendent:** la pista de YouTube i la fitxa germana només les veu
   l'informe, no la porta; convé tornar a passar `detectar_reedicions` de
   tant en tant. Escoltar «Cuando sale el sol (Live)» (pot ser en castellà).

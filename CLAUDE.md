@@ -18,6 +18,8 @@ case. Policy: `docs/policies/conventions.md` §Documentation.
   `docs/archive/`.
 - **`docs/ops/runbook.md`** — the 3 a.m. procedures: deploy, health,
   restore, Caddy multi-tenant, secrets, mail, backups.
+- **`docs/product/pla.md`** — what is open NOW (three fronts, monthly
+  focus); it overrides the step list in `docs/product/estrategia.md`.
 - **`docs/product/definition.md`** — què compta com a música en català.
   **`MANIFEST.md`** — mission, no-goals. **`LICENSE-DATA.md`** — CC BY 4.0.
 - **`docs/history/roadmap.md`** — estat actual + pendents (update at the

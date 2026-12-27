@@ -234,6 +234,12 @@
     "skip_concern": 1,
     "description": "Correu setmanal als gestors verificats: entrades noves a qualsevol top (global o territorial), número 1 nou i fites de setmanes. La primera vegada que un artista entra a un top, també avisa qui el va proposar (si no n'és el gestor). Un sol avís per persona, artista i setmana."
   },
+  "recordar_activacio": {
+    "frequency_label": "Cada dia 10:15",
+    "max_age_hours": 26,
+    "skip_concern": 1,
+    "description": "Reenvia una sola vegada el correu d'activació als comptes creats fa 7 dies que encara no s'han activat."
+  },
   "avisar_gestors_activitat": {
     "frequency_label": "Cada dia 10:45 i 16:30",
     "max_age_hours": 26,

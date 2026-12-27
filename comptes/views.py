@@ -24,6 +24,7 @@ import logging
 from io import BytesIO
 
 import qrcode
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
@@ -143,13 +144,16 @@ def registre(request: HttpRequest) -> HttpResponse:
     return render(request, "comptes/registre.html", {"form": form})
 
 
-def _send_verification_email(request: HttpRequest, user) -> None:
-    """Send HTML + plain-text email with activation link."""
+def _send_verification_email(request: HttpRequest | None, user) -> None:
+    """Send HTML + plain-text email with activation link. `request` is
+    None when a cron sends it (the 7-day reminder): the link is then
+    built on `SITE_URL`."""
     from django.template.loader import render_to_string
 
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = email_verification_token.make_token(user)
-    link = request.build_absolute_uri(f"/compte/activar/{uid}/{token}/")
+    cami = f"/compte/activar/{uid}/{token}/"
+    link = request.build_absolute_uri(cami) if request else settings.SITE_URL + cami
     subject = "TopQuaranta · activa el teu compte"
     ctx = {"link": link, "subject": subject}
     html_body = render_to_string("comptes/email_activacio.html", ctx)

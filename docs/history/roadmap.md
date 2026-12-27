@@ -57,6 +57,20 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   front dels segells. NAINA, Quinto, Maria Jaume i Suc i Sopes perden
   cançons del top el 2-1 pel canvi de dates: millor escriure'ls després.
   Queden 167 candidats amb aquest criteri.
+- **Lots 3, 4 i 5 preparats (60 artistes), NO enviats.** Text i enllaç
+  personal de cadascú a `data/lots-3-4-5.md` (fora de git: els enllaços
+  donen la gestió del perfil; caduquen cap al 25-02-2027; si cal
+  regenerar-los, `enllac_reclama --any 2026 <slug>`). Lot 3: el de dalt.
+  Lot 4: El Diluvi, Banda Neon, Smoking Souls, Al·lèrgiques Al Pol·len,
+  Ivan Herzog, dani6ix & IZZKID, Renaldo & Clara, Ritual Nepal, Sanisidro,
+  Maria Hein, Triquell, Tebals, Remei de Ca la Fresca, Markos, Negre, Sofia
+  Coll, Nastallat, AnimalPersona, Rokyo, Dan Peralbo i El Comboi. Lot 5:
+  Lespurna, Elies Monxolí, Xavi Sarrià, Mar Pujol, Seserino, Ánimos Parrec,
+  Marasme, Mushkaa, Sexenni, Faixa, Still Ill, Andreu Valor, Anna Andreu,
+  Vittara, Svetlana, Cookah P, Ven'nus, Mon DJ, Llum, Blu Boi. Abans
+  d'enviar: comprovar que cap ha passat a tindre gestor.
+- **Pesta Puta:** ens van escriure pel disc «Bubotes»; contestat el 27-12
+  amb l'enllaç personal. Instagram guardat a la fitxa.
 - **Pendent:** la pista de YouTube i la fitxa germana només les veu
   l'informe, no la porta; convé tornar a passar `detectar_reedicions` de
   tant en tant. Escoltar «Cuando sale el sol (Live)» (pot ser en castellà).

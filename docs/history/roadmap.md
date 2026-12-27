@@ -69,6 +69,17 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   Marasme, Mushkaa, Sexenni, Faixa, Still Ill, Andreu Valor, Anna Andreu,
   Vittara, Svetlana, Cookah P, Ven'nus, Mon DJ, Llum, Blu Boi. Abans
   d'enviar: comprovar que cap ha passat a tindre gestor.
+- **Lot 3 enviat el 27-12 al vespre (19 de 20), un per un i a mida.**
+  Cada missatge porta les xifres pròpies de l'artista (setmanes seguides,
+  setmanes entre els deu primers, posició d'aquesta setmana quan era
+  bona) en lloc del text únic; als que tenen agència a la bio, «i el seu
+  equip». No s'ha enviat a Flashy Ice Cream: el compte guardat
+  (@flashyicecream) és un compte buit, cal trobar el bo. A NAINA, Quinto,
+  Maria Jaume i Suc i Sopes no se'ls diu la posició actual (perden cançons
+  el 2-1 pel canvi de dates). A cap conversa hi havia missatges seus:
+  només invitacions i mencions automàtiques nostres. Mesurar l'endemà
+  (el registre de Caddy només guarda un dia). Lots 4 i 5: pendents, en
+  dies diferents per no enviar 60 missatges amb enllaç en una nit.
 - **Pesta Puta:** ens van escriure pel disc «Bubotes»; contestat el 27-12
   amb l'enllaç personal. Instagram guardat a la fitxa.
 - **Pendent:** la pista de YouTube i la fitxa germana només les veu

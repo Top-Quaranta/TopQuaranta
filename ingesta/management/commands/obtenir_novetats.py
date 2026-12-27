@@ -13,6 +13,7 @@ from ingesta.management.commands.obtenir_metadata import (
     DEEZER_CACHE_FIELDS,
     populate_deezer_metadata,
 )
+from ingesta.reedicions import data_alta
 from music.constants import DIES_CADUCITAT
 from music.ml import classificar_i_guardar
 from music.models import Album, Artista, ArtistaDeezer, Canco, HistorialRevisio
@@ -613,6 +614,20 @@ class Command(BaseCommand):
             )
             return False
 
+        # The door for re-issues: born with the recording's original date,
+        # or not born if that is past the window (`ingesta/reedicions.py`).
+        naixement = data_alta(album.data_llancament, isrc)
+        if is_caducat(naixement, cutoff):
+            logger.info(
+                "Skipping track «%s» (deezer_id=%s isrc=%s) — re-issue of a "
+                "recording from %s.",
+                track_data.get("title", "?"),
+                dz_id,
+                isrc,
+                naixement,
+            )
+            return False
+
         try:
             canco = Canco.objects.create(
                 deezer_id=dz_id,
@@ -626,7 +641,7 @@ class Command(BaseCommand):
                 ),
                 isrc=isrc,
                 preview_url=track_data.get("preview", ""),
-                data_llancament=album.data_llancament,
+                data_llancament=naixement,
                 verificada=False,
             )
         except IntegrityError:

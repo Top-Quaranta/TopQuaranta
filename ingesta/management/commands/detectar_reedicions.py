@@ -1,11 +1,13 @@
 """List the live songs whose recording is older than its release date.
 
-Report only: it changes nothing. Applying the original date is a
-separate decision, because `netejar_caducades` physically deletes a song
-the night its date falls out of the window.
+Without `--aplicar` it only reports. With it, each listed song gets its
+original date: the ones past the window stop being eligible for the next
+top (the row stays, so the ISRC keeps the re-issue from coming back). The
+printed lines (old → new date) are the undo record: keep the log.
 
     detectar_reedicions              # every live song, asks Deezer per ISRC
     detectar_reedicions --sense-deezer   # only what we already hold
+    detectar_reedicions --aplicar
 
 # Spec: docs/architecture/ingesta.md
 """
@@ -16,6 +18,7 @@ import datetime
 from collections import Counter, defaultdict
 
 from django.core.management.base import BaseCommand
+from django.db import transaction
 
 from ingesta.caducitat import caducitat_cutoff
 from ingesta.clients import deezer
@@ -29,10 +32,11 @@ def _titol(nom: str) -> str:
 
 
 class Command(BaseCommand):
-    help = "Informa de les cançons vives que són reedicions (no canvia res)."
+    help = "Informa de les cançons vives que són reedicions; --aplicar les corregeix."
 
     def add_arguments(self, parser):
         parser.add_argument("--sense-deezer", action="store_true")
+        parser.add_argument("--aplicar", action="store_true")
 
     def handle(self, *args, **opts) -> None:
         avui = datetime.date.today()
@@ -95,6 +99,11 @@ class Command(BaseCommand):
                 f"{original}\t{senyal}\t{'CADUCA' if caduca else 'baixa'}"
                 f"\t{', '.join(al_top.get(c.pk, []))}"
             )
+        if opts["aplicar"]:
+            with transaction.atomic():
+                for c, original, _senyal, _caduca in files:
+                    Canco.objects.filter(pk=c.pk).update(data_llancament=original)
+            self.stdout.write(f"Aplicades: {len(files)}")
         self.stdout.write(
             f"Vives: {len(vives)} · reedicions: {len(files)} · "
             f"caducarien: {caduquen} · per senyal: {dict(senyals)}"

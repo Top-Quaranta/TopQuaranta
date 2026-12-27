@@ -89,3 +89,22 @@ def test_the_report_lists_the_reissue_and_changes_nothing():
     assert "Vella" in out.getvalue() and "Nova" not in out.getvalue()
     vella.refresh_from_db()
     assert vella.data_llancament == avui
+    # With --aplicar the re-issue gets its original date; the new song stays.
+    call_command("detectar_reedicions", "--sense-deezer", "--aplicar", stdout=out)
+    vella.refresh_from_db()
+    assert vella.data_llancament == date(2001, 12, 31)
+    assert Canco.objects.get(nom="Nova").data_llancament == avui
+
+
+def test_a_new_song_is_born_with_the_date_of_its_first_release(monkeypatch):
+    from ingesta.clients import deezer
+    from ingesta.reedicions import data_alta
+
+    # The album is from April; Deezer knows the same ISRC as an October single.
+    monkeypatch.setattr(
+        deezer, "get_release_date_by_isrc", lambda i: date(2025, 10, 22)
+    )
+    assert data_alta(date(2026, 4, 16), "ES5062500001") == date(2025, 10, 22)
+    # Deezer knows nothing older (or does not answer): the release date stands.
+    monkeypatch.setattr(deezer, "get_release_date_by_isrc", lambda i: None)
+    assert data_alta(date(2026, 4, 16), "ES5062500001") == date(2026, 4, 16)

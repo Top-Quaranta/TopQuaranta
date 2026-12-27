@@ -290,3 +290,4 @@
   `deploy/cron.topquaranta`, `deploy/cron-meta.json`
 - archived narrative: `docs/archive/architecture/{pipeline,playlists,portades}.md`
 - ADRs: 0009, 0010, 0011, 0012, 0013 (Spotify), 0014 (Whisper)
+- **`detectar_reedicions` only reports.** `ingesta/reedicions.data_original` gives the oldest date the evidence supports for a recording (Deezer's release for the same ISRC, the Art Track's publication, a sister row with the identical title — each more than 60 days before the release — or an ISRC year 3+ years older); an ISRC two years old alone proves nothing. Why: a re-issue resets `data_llancament` and a 2001 recording charts as a novelty. Applying the date is not wired: `netejar_caducades` deletes a song the night its date leaves the window. Guarded by: `ingesta/tests/test_reedicions.py`.

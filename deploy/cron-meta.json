@@ -238,7 +238,7 @@
     "frequency_label": "Cada dia 10:15",
     "max_age_hours": 26,
     "skip_concern": 1,
-    "description": "Reenvia una sola vegada el correu d'activació als comptes creats fa 7 dies que encara no s'han activat."
+    "description": "Reenvia una sola vegada per compte el correu d'activació als creats fa entre 7 i 30 dies que encara no s'han activat."
   },
   "avisar_gestors_activitat": {
     "frequency_label": "Cada dia 10:45 i 16:30",

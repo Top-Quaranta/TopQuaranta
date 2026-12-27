@@ -121,8 +121,8 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # 07:30 → cada gestor verificat rep les cançons noves pendents del seu
 # artista (stamp UserArtista.avis_novetats_at: mai repeteix).
 30 7 * * *  topquaranta   /home/topquaranta/bin/tq-run avisar_gestors_novetats --send >> /var/log/topquaranta/comptes.log 2>&1
-# 10:15 → un sol recordatori d'activació als comptes creats fa 7 dies
-# que no han clicat mai l'enllaç del correu (pot ser a la brossa).
+# 10:15 → un sol recordatori d'activació per compte, als creats fa entre
+# 7 i 30 dies que no han clicat mai l'enllaç (pot ser a la brossa).
 15 10 * * * topquaranta   /home/topquaranta/bin/tq-run recordar_activacio >> /var/log/topquaranta/comptes.log 2>&1
 # 10:45 i 16:30 → què ha passat amb l'artista de cada gestor des de
 # l'últim avís: cançons aprovades o rebutjades, mencions i invitacions

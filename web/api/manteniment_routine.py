@@ -1,13 +1,15 @@
 """Token-authed endpoints for the daily maintenance cloud routine.
 
 A cloud routine cannot reach the server or the database, so this is its
-whole view of production: one read and one narrow write.
+whole view of production: one read and two narrow writes.
 
   GET  /api/v1/manteniment-routine/brief/  → today's work: the YouTube
        videos nobody could put on a song (with the candidate songs and
        the evidence), crons that are not healthy, and a few queue sizes.
   POST /api/v1/manteniment-routine/video/  → settle one doubtful video:
        it is this song's, or it is of none of ours.
+  POST /api/v1/manteniment-routine/part/   → mail the day's report, as
+       plain text, to staff. The routine never learns the address.
 
 Same bearer token as the newsletter routine (`NEWSLETTER_ROUTINE_TOKEN`:
 one cloud environment, one secret). The write can only do what
@@ -22,11 +24,13 @@ from __future__ import annotations
 import datetime
 from pathlib import Path
 
+from django.core.mail import send_mail
 from django.utils import timezone
 from rest_framework.decorators import api_view
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from comptes.notifications import _staff_emails
 from ingesta.aparellament_youtube import titol_base
 from ingesta.videos_compartits import assigna, creuats
 from music.audit import log_staff_action
@@ -177,4 +181,18 @@ def video(request: Request) -> Response:
     log_staff_action(
         None, "canco_edit", target=canco, video_id=video_id, via="rutina", motiu=motiu
     )
+    return Response({"ok": True})
+
+
+@api_view(["POST"])
+@require_routine_token
+def part(request: Request) -> Response:
+    """Body: {text}. Mails it as written, plain text, to staff only: the
+    recipients are ours, never the caller's."""
+    # ponytail: no rate limit; the token holder can only write to staff.
+    # Add one if the token is ever shared beyond the routine.
+    text = ((request.data or {}).get("text") or "").strip()[:1000]
+    if not text:
+        return Response({"error": "Cal el text del part."}, status=400)
+    send_mail("TopQuaranta · la rutina de hui", text, None, _staff_emails())
     return Response({"ok": True})

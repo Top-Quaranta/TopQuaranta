@@ -75,3 +75,25 @@ def test_reads_the_doubts_and_settles_one_with_a_reason():
         url, {"video_id": "vD", "canco": None, "motiu": "x"}, format="json", **AUTH
     )
     assert again.status_code == 404  # settled: not asked twice
+
+
+@pytest.mark.django_db
+@override_settings(NEWSLETTER_ROUTINE_TOKEN=TOKEN)
+def test_the_report_is_mailed_to_staff_and_to_nobody_the_caller_names(mailoutbox):
+    from comptes.models import Usuari
+
+    Usuari.objects.create_user(
+        username="cap", email="staff@example.org", password="x", is_staff=True
+    )
+    api, url = APIClient(), "/api/v1/manteniment-routine/part/"
+    assert api.post(url, {"text": "hola"}, format="json").status_code == 401
+    assert api.post(url, {"text": " "}, format="json", **AUTH).status_code == 400
+    r = api.post(
+        url,
+        {"text": "Tot en ordre.", "to": "algu@fora.example"},
+        format="json",
+        **AUTH,
+    )
+    assert r.status_code == 200
+    (m,) = mailoutbox
+    assert m.to == ["staff@example.org"] and m.body == "Tot en ordre."

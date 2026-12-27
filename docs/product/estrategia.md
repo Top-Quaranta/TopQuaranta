@@ -1,8 +1,8 @@
 # Estratègia i roadmap 2027
 
 > Proposta del 26-12-2026, escrita amb Miquel. No és un contracte: és
-> l'ordre en què creiem que val la pena fer les coses i per què. El dia a
-> dia viu a `docs/history/roadmap.md`; els límits, a `MANIFEST.md`.
+> l'ordre en què creiem que val la pena fer les coses i per què. **Què
+> està obert ara ho diu `pla.md`**, que mana; els límits, `MANIFEST.md`.
 
 ## 1. On som
 

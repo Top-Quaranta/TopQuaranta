@@ -3,13 +3,23 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-12-25.
+> Last updated: 2026-12-27.
 
 ---
 
 ## Estratègia
 
-Viu a `docs/product/estrategia.md` (proposta del 26-12): la tesi, cinc
+**Què està obert ara: `docs/product/pla.md`** (27-12): tres fronts fins a
+l'abril (la cua de cançons, l'índex muntat i callat, gestors i segells),
+un focus per mes i la resta a la nevera. La rutina diària el segueix.
+
+**Estudi de la «baixada» de l'índex (27-12):** de 380.000 a 351.000
+visualitzacions setmanals entre agost i desembre. No és públic: els èxits
+que fan un any ixen de la mesura (134.000 setmanals acumulades; «Divinize»
+sola, 46.000), deu cançons són el 40 % del total (sense elles, pla) i la
+música recent està per aprovar. L'índex no es publica encara.
+
+El catàleg d'idees viu a `docs/product/estrategia.md` (proposta del 26-12): la tesi, cinc
 línies de treball (mesura, eines per a l'artista, segells, directes,
 abast), el roadmap de 2027 i les decisions que són de Miquel.
 

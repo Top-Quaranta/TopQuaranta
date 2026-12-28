@@ -80,6 +80,17 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   només invitacions i mencions automàtiques nostres. Mesurar l'endemà
   (el registre de Caddy només guarda un dia). Lots 4 i 5: pendents, en
   dies diferents per no enviar 60 missatges amb enllaç en una nit.
+- **Lot 3 mesurat el 28-12:** les 19 pàgines amb visites humanes (1-5
+  cadascuna; les nostres no es poden separar), cap alta per enllaç
+  encara. Respostes: K-Zu i ROMÀNTIC DIMONI donen les gràcies, Xanguito i
+  Socunbohemio un cor. Res a contestar.
+- **Lot 4 enviat el 28-12 al migdia (19 de 20) + Flashy Ice Cream.** El
+  compte bo de Flashy és @flashy.icecream (guardat a la fitxa). A mida
+  com el lot 3; a més, concert o disc nou de la bio quan n'hi havia. Dan
+  Peralbo i El Comboi no l'ha rebut: no accepten missatges de comptes que
+  no segueixen (queda la via del correu de management de la bio). Triquell
+  i Nastallat ixen al top balear per col·laboracions (Maria Jaume, Miquela
+  Lladó) i així s'ha dit. Lot 5: pendent, un altre dia; mesurar abans el 4.
 - **Pesta Puta:** ens van escriure pel disc «Bubotes»; contestat el 27-12
   amb l'enllaç personal. Instagram guardat a la fitxa.
 - **Pendent:** la pista de YouTube i la fitxa germana només les veu

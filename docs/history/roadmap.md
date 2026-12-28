@@ -88,7 +88,7 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   compte bo de Flashy és @flashy.icecream (guardat a la fitxa). A mida
   com el lot 3; a més, concert o disc nou de la bio quan n'hi havia. Dan
   Peralbo i El Comboi no l'ha rebut: no accepten missatges de comptes que
-  no segueixen (queda la via del correu de management de la bio). Triquell
+  no segueixen (enviat per correu al management de la bio el 28-12, des d'info@). Triquell
   i Nastallat ixen al top balear per col·laboracions (Maria Jaume, Miquela
   Lladó) i així s'ha dit. Lot 5: pendent, un altre dia; mesurar abans el 4.
 - **Pesta Puta:** ens van escriure pel disc «Bubotes»; contestat el 27-12

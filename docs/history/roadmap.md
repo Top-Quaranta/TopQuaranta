@@ -105,11 +105,11 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
 - **Aiem aprovat el 29-12:** el mànager (compte creat al novembre) va
   escriure a info@ demanant reclamar el perfil. Estava descartat per
   `auto_no_ppcc`; aprovat amb Deezer 14287613 i Salou, compte vinculat com
-  a gestor. Falta contestar-li i veure què entra de les seues cançons.
+  a gestor. Contestat el 29-12. Falta veure què entra de les seues cançons.
 - **Pilot de segells, primera resposta (29-12):** Propaganda pel Fet! no
   obrirà perfils (que ho facen els artistes; ens ofereixen la seua
   newsletter de professionals) i pregunta si només mirem YouTube; suggereix
-  mirar Spotify. Falta contestar.
+  mirar Spotify. Contestat el 29-12 (sí a la newsletter; només YouTube).
 - **Pesta Puta:** ens van escriure pel disc «Bubotes»; contestat el 27-12
   amb l'enllaç personal. Instagram guardat a la fitxa.
 - **Pendent:** la pista de YouTube i la fitxa germana només les veu

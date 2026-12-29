@@ -101,8 +101,12 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   de la bio el 29-12, des d'info@. Primeres respostes del lot: Ánimos
   Parrec dóna les gràcies, Seserino un cor. Lespurna (comunicat i concert de comiat) i
   Sexenni («l'últim concert, per ara», 15-1) sense la frase de «quan
-  torneu al top». Amb el lot 5 s'acaben els 60 preparats: toca mesurar-lo
-  i decidir si se'n fan més.
+  torneu al top». Mesura del mateix vespre: 2 gestors nous per l'enllaç
+  (Andreu Valor, activat; Ven'nus, pendent d'activar), totes les pàgines
+  obertes (1-6 visites), i gràcies de Cookah P, Mar Pujol, Vittara i
+  Ven'nus. Tres cançons d'Aiem ingerides, per verificar. `tq-health`
+  marca dos ORPHAN (`detectar_reedicions`, `enllac_reclama`): soroll, per
+  netejar. S'han acabat els 60 preparats: decidir si se'n fan més.
 - **Aiem aprovat el 29-12:** el mànager (compte creat al novembre) va
   escriure a info@ demanant reclamar el perfil. Estava descartat per
   `auto_no_ppcc`; aprovat amb Deezer 14287613 i Salou, compte vinculat com

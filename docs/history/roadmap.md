@@ -97,8 +97,9 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   cor. Res a contestar.
 - **Lot 5 enviat el 29-12 (19 de 20).** A mida com els altres. Faixa no
   l'ha rebut: Instagram rebutja l'enviament tres vegades (també amb un
-  enllaç nou), sense motiu visible; queda la via del correu de
-  contractació de la bio. Lespurna (comunicat i concert de comiat) i
+  enllaç nou), sense motiu visible; enviat per correu a la contractació
+  de la bio el 29-12, des d'info@. Primeres respostes del lot: Ánimos
+  Parrec dóna les gràcies, Seserino un cor. Lespurna (comunicat i concert de comiat) i
   Sexenni («l'últim concert, per ara», 15-1) sense la frase de «quan
   torneu al top». Amb el lot 5 s'acaben els 60 preparats: toca mesurar-lo
   i decidir si se'n fan més.

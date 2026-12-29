@@ -110,3 +110,21 @@ def test_l_index_d_una_setmana():
     assert (
         IndexSetmanal.objects.get(setmana=index.PRIMERA_SETMANA).visualitzacions is None
     )
+
+
+@pytest.mark.django_db
+def test_una_setmana_sense_detall_a_la_base_no_dona_xifra_parcial():
+    a = Artista.objects.create(nom="A", aprovat=True)
+    c = _canco(a, "Cançó", date(2026, 6, 1))
+    # Totals only, as written before the per-video detail existed.
+    for dia, views in ((date(2026, 8, 8), 100), (date(2026, 8, 15), 300)):
+        SenyalYouTube.objects.create(canco=c, data=dia, views=views, n_videos=1)
+    _foto(c, date(2026, 8, 22), 600)
+    _foto(c, date(2026, 8, 29), 1000)
+
+    index.calcular(today=date(2026, 8, 29))
+
+    valors = dict(IndexSetmanal.objects.values_list("setmana", "visualitzacions"))
+    assert valors[date(2026, 8, 10)] is None
+    assert valors[date(2026, 8, 17)] is None
+    assert valors[date(2026, 8, 24)] == 400

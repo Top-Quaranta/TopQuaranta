@@ -33,6 +33,9 @@ from ranking.models import IndexSetmanal, TopSetmanal
 PRIMERA_SETMANA = datetime.date(2026, 4, 13)
 # The top is computed on Saturday: Monday + 5.
 DIA_DEL_TOP = 5
+# First day with per-video view detail. A week whose base is older can
+# only be compared for part of the catalogue, so it has no total.
+INICI_DETALL = datetime.date(2026, 8, 19)
 
 
 def setmanes_completes(today: datetime.date) -> list[datetime.date]:
@@ -74,15 +77,17 @@ def calcular(today: datetime.date | None = None) -> list[IndexSetmanal]:
 
     files = []
     for setmana in setmanes:
-        vistes = senyal_youtube.visualitzacions_setmanals(
-            ids, setmana + datetime.timedelta(days=DIA_DEL_TOP)
-        )
+        dissabte = setmana + datetime.timedelta(days=DIA_DEL_TOP)
+        vistes = senyal_youtube.visualitzacions_setmanals(ids, dissabte)
+        comparable = dissabte - datetime.timedelta(days=7) >= INICI_DETALL
         files.append(
             IndexSetmanal(
                 setmana=setmana,
-                # No comparable snapshots at all is "we do not know",
-                # never "nobody watched".
-                visualitzacions=round(sum(vistes.values())) if vistes else None,
+                # No comparable snapshots is "we do not know", never
+                # "nobody watched", and a partial sum is not the week.
+                visualitzacions=(
+                    round(sum(vistes.values())) if vistes and comparable else None
+                ),
                 cancons_mesurades=len(vistes),
                 cancons_noves=noves.get(setmana, 0),
                 artistes_debut=debuts.get(setmana, 0),

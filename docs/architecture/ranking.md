@@ -25,9 +25,10 @@
 - **`IndexSetmanal` is recomputed whole (`calcular_index`, daily) with
   the ranking's own `visualitzacions_setmanals`, read on the Saturday.**
   `visualitzacions` is NULL, never 0, for a week with no comparable
-  snapshots (all before 2026-08-19); always read it next to
+  snapshots, and never a partial sum for one whose base predates the
+  per-video detail (2026-08-19); always read it next to
   `cancons_mesurades`, because the sum also grows when we match more
-  videos. Guarded by: `test_portes_i_index.py::test_l_index_d_una_setmana`.
+  videos. Guarded by: `ranking/tests/test_portes_i_index.py`.
 - **Every `TopSetmanal` read excludes the week being computed**
   (`_setmana_en_curs`, `setmana__lt`): past-top penalty, `canvi_posicio`,
   soft-cap median. Why: otherwise a re-run reads the rows it just saved

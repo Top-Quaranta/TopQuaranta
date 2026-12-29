@@ -106,7 +106,12 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   obertes (1-6 visites), i gràcies de Cookah P, Mar Pujol, Vittara i
   Ven'nus. Tres cançons d'Aiem ingerides, per verificar. `tq-health`
   marca dos ORPHAN (`detectar_reedicions`, `enllac_reclama`): soroll, per
-  netejar. S'han acabat els 60 preparats: decidir si se'n fan més.
+  netejar.
+- **Lots 6 a 11 preparats el 29-12 (105 artistes), NO enviats:**
+  `data/lots-6-11.md` (fora de git). Són tots els que queden amb alguna
+  setmana al top del 2026, Instagram, sense gestor i sense missatge. Sense
+  enllaços: es generen el dia de l'enviament. Després només queden 12
+  sense Instagram i Pau Riba (l'Instagram del perfil és del segell).
 - **Aiem aprovat el 29-12:** el mànager (compte creat al novembre) va
   escriure a info@ demanant reclamar el perfil. Estava descartat per
   `auto_no_ppcc`; aprovat amb Deezer 14287613 i Salou, compte vinculat com

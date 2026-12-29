@@ -90,7 +90,26 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   Peralbo i El Comboi no l'ha rebut: no accepten missatges de comptes que
   no segueixen (enviat per correu al management de la bio el 28-12, des d'info@). Triquell
   i Nastallat ixen al top balear per col·laboracions (Maria Jaume, Miquela
-  Lladó) i així s'ha dit. Lot 5: pendent, un altre dia; mesurar abans el 4.
+  Lladó) i així s'ha dit.
+- **Lot 4 mesurat el 29-12:** les 21 pàgines amb visites humanes (1-3
+  cadascuna), cap alta ni gestor nou. Respostes: Negre, Banda Neon i
+  Al·lèrgiques donen les gràcies; AnimalPersona, Ritual Nepal i Markos un
+  cor. Res a contestar.
+- **Lot 5 enviat el 29-12 (19 de 20).** A mida com els altres. Faixa no
+  l'ha rebut: Instagram rebutja l'enviament tres vegades (també amb un
+  enllaç nou), sense motiu visible; queda la via del correu de
+  contractació de la bio. Lespurna (comunicat i concert de comiat) i
+  Sexenni («l'últim concert, per ara», 15-1) sense la frase de «quan
+  torneu al top». Amb el lot 5 s'acaben els 60 preparats: toca mesurar-lo
+  i decidir si se'n fan més.
+- **Aiem aprovat el 29-12:** el mànager (compte creat al novembre) va
+  escriure a info@ demanant reclamar el perfil. Estava descartat per
+  `auto_no_ppcc`; aprovat amb Deezer 14287613 i Salou, compte vinculat com
+  a gestor. Falta contestar-li i veure què entra de les seues cançons.
+- **Pilot de segells, primera resposta (29-12):** Propaganda pel Fet! no
+  obrirà perfils (que ho facen els artistes; ens ofereixen la seua
+  newsletter de professionals) i pregunta si només mirem YouTube; suggereix
+  mirar Spotify. Falta contestar.
 - **Pesta Puta:** ens van escriure pel disc «Bubotes»; contestat el 27-12
   amb l'enllaç personal. Instagram guardat a la fitxa.
 - **Pendent:** la pista de YouTube i la fitxa germana només les veu

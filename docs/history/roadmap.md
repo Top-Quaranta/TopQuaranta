@@ -114,6 +114,11 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   Instagram se n'han trobat 9, guardats al perfil i afegits al lot 11
   (114 en total); Drasen i Island Dojo, poc segurs. Queden fora Cucorba,
   Malalts, Família López i Pau Riba (l'Instagram del perfil és del segell).
+- **Lot 6 enviat el 30-12 (20 de 20):** de La Fúmiga a Doctor Prats, cada
+  missatge amb la conversa rellegida i el text adaptat (SX3, Correllengua
+  i Maria del Mar Bonet, a l'equip). Queden els lots 7 a 11 (94). Romàntic
+  Dimoni ha compartit la seua pàgina de l'any a les històries. A info@,
+  cap resposta nova; els dos ORPHAN de `tq-health` continuen per netejar.
 - **Aiem aprovat el 29-12:** el mànager (compte creat al novembre) va
   escriure a info@ demanant reclamar el perfil. Estava descartat per
   `auto_no_ppcc`; aprovat amb Deezer 14287613 i Salou, compte vinculat com

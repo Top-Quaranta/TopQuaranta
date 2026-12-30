@@ -95,7 +95,43 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   Peralbo i El Comboi no l'ha rebut: no accepten missatges de comptes que
   no segueixen (enviat per correu al management de la bio el 28-12, des d'info@). Triquell
   i Nastallat ixen al top balear per col·laboracions (Maria Jaume, Miquela
-  Lladó) i així s'ha dit. Lot 5: pendent, un altre dia; mesurar abans el 4.
+  Lladó) i així s'ha dit.
+- **Lot 4 mesurat el 29-12:** les 21 pàgines amb visites humanes (1-3
+  cadascuna), cap alta ni gestor nou. Respostes: Negre, Banda Neon i
+  Al·lèrgiques donen les gràcies; AnimalPersona, Ritual Nepal i Markos un
+  cor. Res a contestar.
+- **Lot 5 enviat el 29-12 (19 de 20).** A mida com els altres. Faixa no
+  l'ha rebut: Instagram rebutja l'enviament tres vegades (també amb un
+  enllaç nou), sense motiu visible; enviat per correu a la contractació
+  de la bio el 29-12, des d'info@. Primeres respostes del lot: Ánimos
+  Parrec dóna les gràcies, Seserino un cor. Lespurna (comunicat i concert de comiat) i
+  Sexenni («l'últim concert, per ara», 15-1) sense la frase de «quan
+  torneu al top». Mesura del mateix vespre: 2 gestors nous per l'enllaç
+  (Andreu Valor, activat; Ven'nus, pendent d'activar), totes les pàgines
+  obertes (1-6 visites), i gràcies de Cookah P, Mar Pujol, Vittara i
+  Ven'nus. Tres cançons d'Aiem ingerides, per verificar. `tq-health`
+  marca dos ORPHAN (`detectar_reedicions`, `enllac_reclama`): soroll, per
+  netejar.
+- **Lots 6 a 11 preparats el 29-12 (105 artistes), NO enviats:**
+  `data/lots-6-11.md` (fora de git). Són tots els que queden amb alguna
+  setmana al top del 2026, Instagram, sense gestor i sense missatge. Sense
+  enllaços: es generen el dia de l'enviament. Dels 12 que no tenien
+  Instagram se n'han trobat 9, guardats al perfil i afegits al lot 11
+  (114 en total); Drasen i Island Dojo, poc segurs. Queden fora Cucorba,
+  Malalts, Família López i Pau Riba (l'Instagram del perfil és del segell).
+- **Lot 6 enviat el 30-12 (20 de 20):** de La Fúmiga a Doctor Prats, cada
+  missatge amb la conversa rellegida i el text adaptat (SX3, Correllengua
+  i Maria del Mar Bonet, a l'equip). Queden els lots 7 a 11 (94). Romàntic
+  Dimoni ha compartit la seua pàgina de l'any a les històries. A info@,
+  cap resposta nova; els dos ORPHAN de `tq-health` continuen per netejar.
+- **Aiem aprovat el 29-12:** el mànager (compte creat al novembre) va
+  escriure a info@ demanant reclamar el perfil. Estava descartat per
+  `auto_no_ppcc`; aprovat amb Deezer 14287613 i Salou, compte vinculat com
+  a gestor. Contestat el 29-12. Falta veure què entra de les seues cançons.
+- **Pilot de segells, primera resposta (29-12):** Propaganda pel Fet! no
+  obrirà perfils (que ho facen els artistes; ens ofereixen la seua
+  newsletter de professionals) i pregunta si només mirem YouTube; suggereix
+  mirar Spotify. Contestat el 29-12 (sí a la newsletter; només YouTube).
 - **Pesta Puta:** ens van escriure pel disc «Bubotes»; contestat el 27-12
   amb l'enllaç personal. Instagram guardat a la fitxa.
 - **Pendent:** la pista de YouTube i la fitxa germana només les veu

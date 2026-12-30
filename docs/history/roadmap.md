@@ -3,7 +3,7 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-12-29.
+> Last updated: 2026-12-30.
 
 ---
 
@@ -124,6 +124,13 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   i Maria del Mar Bonet, a l'equip). Queden els lots 7 a 11 (94). Romàntic
   Dimoni ha compartit la seua pàgina de l'any a les històries. A info@,
   cap resposta nova; els dos ORPHAN de `tq-health` continuen per netejar.
+- **Revisió del 30-12 al migdia:** Pesta Puta s'ha donat d'alta pel seu
+  enllaç (tres gestors per l'enllaç, dos actius; Ven'nus per activar) i
+  LA XICA ha demanat el perfil des del botó de la pàgina (aprovada: el
+  correu coincideix amb l'Instagram). Aiem: «PA AMB TOMÀQUET» aprovada,
+  «TE VI PERRIANDO» rebutjada per castellà, «Nos ta Kòrsou» desvinculada
+  (és d'una homònima que comparteix perfil a Deezer); contestat al
+  mànager. #681 (l'índex no dona setmanes parcials) fusionat i desplegat.
 - **Aiem aprovat el 29-12:** el mànager (compte creat al novembre) va
   escriure a info@ demanant reclamar el perfil. Estava descartat per
   `auto_no_ppcc`; aprovat amb Deezer 14287613 i Salou, compte vinculat com

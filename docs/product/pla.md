@@ -46,9 +46,9 @@ decisió. Quan un pas es fusiona, es ratlla ací en el mateix PR.
 
 ### Gener — l'índex muntat i l'informe de l'any
 
-1. **[rutina]** `ranking/index.py`: una setmana la base de la qual cau
+1. ~~**[rutina]** `ranking/index.py`: una setmana la base de la qual cau
    abans del 19-08-2026 (quan comença el detall per vídeo) dona
-   `visualitzacions = None`, no una xifra parcial.
+   `visualitzacions = None`, no una xifra parcial.~~
 2. **[rutina]** Porta d'API de staff amb l'índex agregat per mes
    (visualitzacions, cançons mesurades, cançons noves, debuts).
 3. **[rutina]** Pàgina `/staff/index` que la llig: una taula per mes i

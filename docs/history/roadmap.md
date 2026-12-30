@@ -3,7 +3,7 @@
 > Estat actual i propers passos. El detall fi viu al `git log` i als
 > commits per sprint; la història de Phase 9 (auditoria d'excel·lència)
 > al fitxer `docs/history/roadmap.md` (sprints A–J ter).
-> Last updated: 2026-12-27.
+> Last updated: 2026-12-29.
 
 ---
 
@@ -24,6 +24,11 @@ línies de treball (mesura, eines per a l'artista, segells, directes,
 abast), el roadmap de 2027 i les decisions que són de Miquel.
 
 ---
+
+## Fet el 29-12
+
+- **L'índex no dona setmanes parcials:** si la base és anterior al detall
+  per vídeo (19-08-2026), `visualitzacions` queda buit (pla, gener, pas 1).
 
 ## Fet el 27-12
 

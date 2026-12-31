@@ -28,7 +28,10 @@
   snapshots, and never a partial sum for one whose base predates the
   per-video detail (2026-08-19); always read it next to
   `cancons_mesurades`, because the sum also grows when we match more
-  videos. Guarded by: `ranking/tests/test_portes_i_index.py`.
+  videos. By month (`index.per_mesos`, `/api/v1/staff/index/`) a week
+  belongs to the month of its Saturday, and the month's total is NULL
+  unless every Saturday of it is stored with a total. Guarded by:
+  `ranking/tests/test_portes_i_index.py`.
 - **Every `TopSetmanal` read excludes the week being computed**
   (`_setmana_en_curs`, `setmana__lt`): past-top penalty, `canvi_posicio`,
   soft-cap median. Why: otherwise a re-run reads the rows it just saved

@@ -8,6 +8,7 @@ from io import StringIO
 
 import pytest
 from django.core.management import call_command
+from rest_framework.test import APIClient
 
 from music.models import Album, Artista, Canco, Territori
 from ranking import index
@@ -128,3 +129,44 @@ def test_una_setmana_sense_detall_a_la_base_no_dona_xifra_parcial():
     assert valors[date(2026, 8, 10)] is None
     assert valors[date(2026, 8, 17)] is None
     assert valors[date(2026, 8, 24)] == 400
+
+
+@pytest.mark.django_db
+def test_un_mes_a_mitges_no_dona_total_de_visualitzacions(django_user_model):
+    # September 2026 has four Saturdays; October has five, one stored.
+    for dilluns in (
+        date(2026, 8, 31),
+        date(2026, 9, 7),
+        date(2026, 9, 14),
+        date(2026, 9, 21),
+        date(2026, 9, 28),
+    ):
+        IndexSetmanal.objects.create(
+            setmana=dilluns,
+            visualitzacions=100,
+            cancons_mesurades=10,
+            cancons_noves=2,
+            artistes_debut=1,
+        )
+    staff = django_user_model.objects.create_user(
+        username="s", email="s@example.com", password="x", is_staff=True
+    )
+    client = APIClient()
+    assert client.get("/api/v1/staff/index/").status_code == 403
+    client.force_authenticate(user=staff)
+
+    setembre, octubre = client.get("/api/v1/staff/index/").json()["results"]
+
+    assert setembre["mes"] == "2026-09"
+    assert setembre["visualitzacions"] == 400
+    assert setembre["cancons_mesurades"] == 10  # the same songs, not 40
+    assert setembre["cancons_noves"] == 8
+    assert setembre["artistes_debut"] == 4
+    assert octubre["mes"] == "2026-10"
+    assert octubre["visualitzacions"] is None
+    assert octubre["cancons_noves"] == 2
+
+    # A week without a total leaves its whole month without one.
+    IndexSetmanal.objects.filter(setmana=date(2026, 9, 7)).update(visualitzacions=None)
+    setembre = client.get("/api/v1/staff/index/").json()["results"][0]
+    assert setembre["visualitzacions"] is None

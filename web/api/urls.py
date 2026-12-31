@@ -248,6 +248,7 @@ urlpatterns = [
         staff_views.artistes_afins,
         name="staff_artistes_afins",
     ),
+    path("staff/index/", staff_views.index_mensual, name="staff_index_mensual"),
     path(
         "staff/avisos-top/enviar/",
         staff_views.avisos_top_enviar,

@@ -15,12 +15,16 @@ Three series, one row per week (`IndexSetmanal`):
 Everything is recomputed on each run: approving a song today changes the
 weeks it was already being watched.
 
+The staff reads it by month (`per_mesos`). A week belongs to the month of
+its Saturday, the day its views are read.
+
 # Spec: docs/architecture/ranking.md
 """
 
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterable
 
 from django.db import transaction
 from django.db.models import Min
@@ -44,6 +48,51 @@ def setmanes_completes(today: datetime.date) -> list[datetime.date]:
     while setmana + datetime.timedelta(days=DIA_DEL_TOP) <= today:
         out.append(setmana)
         setmana += datetime.timedelta(days=7)
+    return out
+
+
+def _dissabtes_del_mes(any_: int, mes: int) -> int:
+    primer = datetime.date(any_, mes, 1)
+    dia = primer + datetime.timedelta(days=(DIA_DEL_TOP - primer.weekday()) % 7)
+    n = 0
+    while dia.month == mes:
+        n += 1
+        dia += datetime.timedelta(days=7)
+    return n
+
+
+def per_mesos(files: Iterable[IndexSetmanal]) -> list[dict]:
+    """The stored weeks added up by month, oldest first.
+
+    `visualitzacions` is None unless every Saturday of the month is stored
+    and has a total: a month in progress or with a hole is not a smaller
+    month. New songs and debuts add up what there is, so read them next to
+    `setmanes` / `setmanes_del_mes`. `cancons_mesurades` is the weekly
+    average, since the same songs are measured week after week.
+    """
+    mesos: dict[tuple[int, int], list[IndexSetmanal]] = {}
+    for fila in sorted(files, key=lambda f: f.setmana):
+        dissabte = fila.setmana + datetime.timedelta(days=DIA_DEL_TOP)
+        mesos.setdefault((dissabte.year, dissabte.month), []).append(fila)
+
+    out = []
+    for (any_, mes), setmanes in mesos.items():
+        del_mes = _dissabtes_del_mes(any_, mes)
+        vistes = [f.visualitzacions for f in setmanes]
+        complet = len(setmanes) == del_mes and None not in vistes
+        out.append(
+            {
+                "mes": f"{any_}-{mes:02d}",
+                "setmanes": len(setmanes),
+                "setmanes_del_mes": del_mes,
+                "visualitzacions": sum(vistes) if complet else None,
+                "cancons_mesurades": round(
+                    sum(f.cancons_mesurades for f in setmanes) / len(setmanes)
+                ),
+                "cancons_noves": sum(f.cancons_noves for f in setmanes),
+                "artistes_debut": sum(f.artistes_debut for f in setmanes),
+            }
+        )
     return out
 
 

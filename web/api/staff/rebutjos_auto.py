@@ -1,6 +1,6 @@
 """Staff: the songs the system rejected on its own, and the way back.
 
-A sample to audit the rule (`music.services.auto_rebutjar_altra_llengua`)
+A sample to audit the two rules (`music.services.auto_rebutjar_*`)
 and a one-click undo for each row.
 
 # Spec: docs/architecture/web.md
@@ -17,7 +17,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from music.constants import MOTIU_AUTO_ALTRA_LLENGUA
+from music.constants import MOTIU_AUTO_ALTRE_ARTISTA, MOTIUS_REBUIG_AUTO
 from music.models import Canco, HistorialRevisio
 from music.services import desfer_rebuig_auto
 from web.api.staff._common import IsStaff
@@ -30,7 +30,7 @@ def rebutjos_auto_list(request: Request) -> Response:
     rejections (default: 20 from the last 7 days)."""
     dies = int(request.GET.get("dies") or 7)
     base = HistorialRevisio.objects.filter(
-        decisio="rebutjada", motiu=MOTIU_AUTO_ALTRA_LLENGUA
+        decisio="rebutjada", motiu__in=MOTIUS_REBUIG_AUTO
     )
     recents = base.filter(
         reconsiderada=False,
@@ -53,6 +53,7 @@ def rebutjos_auto_list(request: Request) -> Response:
                 "artista": h.artista_nom,
                 "album": h.album_nom,
                 "data": h.created_at.date().isoformat(),
+                "altre_artista": h.motiu == MOTIU_AUTO_ALTRE_ARTISTA,
                 "llengua": c.whisper_lang if c else "",
                 "seguretat": round(c.whisper_p, 2) if c and c.whisper_p else None,
                 "deezer_id": h.canco_deezer_id,
@@ -75,7 +76,7 @@ def rebutjos_auto_list(request: Request) -> Response:
 def rebuig_auto_desfer(request: Request, pk: int) -> Response:
     """«This one is in Catalan»: unblock, restore and approve it."""
     h = get_object_or_404(
-        HistorialRevisio, pk=pk, decisio="rebutjada", motiu=MOTIU_AUTO_ALTRA_LLENGUA
+        HistorialRevisio, pk=pk, decisio="rebutjada", motiu__in=MOTIUS_REBUIG_AUTO
     )
     from music.audit import log_staff_action
 

@@ -384,6 +384,62 @@ def auto_rebutjar_altra_llengua(canco: Canco) -> bool:
     return True
 
 
+def auto_rebutjar_altre_artista(canco: Canco) -> bool:
+    """Reject a pending track that belongs to the homonym sharing the
+    artist's Deezer profile. The evidence is staff's own: the profile has
+    approved songs of one Spotify artist, and at least
+    `ALTRE_ARTISTA_MIN_REBUTJOS` hand rejections (none approved) of the
+    Spotify artist this track is by.
+
+    An artist who mostly sings in another language is safe: their own
+    Spotify artist has approvals, or there is no other approved one to
+    tell them apart from. Returns True iff it rejected; undone like the
+    language rule (`desfer_rebuig_auto`), and the approval that undo
+    leaves makes that Spotify artist ours for good."""
+    from .constants import ALTRE_ARTISTA_MIN_REBUTJOS, MOTIU_AUTO_ALTRE_ARTISTA
+    from .models import HistorialRevisio
+
+    if canco.verificada or not canco.activa:
+        return False
+    artista = canco.artista
+    sm = getattr(canco, "spotify", None)
+    if artista is None or not artista.aprovat or sm is None:
+        return False
+    deezer_id = artista.deezer_id_principal
+    if not sm.spotify_artist_id or deezer_id is None:
+        return False
+    decisions = HistorialRevisio.objects.filter(artista_deezer_id=deezer_id).exclude(
+        artista_spotify_id=""
+    )
+    propis = set(
+        decisions.filter(decisio="aprovada").values_list(
+            "artista_spotify_id", flat=True
+        )
+    )
+    # A featuring lists ours among the track's artists: not a homonym.
+    if not propis or propis & {sm.spotify_artist_id, *(sm.spotify_artist_ids or [])}:
+        return False
+    rebutjos = (
+        decisions.filter(
+            decisio="rebutjada",
+            artista_spotify_id=sm.spotify_artist_id,
+            reconsiderada=False,
+        )
+        .exclude(motiu__startswith="auto")
+        .count()
+    )
+    if rebutjos < ALTRE_ARTISTA_MIN_REBUTJOS:
+        return False
+    rebutjar_canco(canco, MOTIU_AUTO_ALTRE_ARTISTA)
+    logger.info(
+        "[altre-artista] auto-rejected canco %s '%s' (spotify artist %s)",
+        canco.pk,
+        canco.nom,
+        sm.spotify_artist_id,
+    )
+    return True
+
+
 def desfer_rebuig_auto(historial) -> Canco | None:
     """A person says an automatic rejection was wrong: the song is in
     Catalan. Lifts the block (`reconsiderada`), brings the track back and

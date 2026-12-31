@@ -153,7 +153,7 @@
   strict, from `whisper_all_probs["ca"]`) with an approved artist anchor.
   Guarded by: `test_ml_auto_decide.py::test_no_subtier_is_currently_auto`,
   `music/tests/test_services.py::TestAutoAprovarPerWhisper`.
-- **One automatic rejection exists, and it needs two voters**
+- **The language rejection needs two voters**
   (2026-12-26): class C **and** Whisper's top language ≠ `ca` at or
   above that language's bar (`WHISPER_AUTO_REJECT_P`: English 0.90,
   every other language 0.80 — English is where Whisper mishears
@@ -163,6 +163,15 @@
   voters, and each can be undone from `/staff/rebutjos-automatics`
   (unblocks, restores and approves). Guarded by:
   `music/tests/test_auto_rebuig_altra_llengua.py`.
+- **The homonym rejection runs on staff's own evidence** (2026-12-31):
+  a pending track is rejected alone (`auto_altre_artista`) when its
+  Deezer profile has approved songs of one Spotify artist and
+  `ALTRE_ARTISTA_MIN_REBUTJOS` (3) hand rejections, none approved or
+  reconsidered, of the track's Spotify artist. Never without another
+  approved Spotify artist on the profile (an artist who mostly sings in
+  another language keeps their own), never when ours is among the
+  track's artists, and automatic rejections are not evidence. Same undo
+  page. Guarded by: `music/tests/test_auto_rebuig_altre_artista.py`.
 - **Rejection ratios are Bayesian-smoothed** (`RATIO_PRIOR_K=5, P=0.5`);
   the pair key is `(artista_deezer_id, artista_spotify_id)` with fallbacks.
   Guarded by: `music/tests/test_ml_pair_rejection_ratio.py`.

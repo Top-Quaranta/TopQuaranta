@@ -139,10 +139,16 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
 - **Lot 7 enviat el 31-12 (20 de 20):** de Guillem Gisbert a Ypnosi, cada
   conversa rellegida abans d'enviar. Queden els lots 8 a 11 (74). Marga
   Rotger (lot 6) s'ha donat d'alta pel seu enllaç, encara sense activar:
-  quatre gestors per l'enllaç, dos actius. Per mirar: «Crim» té un segon
-  perfil sense aprovar (`crim-2`) amb el mateix Instagram; Baya Baye està
-  al catàleg com «Baya Baye Mgt Los Sosis»; #675 (dependabot) continua amb
-  conflictes i no respon ni a `rebase` ni a `recreate`.
+  quatre gestors per l'enllaç, dos actius.
+- **Els homònims de Deezer, tancats el 31-12:** segon rebuig automàtic
+  (`auto_altre_artista`). Quan un perfil de Deezer té cançons aprovades
+  d'un artista de Spotify i tres rebutjos a mà d'un altre, les següents
+  d'eixe altre es rebutgen soles; es desfan a `/staff/rebutjos-automatics`.
+  Sobre l'historial: 888 decisions, 1 errada. El dia que entra neteja 178
+  pendents (Dept 141, Scorpio 13, Crim 3…). El segon «Crim» (Sant Andreu
+  de la Barca, sense aprovar) duia l'Instagram del de Tarragona: llevat.
+  La pujada de `google-api-python-client` va ací perquè #675 (dependabot)
+  no responia ni a `rebase` ni a `recreate`.
 - **Aiem aprovat el 29-12:** el mànager (compte creat al novembre) va
   escriure a info@ demanant reclamar el perfil. Estava descartat per
   `auto_no_ppcc`; aprovat amb Deezer 14287613 i Salou, compte vinculat com

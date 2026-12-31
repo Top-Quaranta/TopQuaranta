@@ -188,6 +188,17 @@ WHISPER_AUTO_REJECT_P = {"en": 0.9, "es": 0.8}
 # pick an odd language with middling confidence. Reverted the same day.
 WHISPER_AUTO_REJECT_P_ALTRES = 0.8
 MOTIU_AUTO_ALTRA_LLENGUA = "auto_altra_llengua"
+# Second automatic rejection (2026-12-31): Deezer keeps several artists
+# with the same name under one profile (Crim, Dept, Scorpio), so their
+# songs kept landing in the queue to be rejected by hand one by one. Once
+# staff has rejected this many songs of one Spotify artist on a profile
+# whose approved songs belong to ANOTHER Spotify artist, the next ones are
+# rejected alone. Replayed over the hand decisions: 888 calls, 1 wrong.
+ALTRE_ARTISTA_MIN_REBUTJOS = 3
+MOTIU_AUTO_ALTRE_ARTISTA = "auto_altre_artista"
+# Every rejection no person made; all listed and undoable in
+# `/staff/rebutjos-automatics`.
+MOTIUS_REBUIG_AUTO = (MOTIU_AUTO_ALTRA_LLENGUA, MOTIU_AUTO_ALTRE_ARTISTA)
 # Decisions the RF had a say in: never training labels for itself.
 MOTIUS_FORA_ENTRENAMENT = (MOTIU_AUTO_ML, MOTIU_AUTO_ALTRA_LLENGUA)
 

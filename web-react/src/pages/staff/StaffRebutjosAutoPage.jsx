@@ -1,8 +1,8 @@
 /**
  * StaffRebutjosAutoPage — /staff/rebutjos-automatics
  *
- * Audit of the automatic rejection rule (class C + audio in another
- * language): a random sample of the last week's rejections, each with a
+ * Audit of the automatic rejections (audio in another language, or a
+ * homonym sharing the Deezer profile): a random sample of the last week's rejections, each with a
  * preview to listen to and a one-click undo that restores and approves
  * the song.
  */
@@ -30,7 +30,7 @@ export default function StaffRebutjosAutoPage() {
       <PageHeader
         title="Rebutjos automàtics"
         subtitle={data
-          ? `${data.total} cançons rebutjades soles (classe C i àudio en una altra llengua); ${data.recents} els últims ${data.dies} dies; ${data.desfets} desfetes. Ací en tens una mostra a l'atzar: si alguna és en català, desfés-la i queda aprovada.`
+          ? `${data.total} cançons rebutjades soles (àudio en una altra llengua, o d'un homònim que comparteix perfil a Deezer); ${data.recents} els últims ${data.dies} dies; ${data.desfets} desfetes. Ací en tens una mostra a l'atzar: si alguna és en català, desfés-la i queda aprovada.`
           : 'Carregant…'}
       />
       {error && <p className="text-sm text-red-300 mb-4">{error}</p>}
@@ -41,7 +41,7 @@ export default function StaffRebutjosAutoPage() {
             <tr>
               <Th>Cançó</Th>
               <Th>Artista</Th>
-              <Th title="Llengua que ha sentit el model d'àudio i amb quina seguretat">Àudio</Th>
+              <Th title="Llengua que ha sentit el model d'àudio i amb quina seguretat, o «un altre artista» si és d'un homònim">Motiu</Th>
               <Th>Escolta</Th>
               <Th>Data</Th>
               <Th />
@@ -55,7 +55,7 @@ export default function StaffRebutjosAutoPage() {
               <Tr key={r.pk}>
                 <Td className="font-semibold">{r.canco}<span className="block text-xs text-white/50 font-normal">{r.album}</span></Td>
                 <Td>{r.artista}</Td>
-                <Td className="whitespace-nowrap tabular-nums">{r.llengua || '—'} {r.seguretat ?? ''}</Td>
+                <Td className="whitespace-nowrap tabular-nums">{r.altre_artista ? 'un altre artista' : <>{r.llengua || '—'} {r.seguretat ?? ''}</>}</Td>
                 <Td>
                   {r.preview_url
                     ? <audio controls preload="none" src={r.preview_url} style={{ height: 30, width: 190 }} />
@@ -65,7 +65,7 @@ export default function StaffRebutjosAutoPage() {
                 <Td>
                   {desfets[r.pk]
                     ? <span className="text-xs text-white/60">aprovada</span>
-                    : <button type="button" onClick={() => desfer(r.pk)} className="text-xs underline text-tq-yellow whitespace-nowrap">És en català: desfés</button>}
+                    : <button type="button" onClick={() => desfer(r.pk)} className="text-xs underline text-tq-yellow whitespace-nowrap">{r.altre_artista ? 'És seua: desfés' : 'És en català: desfés'}</button>}
                 </Td>
               </Tr>
             ))}

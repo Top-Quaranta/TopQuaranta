@@ -941,9 +941,12 @@ def maybe_auto_decide(canco) -> str | None:
         return "aprovada"
     # No ML sub-tier rejects on its own (ML_AUTO_REJECT_SUBTIERS); class C
     # rejects only together with Whisper hearing another language.
-    from music.services import auto_rebutjar_altra_llengua
+    from music.services import (
+        auto_rebutjar_altra_llengua,
+        auto_rebutjar_altre_artista,
+    )
 
-    if auto_rebutjar_altra_llengua(canco):
+    if auto_rebutjar_altra_llengua(canco) or auto_rebutjar_altre_artista(canco):
         return "rebutjada"
     return None
 

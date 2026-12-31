@@ -34,7 +34,7 @@ from comptes.notifications import _staff_emails
 from ingesta.aparellament_youtube import titol_base
 from ingesta.videos_compartits import assigna, creuats
 from music.audit import log_staff_action
-from music.constants import MOTIU_AUTO_ALTRA_LLENGUA
+from music.constants import MOTIUS_REBUIG_AUTO
 from music.models import Canco, HistorialRevisio, VideoPerAparellar
 from web.api.newsletter_routine import require_routine_token
 
@@ -144,7 +144,7 @@ def brief(request: Request) -> Response:
                 .exclude(motiu__startswith="auto")
                 .count(),
                 "rebutjos_automatics_7_dies": HistorialRevisio.objects.filter(
-                    motiu=MOTIU_AUTO_ALTRA_LLENGUA,
+                    motiu__in=MOTIUS_REBUIG_AUTO,
                     created_at__gte=ara - datetime.timedelta(days=7),
                 ).count(),
             },

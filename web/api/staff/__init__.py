@@ -58,6 +58,7 @@ from web.api.staff.feedback import (  # noqa: F401
     feedback_resolve,
 )
 from web.api.staff.historial import historial_list  # noqa: F401
+from web.api.staff.index_mensual import index_mensual  # noqa: F401
 from web.api.staff.newsletter import esborrany as newsletter_esborrany  # noqa: F401
 from web.api.staff.newsletter import (  # noqa: F401
     esborrany_cancellar as newsletter_esborrany_cancellar,

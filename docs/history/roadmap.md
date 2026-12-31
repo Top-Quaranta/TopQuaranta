@@ -136,6 +136,13 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   «TE VI PERRIANDO» rebutjada per castellà, «Nos ta Kòrsou» desvinculada
   (és d'una homònima que comparteix perfil a Deezer); contestat al
   mànager. #681 (l'índex no dona setmanes parcials) fusionat i desplegat.
+- **Lot 7 enviat el 31-12 (20 de 20):** de Guillem Gisbert a Ypnosi, cada
+  conversa rellegida abans d'enviar. Queden els lots 8 a 11 (74). Marga
+  Rotger (lot 6) s'ha donat d'alta pel seu enllaç, encara sense activar:
+  quatre gestors per l'enllaç, dos actius. Per mirar: «Crim» té un segon
+  perfil sense aprovar (`crim-2`) amb el mateix Instagram; Baya Baye està
+  al catàleg com «Baya Baye Mgt Los Sosis»; #675 (dependabot) continua amb
+  conflictes i no respon ni a `rebase` ni a `recreate`.
 - **Aiem aprovat el 29-12:** el mànager (compte creat al novembre) va
   escriure a info@ demanant reclamar el perfil. Estava descartat per
   `auto_no_ppcc`; aprovat amb Deezer 14287613 i Salou, compte vinculat com

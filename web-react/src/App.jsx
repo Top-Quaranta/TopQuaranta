@@ -90,6 +90,7 @@ const StaffSocialPublicacionsPage = lazy(() =>
 const EstatPage = lazy(() => import('./pages/staff/EstatPage'))
 const StaffPublicacionsPage = lazy(() => import('./pages/staff/StaffPublicacionsPage'))
 const StaffAnalyticsPage = lazy(() => import('./pages/staff/StaffAnalyticsPage'))
+const StaffIndexPage = lazy(() => import('./pages/staff/StaffIndexPage'))
 
 /** Top-level error boundary — catches unexpected render errors and
  *  shows a minimal fallback with a reload button. */
@@ -277,6 +278,7 @@ function AppContent() {
                   <Route path="/estat" element={<EstatPage />} />
                   <Route path="/publicacions" element={<StaffPublicacionsPage />} />
                   <Route path="/analytics" element={<StaffAnalyticsPage />} />
+                  <Route path="/index" element={<StaffIndexPage />} />
                 </Routes>
                 </Suspense>
               </StaffLayout>

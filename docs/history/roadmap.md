@@ -145,6 +145,10 @@ abast), el roadmap de 2027 i les decisions que són de Miquel.
   conversa rellegida abans d'enviar. Queden els lots 8 a 11 (74). Marga
   Rotger (lot 6) s'ha donat d'alta pel seu enllaç, encara sense activar:
   quatre gestors per l'enllaç, dos actius.
+- **Lot 8 enviat el 02-01 (18 de 20):** de Joan Bibiloni a Ferran Palau.
+  Fora: Lágrimas de Sangre (la cançó, per escoltar) i Summer Ends (el
+  compte apuntat no existeix). Queden els lots 9 a 11 (54). Gestors per
+  l'enllaç: sis, quatre actius (s'hi sumen A Tercio Pelao i Òscar Briz).
 - **Els homònims de Deezer, tancats el 31-12:** segon rebuig automàtic
   (`auto_altre_artista`). Quan un perfil de Deezer té cançons aprovades
   d'un artista de Spotify i tres rebutjos a mà d'un altre, les següents

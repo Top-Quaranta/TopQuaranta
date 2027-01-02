@@ -51,8 +51,8 @@ decisió. Quan un pas es fusiona, es ratlla ací en el mateix PR.
    `visualitzacions = None`, no una xifra parcial.~~
 2. ~~**[rutina]** Porta d'API de staff amb l'índex agregat per mes
    (visualitzacions, cançons mesurades, cançons noves, debuts).~~
-3. **[rutina]** Pàgina `/staff/index` que la llig: una taula per mes i
-   una nota fixa que diu què mesura i què no. Només staff.
+3. ~~**[rutina]** Pàgina `/staff/index` que la llig: una taula per mes i
+   una nota fixa que diu què mesura i què no. Només staff.~~
 4. **[sessió]** Continuar mesurant les cançons després de l'any, només
    per a l'índex i sense tocar el top. Abans cal mirar la quota de
    YouTube.

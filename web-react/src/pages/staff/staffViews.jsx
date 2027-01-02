@@ -33,6 +33,12 @@ export const STAFF_GROUPS = [
         desc: "Inventari, pipelines, ML i cues — dashboard visual.",
       },
       {
+        to: "/staff/index",
+        label: "Índex",
+        title: "Índex de la música en català",
+        desc: "Visualitzacions, cançons noves i debuts, mes a mes.",
+      },
+      {
         to: "/staff/analytics",
         label: "Analytics",
         title: "Analytics",
